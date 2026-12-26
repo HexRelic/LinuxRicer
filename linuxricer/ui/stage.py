@@ -225,7 +225,7 @@ class Split(Gtk.Widget):
             pen.line(w / 2 - 22, h / 2 - 22, 44, 44, 2, W.ink(self, "c_ink"), 22)
 
 
-class Monitor(Gtk.Widget):
+class Monitor(W.Holder):
     """``floor``: how much of the bottom belongs to the counter in front of it."""
 
     def __init__(self, app, on_part: Callable[[str], Any], on_wall: Callable[[Gdk.Texture], Any]) -> None:
@@ -384,12 +384,6 @@ class Monitor(Gtk.Widget):
         tx = max(self.screen[0] + 18, min(self.screen[0] + self.screen[2] - tw - 18, tx))
         pen.fill(tx - 13, ty, tw + 26, 28, c, 14)
         pen.text(lay, tx, ty + (28 - th) / 2, W.ink(self, "c_on"))
-
-    def do_dispose(self):
-        for b in (*self.hot.values(), self.split):
-            if b.get_parent() is self:
-                b.unparent()
-        Gtk.Widget.do_dispose(self)
 
 
 def _blend(c: Gdk.RGBA, to: str, t: float) -> str:

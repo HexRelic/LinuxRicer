@@ -14,7 +14,7 @@ LinuxRicer modifica i file di configurazione di altri programmi, quindi leggi la
 - 🏛️ [Legge applicabile e foro competente](#legge-applicabile-e-foro-competente)
 - 📮 [Contatti](#contatti)
 
-Ultimo aggiornamento: 26 dicembre 2026, per LinuxRicer 1.11.1.
+Ultimo aggiornamento: 26 dicembre 2026, per LinuxRicer 1.11.2.
 
 ## Prima di tutto la licenza
 

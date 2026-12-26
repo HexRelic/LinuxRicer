@@ -254,7 +254,7 @@ def words(t: float) -> str:
     return f"{m // 60:02d}:{m % 60:02d}"
 
 
-class Arc(Gtk.Widget):
+class Arc(W.Holder):
     """The day as an arc, with both ends to drag: the sun where it starts, the moon where night does.
 
     ``span`` is where the handles are, ``times`` what they stand for: a dragged
@@ -345,12 +345,6 @@ class Arc(Gtk.Widget):
                 pen.text(lay, x - w / 2, y - 14 - h, mute)
         for g in self.grips:
             self.snapshot_child(g, snapshot)
-
-    def do_dispose(self):
-        for g in self.grips:
-            if g.get_parent() is self:
-                g.unparent()
-        Gtk.Widget.do_dispose(self)
 
 
 class Grip(Gtk.Widget):

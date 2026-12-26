@@ -112,7 +112,7 @@ flowchart LR
 | Path | What lives there |
 |---|---|
 | `linuxricer/__main__.py` | entry point, `--check`, `--repair`, `--mode`, `--daynight`, `--version`, refuses root |
-| `linuxricer/ui/` | `app.py` (state, background work, applying), `window.py` (the desk and its pages), `panels/` (the side panel), `pages/` (Apps, Rices, Settings), the drawings, widgets, dialogs and the window's stylesheet. It asks the engine and shows the answer. See [The window](#the-window) |
+| `linuxricer/ui/` | `app.py` (state, background work, applying), `window.py` (the desk and its pages), `panels/` (the side panel), `pages/` (Apps, Rices, Settings), the drawings, widgets, dialogs and the window's stylesheet. It asks the engine and shows the answer. Containers that place their children themselves are a `widgets.Holder`, and garbage is collected on the main thread only (`rubbish.py`). See [The window](#the-window) |
 | `linuxricer/engine/` | everything that turns a rice into a changed desktop, and back: `session.py` (the `Engine`), `planner.py`, `drift.py`, `targets.py` (which apps get the whole rice), `look.py` (which look is on the desktop, and before and after each change), `snapshot.py`, `daynight.py` |
 | `linuxricer/modules/` | one class per target, grouped by area (`terminals.py`, `shells.py`, `cli.py`, `editors.py`, `ai.py`, `gtk.py`, `wayland.py`, `x11.py`, ...) |
 | `linuxricer/core/` | building blocks without opinions: palette and colour maths, rice model, `actions.py`, `executor.py`, `history.py`, batched GSettings and dconf access, `store.py`, `lock.py`, `privileged.py`, file helpers, detection, archives, wallpapers, ports, Obsidian parser |

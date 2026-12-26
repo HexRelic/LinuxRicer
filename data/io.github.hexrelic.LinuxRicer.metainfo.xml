@@ -18,5 +18,5 @@
   <content_rating type="oars-1.1"/>
   <requires><display_length compare="ge">360</display_length></requires>
   <recommends><control>pointing</control><control>keyboard</control></recommends>
-  <releases><release version="1.11.1" date="2026-12-26"/></releases>
+  <releases><release version="1.11.2" date="2026-12-26"/></releases>
 </component>

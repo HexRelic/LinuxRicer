@@ -47,13 +47,13 @@ You need Python 3.11+, GTK 4.14+, libadwaita 1.5+, PyGObject, pycairo and librsv
 Debian, Ubuntu and Mint:
 
 ```bash
-sudo apt install ./linuxricer_1.11.1_all.deb
+sudo apt install ./linuxricer_1.11.2_all.deb
 ```
 
 Arch:
 
 ```bash
-sudo pacman -U linuxricer-1.11.1-1-any.pkg.tar.zst
+sudo pacman -U linuxricer-1.11.2-1-any.pkg.tar.zst
 ```
 
 Any distribution, just for your user (into `~/.local`, no root):

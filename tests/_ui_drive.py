@@ -1,10 +1,12 @@
 """The real window in a process of its own, with a throw-away HOME, for the
 scripts test_ui.py starts. Import this first; then call run() with a generator:
-each yield waits until its condition holds (or 15 s pass), or so many seconds."""
+each yield waits until its condition holds (or a minute passes: other machines are slower), or so many seconds."""
 
 import ctypes
+import gc
 import json
 import sys
+import threading
 import time
 import traceback
 from pathlib import Path
@@ -120,7 +122,15 @@ class Pointer:
         self.press(False, button)
 
 
+def _collected(phase: str, _info: dict) -> None:
+    """GTK's objects may only be thrown away on the main thread, so that is where garbage is collected."""
+    t = threading.current_thread()
+    if t is not threading.main_thread() and not out["errors"]:
+        out["errors"].append(f"garbage collected in the thread {t.name}: see ui/rubbish.py")
+
+
 def run(steps) -> None:
+    gc.callbacks.append(_collected)
     from linuxricer.ui.app import LinuxRicerApp
     app = LinuxRicerApp()
     app.set_flags(app.get_flags() | Gio.ApplicationFlags.NON_UNIQUE)
@@ -144,7 +154,7 @@ def run(steps) -> None:
             return False
         try:
             state["wait"] = next(it)
-            state["until"] = time.monotonic() + (15 if callable(state["wait"]) else state["wait"])
+            state["until"] = time.monotonic() + (60 if callable(state["wait"]) else state["wait"])
             return True
         except StopIteration:
             pass

@@ -13,7 +13,7 @@ In breve: l'app non invia nulla su di te e l'autore non riceve alcun dato tramit
 - 🧒 [Minori](#minori)
 - 🔄 [Modifiche all'informativa](#modifiche-allinformativa)
 
-Ultimo aggiornamento: 26 dicembre 2026, per LinuxRicer 1.11.1.
+Ultimo aggiornamento: 26 dicembre 2026, per LinuxRicer 1.11.2.
 
 ## In breve
 

@@ -28,6 +28,7 @@ from . import style  # noqa: E402
 from . import widgets as W  # noqa: E402
 from .getfonts import Fit, GetFonts  # noqa: E402
 from .library import Library  # noqa: E402
+from . import rubbish  # noqa: E402
 from .walls import Walls, screen_size  # noqa: E402
 
 
@@ -161,6 +162,7 @@ class LinuxRicerApp(Adw.Application):
     # ------------------------------------------------------------ startup
     def do_startup(self) -> None:
         Adw.Application.do_startup(self)
+        rubbish.keep_here()
         display = Gdk.Display.get_default()
         Gtk.IconTheme.get_for_display(display).add_search_path(str(paths.ICONS))
         # Above USER priority: ~/.config/gtk-4.0/gtk.css (often written by other tools, e.g. Open Bar) must not
@@ -273,14 +275,23 @@ class LinuxRicerApp(Adw.Application):
 
     # --------------------------------------------------------- background
     def run_bg(self, fn: Callable[[], Any], done: Callable[[Any], None] | None = None) -> None:
-        def work():
+        """``fn`` in a thread of its own, then ``done`` with what it gave (or its error) on the main thread."""
+        job = [fn, done]  # emptied on the main thread: the other one must never be the last to let go of a widget
+
+        def finish() -> bool:
+            _fn, then, res = job
+            job.clear()
+            if then:
+                then(res)
+            return False
+
+        def work() -> None:
             try:
-                res = fn()
+                job.append(job[0]())
             except Exception as e:  # noqa: BLE001
                 traceback.print_exc()
-                res = e
-            if done:
-                GLib.idle_add(lambda: (done(res), False)[1])
+                job.append(e)
+            GLib.idle_add(finish)
         threading.Thread(target=work, daemon=True).start()
 
     def refresh_detection(self, full: bool = False) -> None:

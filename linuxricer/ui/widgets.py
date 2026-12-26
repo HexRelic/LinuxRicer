@@ -140,7 +140,19 @@ def link(text: str, on_click: Callable[[], Any], glyph: str = "", *classes: str)
     return b
 
 
-class Flow(Gtk.Widget):
+class Holder(Gtk.Box):
+    """The base of every container that places its children itself.
+
+    Something has to let go of the children when the container is thrown away, or they keep
+    pointing at freed memory. A ``do_dispose`` in Python can't be relied on: PyGObject 3.50
+    (Debian 13) skips it once the Python side is gone. Gtk.Box does it in C, every time."""
+
+    def __init__(self, layout: Gtk.LayoutManager | None = None, **kw) -> None:
+        super().__init__(css_name="widget", **kw)
+        self.set_layout_manager(layout)
+
+
+class Flow(Holder):
     """Widgets in a row that go on to the next line when there is no room."""
 
     def __init__(self, *kids: Gtk.Widget | None, gap: int = 8, row_gap: int | None = None, **kw) -> None:
@@ -201,10 +213,6 @@ class Flow(Gtk.Widget):
                 k.size_allocate(r, -1)
                 x += w + self.gap
             y += tall + self.row_gap
-
-    def do_dispose(self):
-        clear(self)
-        Gtk.Widget.do_dispose(self)
 
 
 # ----------------------------------------------------------------- controls

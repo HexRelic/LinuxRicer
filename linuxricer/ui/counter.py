@@ -88,11 +88,11 @@ class RiceBox(Gtk.Button):
         W.named(self, self.name + (", on the counter" if on else "") + (", on your desktop" if now else ""))
 
 
-class Edges(Gtk.Widget):
+class Edges(W.Holder):
     """Lets its child fade out at the left and right."""
 
     def __init__(self, child: Gtk.Widget, left: int = 26, right: int = 44) -> None:
-        super().__init__(layout_manager=Gtk.BinLayout(), hexpand=True)
+        super().__init__(Gtk.BinLayout(), hexpand=True)
         self.left, self.right = left, right
         self.child = child
         child.set_parent(self)
@@ -106,11 +106,6 @@ class Edges(Gtk.Widget):
         snapshot.pop()
         self.snapshot_child(self.child, snapshot)
         snapshot.pop()
-
-    def do_dispose(self):
-        if self.child.get_parent() is self:
-            self.child.unparent()
-        Gtk.Widget.do_dispose(self)
 
 
 class Rail(Gtk.Widget):

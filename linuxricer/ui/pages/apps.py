@@ -111,7 +111,7 @@ class Tile(Gtk.Box):
             self.screen.queue_draw()
 
 
-class Wall(Gtk.Widget):
+class Wall(W.Holder):
     """Tiles in twelve columns (six in a narrow window), standing on the bottom of their row."""
 
     def __init__(self, tiles: list[Tile]) -> None:
@@ -156,12 +156,6 @@ class Wall(Gtk.Widget):
                 t.size_allocate(q, -1)
             y += tall + 26
 
-    def do_dispose(self):
-        for t in self.tiles:
-            if t.get_parent() is self:
-                t.unparent()
-        Gtk.Widget.do_dispose(self)
-
 
 class AppsPage:
     def __init__(self, win) -> None:
@@ -184,6 +178,7 @@ class AppsPage:
         win, app, cat = self.win, self.app, self.win.cat
         self.sheet = None
         self.tiles = []
+        self._stop()
         if cat in ("@ext", "@flat"):
             from .lists import Extensions, Flatpaks
             self.sheet = (Extensions if cat == "@ext" else Flatpaks)(win)
@@ -232,6 +227,12 @@ class AppsPage:
         if ok and not (0 <= r.get_y() and r.get_y() + r.get_height() <= self.widget.get_height() - 160):
             adj.set_value(adj.get_value() + r.get_y() - 60)
 
+    def _stop(self) -> None:
+        """No more repainting of tiles that are not here any more."""
+        if self._idle:
+            GLib.source_remove(self._idle)
+            self._idle = 0
+
     def paint(self, again: bool = False) -> None:
         """The rice changed: first the screens you can see, then the others, a few at a time."""
         if not self.tiles:
@@ -248,9 +249,7 @@ class AppsPage:
         rest = []
         for t in self.tiles:
             t.screen.show(skin) if seen(t) else rest.append(t)
-        if self._idle:
-            GLib.source_remove(self._idle)
-            self._idle = 0
+        self._stop()
 
         def more() -> bool:
             if not rest:

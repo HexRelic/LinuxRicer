@@ -117,12 +117,14 @@ class TestWindow(unittest.TestCase):
         server, display = got
         try:
             env = {**os.environ, "DISPLAY": display, "GDK_BACKEND": "x11", "GSK_RENDERER": "cairo", "NO_AT_BRIDGE": "1",
-                   "GTK_A11Y": "none", "LR_KEEP_DISPLAY": "1"}
-            res = subprocess.run([sys.executable, str(HERE / script)], env=env, capture_output=True, text=True, timeout=120)
+                   "GTK_A11Y": "none", "LR_KEEP_DISPLAY": "1", "PYTHONFAULTHANDLER": "1",
+                   "MALLOC_PERTURB_": "165"}  # freed memory is overwritten: what still uses it fails here, not on another computer
+            res = subprocess.run([sys.executable, str(HERE / script)], env=env, capture_output=True, text=True, timeout=400)
         finally:
             server.terminate()
             server.wait()
-        self.assertTrue(res.stdout.strip(), res.stderr[-2000:])
+        self.assertTrue(res.stdout.strip(), f"it ended with {res.returncode}\n{res.stderr[-2000:]}")
+        self.assertNotIn("still has children left", res.stderr, "a container was thrown away with its children in it: use W.Holder")
         out = json.loads(res.stdout.strip().splitlines()[-1])
         self.assertEqual(out["errors"], [], res.stderr[-1500:])
         self.assertNotIn("Traceback", res.stderr)
@@ -199,6 +201,9 @@ class TestWindow(unittest.TestCase):
             self.assertTrue(out[when][0], "the rice on the counter is in sight, not the beginning of the row")
             self.assertGreater(out[when][1], 300)
 
+    def test_a_page_can_be_left_while_it_is_painted(self):
+        self.assertEqual(self.drive("_ui_leave.py")["rounds"], 4)
+
     def test_every_control_is_in_its_place(self):
         out = self.drive("_ui_controls.py")
         for place, names in CONTROLS.items():
@@ -213,6 +218,38 @@ class TestWindow(unittest.TestCase):
         self.assertEqual(out["blank"], [])
         self.assertEqual({k: v for k, v in out["narrow"].items() if v > 360}, {}, "every page fits in 360 pixels")
         self.assertEqual(out["drawings"], [], "every target has a drawing in ui/screens.py, and no drawing is left over")
+
+
+BUSY = """
+import gc, time
+from gi.repository import GLib
+from linuxricer.ui import rubbish
+
+rubbish.keep_here()
+loop, left, rounds = GLib.MainLoop(), [300], []
+gc.callbacks.append(lambda phase, info: phase == "stop" and rounds.append(info["collected"]))
+
+def draw():
+    for _ in range(100):
+        a = []
+        a.append(a)
+    time.sleep(0.003)
+    left[0] -= 1
+    return bool(left[0]) or loop.quit()
+
+GLib.idle_add(draw)
+loop.run()
+print(len(rounds), sum(rounds))
+"""
+
+
+class TestRubbish(unittest.TestCase):
+    def test_garbage_goes_while_a_page_is_painted(self):
+        """Not all at once when the page is ready: that stops the window."""
+        p = subprocess.run([sys.executable, "-c", BUSY], cwd=HERE.parent, capture_output=True, text=True, timeout=60)
+        rounds, gone = map(int, p.stdout.split() or (0, 0))
+        self.assertGreaterEqual(rounds, 3, p.stderr)
+        self.assertGreater(gone, 5000)
 
 
 @unittest.skipUnless(_has_adw(), "libadwaita not installed")

@@ -48,11 +48,11 @@ def look(win) -> Gtk.Widget:
 
 
 # ------------------------------------------------------------------ colours
-class Band(Gtk.Widget):
+class Band(W.Holder):
     """A gradient with a slider on it."""
 
     def __init__(self, name: str, on_change: Callable[[], Any]) -> None:
-        super().__init__(layout_manager=Gtk.BinLayout(), hexpand=True)
+        super().__init__(Gtk.BinLayout(), hexpand=True)
         self.cols: list[tuple[float, str]] = [(0, "#000000"), (1, "#ffffff")]
         self.scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
         self.scale.set_draw_value(False)
@@ -79,11 +79,6 @@ class Band(Gtk.Widget):
         pen, w, h = P.Pen(snapshot), self.get_width(), self.get_height()
         pen.shade(4, h / 2 - 8, w - 8, 16, self.cols, 8)
         self.snapshot_child(self.scale, snapshot)
-
-    def do_dispose(self):
-        if self.scale.get_parent() is self:
-            self.scale.unparent()
-        Gtk.Widget.do_dispose(self)
 
 
 class Mixer:
