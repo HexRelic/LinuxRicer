@@ -5,6 +5,8 @@
 Rice your whole Linux desktop from one app: pick a palette, fonts, a wallpaper and a style, and LinuxRicer writes matching configs for your desktop, terminals, shells, editors, bars, launchers and browsers.
 You see every change before it happens, and every change can be undone.
 
+🌐 **Website: [hexrelic.github.io/linuxricer](https://hexrelic.github.io/linuxricer/)** ([italiano](https://hexrelic.github.io/it/linuxricer/))
+
 - 🖼️ [What it does](#what-it-does)
 - 📦 [Install](#install)
 - 🚀 [First run](#first-run)
