@@ -1,4 +1,5 @@
 <p align="center"><img src="docs/assets/banner.png" alt="LinuxRicer" width="720"></p>
+<p align="center">Still in Beta</p>
 
 # LinuxRicer
 
