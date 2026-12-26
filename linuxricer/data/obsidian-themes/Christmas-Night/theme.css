@@ -1,0 +1,922 @@
+/* CHRISTMAS NIGHT 1.1.0 | Evergreen, warm lights, snow, gingerbread, and Santa cheer.
+Original Christmas palette and CSS-only festive illustrations and lights.
+Component coverage shared with the other seasonal themes.
+No remote assets, fonts, scripts, telemetry, or image dependencies. CSS-only motion respects reduced-motion settings.
+*/
+
+/* 01 | Fonts and geometry */
+body {
+  --font-interface-theme: "Inter", "Segoe UI", "Liberation Sans", sans-serif;
+  --font-text-theme: "Inter", "Segoe UI", "Liberation Sans", sans-serif;
+  --font-monospace-theme: "JetBrains Mono", "Cascadia Code", "DejaVu Sans Mono", monospace;
+  --xm-display-font: "Avenir Next", "Segoe UI", "Liberation Sans", sans-serif;
+  --xm-round: 1;
+  --xm-ornaments: 1;
+  --xm-texture: 1;
+  --xm-glow-strength: .4;
+  --xm-panorama: 1;
+  --radius-s: calc(5px * var(--xm-round));
+  --radius-m: calc(9px * var(--xm-round));
+  --radius-l: calc(14px * var(--xm-round));
+  --radius-xl: calc(20px * var(--xm-round));
+  --input-radius: var(--radius-m);
+  --button-radius: var(--radius-m);
+  --modal-radius: var(--radius-xl);
+  --callout-radius: var(--radius-m);
+  --code-radius: var(--radius-m);
+  --checkbox-radius: calc(4px * var(--xm-round));
+  --tag-radius: calc(6px * var(--xm-round));
+  --tab-radius: var(--radius-m);
+  --tab-radius-active: var(--radius-m);
+  --font-text-size: 16px;
+  --line-height-normal: 1.65;
+  --font-ui-small: 13px;
+  --font-ui-smaller: 12px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 18px;
+  --file-line-width: 780px;
+  --file-margins: 36px 44px 64px;
+  --h1-size: 2.05em;
+  --h2-size: 1.6em;
+  --h3-size: 1.32em;
+  --h4-size: 1.14em;
+  --h5-size: 1.05em;
+  --h6-size: 1em;
+  --h1-font: var(--xm-display-font);
+  --h2-font: var(--xm-display-font);
+  --h3-font: var(--xm-display-font);
+  --h1-weight: 700;
+  --h2-weight: 700;
+  --h3-weight: 700;
+  --h4-weight: 650;
+  --h5-weight: 650;
+  --h6-weight: 650;
+  --inline-title-font: var(--xm-display-font);
+  --inline-title-size: 2.55em;
+  --inline-title-weight: 700;
+  --bold-weight: 700;
+  --nav-item-size: 13px;
+  --nav-item-padding: 6px 10px;
+  --nav-item-weight-active: 650;
+  --tab-font-size: 13px;
+  --tab-font-weight: 550;
+  --divider-width: 1px;
+  --divider-width-hover: 3px;
+  --callout-border-width: 1px;
+  --callout-border-opacity: .5;
+  --callout-padding: 16px 18px;
+  --callout-title-weight: 650;
+  --blockquote-border-thickness: 2px;
+  --list-indent: 1.9em;
+  --hr-thickness: 1px;
+  --input-height: 34px;
+  --table-border-width: 1px;
+  --embed-padding: 16px 20px;
+}
+
+
+/* 02 | Christmas Eve: evergreen, candlelight and velvet red */
+.theme-dark {
+  /* Christmas Night dark mode: pine + Santa red are the two dominant surfaces. */
+  --xm-sky-top: #173e2b;
+  --xm-sky-low: #9f232d;
+  --xm-snow: #fff7e8;
+  --xm-snow-blue: #eadfc5;
+  --xm-fir: #245f3f;
+  --xm-fir-deep: #143d2a;
+  --xm-gold: #f2c14e;
+  --xm-red: #c62835;
+  --xm-berry: #9f1f2a;
+  --xm-ginger: #bd7540;
+  --xm-icing: #fff4dc;
+  color-scheme: dark;
+  /* Main surfaces: pine editor + Santa-red chrome/sidebar. */
+  --xm-void: #6f1720;
+  --xm-night: #8f1f2a;
+  --xm-panel: #173e2b;
+  --xm-panel-alt: #1d4c35;
+  --xm-elevated: #265b41;
+  --xm-line: #a85a55;
+  --xm-line-hot: #e0a04a;
+
+  --xm-accent: #c62835;
+  --xm-accent-hot: #e04450;
+  --xm-accent-deep: #f2c14e;
+  --xm-accent-rule: #f2c14e;
+
+  --xm-text: #fff4dc;
+  --xm-text-dim: #ead9bd;
+  --xm-text-faint: #c7b596;
+  --xm-violet: #d9a0a5;
+  --xm-green: #79b383;
+  --xm-red: #ef6670;
+  --xm-yellow: #f2c14e;
+  --xm-cyan: #a8c89f;
+  --xm-blue: #d3b06a;
+  --xm-pink: #ef9aa1;
+  --xm-on-accent: #fff9ef;
+
+  --xm-shadow-rgb: 43, 12, 15;
+  --xm-web-rgb: 121, 179, 131;
+  --xm-ink-rgb: 255, 244, 220;
+  --xm-accent-rgb: 198, 40, 53;
+  --xm-violet-rgb: 217, 160, 165;
+  --xm-green-rgb: 121, 179, 131;
+  --xm-red-rgb: 239, 102, 112;
+  --xm-yellow-rgb: 242, 193, 78;
+  --xm-cyan-rgb: 168, 200, 159;
+
+  /* Bulbs used by Markdown --- */
+  --xm-bulb-1: #ef4f5d;
+  --xm-bulb-2: #ffd45f;
+  --xm-bulb-3: #68c480;
+  --xm-bulb-4: #d9904f;
+
+  --accent-h: 355;
+  --accent-s: 67%;
+  --accent-l: 47%;
+  --color-base-00: var(--xm-panel);
+  --color-base-05: var(--xm-panel-alt);
+  --color-base-10: var(--xm-night);
+  --color-base-20: var(--xm-elevated);
+  --color-base-25: var(--xm-elevated);
+  --color-base-30: var(--xm-line);
+  --color-base-35: var(--xm-line-hot);
+  --color-base-40: var(--xm-text-faint);
+  --color-base-50: var(--xm-text-faint);
+  --color-base-60: var(--xm-text-dim);
+  --color-base-70: var(--xm-text-dim);
+  --color-base-100: var(--xm-text);
+  --color-red: var(--xm-red);
+  --color-orange: var(--xm-ginger);
+  --color-yellow: var(--xm-yellow);
+  --color-green: var(--xm-green);
+  --color-cyan: var(--xm-cyan);
+  --color-blue: var(--xm-blue);
+  --color-purple: var(--xm-violet);
+  --color-pink: var(--xm-pink);
+}
+
+/* 03 | Christmas Morning: cream paper, pine, cranberry and gold */
+.theme-light {
+  --xm-sky-top: #eadfc7;
+  --xm-sky-low: #f7eed9;
+  --xm-snow: #fffdf7;
+  --xm-snow-blue: #eadfc8;
+  --xm-fir: #2f6b46;
+  --xm-fir-deep: #1f4e34;
+  --xm-gold: #b8841d;
+  --xm-red: #a83236;
+  --xm-berry: #8e262c;
+  --xm-ginger: #9a5b2d;
+  --xm-icing: #fffaf0;
+  color-scheme: light;
+  --xm-void: #ded2b9;
+  --xm-night: #ece1c9;
+  --xm-panel: #fffaf0;
+  --xm-panel-alt: #f7eedc;
+  --xm-elevated: #eadcc1;
+  --xm-line: #c7b38f;
+  --xm-line-hot: #8e744e;
+  --xm-accent: #a83236;
+  --xm-accent-hot: #bf4446;
+  --xm-accent-deep: #8f2b2f;
+  --xm-accent-rule: #b8841d;
+  --xm-text: #352c21;
+  --xm-text-dim: #5b4d3a;
+  --xm-text-faint: #7f705a;
+  --xm-violet: #815d56;
+  --xm-green: #2f6b46;
+  --xm-red: #9f3034;
+  --xm-yellow: #8b6716;
+  --xm-cyan: #5d7450;
+  --xm-blue: #8c6825;
+  --xm-pink: #9e5e5a;
+  --xm-bulb-1: #c41e3a;
+  --xm-bulb-2: #d4a72c;
+  --xm-bulb-3: #2f7d4e;
+  --xm-bulb-4: #c98a4b;
+  --xm-on-accent: #fffaf0;
+  --xm-shadow-rgb: 58, 42, 23;
+  --xm-web-rgb: 47, 107, 70;
+  --xm-ink-rgb: 53, 44, 33;
+  --xm-accent-rgb: 168, 50, 54;
+  --xm-violet-rgb: 129, 93, 86;
+  --xm-green-rgb: 47, 107, 70;
+  --xm-red-rgb: 159, 48, 52;
+  --xm-yellow-rgb: 139, 103, 22;
+  --xm-cyan-rgb: 93, 116, 80;
+  --accent-h: 357;
+  --accent-s: 54%;
+  --accent-l: 43%;
+  --color-base-00: var(--xm-panel);
+  --color-base-05: var(--xm-panel-alt);
+  --color-base-10: var(--xm-night);
+  --color-base-20: var(--xm-elevated);
+  --color-base-25: var(--xm-elevated);
+  --color-base-30: var(--xm-line);
+  --color-base-35: var(--xm-line-hot);
+  --color-base-40: var(--xm-text-faint);
+  --color-base-50: var(--xm-text-faint);
+  --color-base-60: var(--xm-text-dim);
+  --color-base-70: var(--xm-text-dim);
+  --color-base-100: var(--xm-text);
+  --color-red: var(--xm-red);
+  --color-orange: var(--xm-ginger);
+  --color-yellow: var(--xm-yellow);
+  --color-green: var(--xm-green);
+  --color-cyan: var(--xm-cyan);
+  --color-blue: var(--xm-blue);
+  --color-purple: var(--xm-violet);
+  --color-pink: var(--xm-pink);
+}
+
+/* 04 | Semantic mapping shared by both schemes */
+body {
+  --background-primary: var(--xm-panel);
+  --background-primary-alt: var(--xm-panel-alt);
+  --background-secondary: var(--xm-night);
+  --background-secondary-alt: var(--xm-void);
+  --background-modifier-hover: rgba(var(--xm-violet-rgb), .09);
+  --background-modifier-active-hover: rgba(var(--xm-accent-rgb), .13);
+  --background-modifier-border: var(--xm-line);
+  --background-modifier-border-hover: var(--xm-line-hot);
+  --background-modifier-border-focus: var(--xm-accent-rule);
+  --background-modifier-error: rgba(var(--xm-red-rgb), .13);
+  --background-modifier-success: rgba(var(--xm-green-rgb), .13);
+  --background-modifier-message: var(--xm-elevated);
+  --background-modifier-form-field: var(--xm-panel);
+  --background-modifier-box-shadow: rgba(var(--xm-shadow-rgb), .35);
+  --background-modifier-cover: rgba(var(--xm-shadow-rgb), .68);
+  --text-normal: var(--xm-text);
+  --text-muted: var(--xm-text-dim);
+  --text-faint: var(--xm-text-faint);
+  --text-on-accent: var(--xm-on-accent);
+  --text-accent: var(--xm-accent-deep);
+  --text-accent-hover: var(--xm-accent-deep);
+  --text-error: var(--xm-red);
+  --text-warning: var(--xm-yellow);
+  --text-success: var(--xm-green);
+  --text-selection: rgba(var(--xm-violet-rgb), .23);
+  --text-highlight-bg: rgba(var(--xm-yellow-rgb), .19);
+  --caret-color: var(--xm-accent-deep);
+  --interactive-normal: var(--xm-elevated);
+  --interactive-hover: var(--xm-panel-alt);
+  --interactive-accent: var(--xm-accent);
+  --interactive-accent-hover: var(--xm-accent-hot);
+  --divider-color: var(--xm-line);
+  --icon-color: var(--xm-text-faint);
+  --icon-color-hover: var(--xm-accent-deep);
+  --icon-color-active: var(--xm-accent-deep);
+  --icon-color-focused: var(--xm-violet);
+  --icon-opacity: 1;
+  --icon-opacity-hover: 1;
+  --icon-opacity-active: 1;
+  --titlebar-background: var(--xm-void);
+  --titlebar-background-focused: var(--xm-void);
+  --titlebar-text-color: var(--xm-text-faint);
+  --titlebar-text-color-focused: var(--xm-text-dim);
+  --titlebar-border-color: var(--xm-line);
+  --ribbon-background: var(--xm-void);
+  --ribbon-background-collapsed: var(--xm-void);
+  --status-bar-background: var(--xm-night);
+  --status-bar-text-color: var(--xm-text-faint);
+  --status-bar-border-color: var(--xm-line);
+  --status-bar-font-size: 11px;
+  --tab-container-background: var(--xm-night);
+  --tab-background-active: var(--xm-panel);
+  --tab-text-color: var(--xm-text-faint);
+  --tab-text-color-active: var(--xm-text-dim);
+  --tab-text-color-focused: var(--xm-text-dim);
+  --tab-text-color-focused-active: var(--xm-accent-deep);
+  --tab-text-color-focused-active-current: var(--xm-accent-deep);
+  --tab-text-color-focused-highlighted: var(--xm-violet);
+  --tab-divider-color: var(--xm-line);
+  --tab-outline-color: var(--xm-line);
+  --nav-item-color: var(--xm-text-dim);
+  --nav-item-color-hover: var(--xm-text);
+  --nav-item-color-active: var(--xm-accent-deep);
+  --nav-item-color-selected: var(--xm-text);
+  --nav-item-background-hover: rgba(var(--xm-violet-rgb), .09);
+  --nav-item-background-active: rgba(var(--xm-accent-rgb), .09);
+  --nav-item-background-selected: rgba(var(--xm-violet-rgb), .16);
+  --nav-heading-color: var(--xm-violet);
+  --nav-heading-color-hover: var(--xm-text);
+  --nav-collapse-icon-color: var(--xm-text-faint);
+  --nav-collapse-icon-color-collapsed: var(--xm-accent-deep);
+  --nav-indentation-guide-color: var(--xm-line);
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: rgba(var(--xm-web-rgb), .24);
+  --scrollbar-active-thumb-bg: rgba(var(--xm-web-rgb), .42);
+  --h1-color: var(--xm-gold);
+  --h2-color: var(--xm-red);
+  --h3-color: var(--xm-green);
+  --h4-color: var(--xm-ginger);
+  --h5-color: var(--xm-ginger);
+  --h6-color: var(--xm-violet);
+  --heading-formatting: var(--xm-text-faint);
+  --inline-title-color: var(--xm-accent-deep);
+  --bold-color: var(--xm-yellow);
+  --italic-color: var(--xm-violet);
+  --link-color: var(--xm-accent-deep);
+  --link-color-hover: var(--xm-yellow);
+  --link-external-color: var(--xm-violet);
+  --link-external-color-hover: var(--xm-pink);
+  --link-unresolved-color: var(--xm-text-faint);
+  --link-unresolved-opacity: 1;
+  --link-unresolved-decoration-style: dashed;
+  --link-unresolved-decoration-color: var(--xm-text-faint);
+  --link-decoration: none;
+  --link-decoration-hover: underline;
+  --tag-color: var(--xm-red);
+  --tag-color-hover: var(--xm-text);
+  --tag-background: rgba(var(--xm-red-rgb), .07);
+  --tag-background-hover: rgba(var(--xm-red-rgb), .13);
+  --tag-border-color: color-mix(in srgb, var(--xm-red) 35%, transparent);
+  --tag-border-color-hover: var(--xm-red);
+  --tag-border-width: 1px;
+  --tag-padding-x: .55em;
+  --tag-padding-y: .15em;
+  --list-marker-color: var(--xm-accent-deep);
+  --list-marker-color-hover: var(--xm-violet);
+  --list-marker-color-collapsed: var(--xm-violet);
+  --checklist-done-color: var(--xm-text-faint);
+  --blockquote-border-color: var(--xm-red);
+  --blockquote-background-color: rgba(var(--xm-yellow-rgb), .06);
+  --hr-color: var(--xm-line);
+  --table-border-color: var(--xm-line);
+  --table-header-background: var(--xm-elevated);
+  --table-header-background-hover: var(--xm-elevated);
+  --table-header-color: var(--xm-yellow);
+  --table-text-color: var(--xm-text);
+  --table-row-alt-background: rgba(var(--xm-ink-rgb), .025);
+  --table-row-background-hover: rgba(var(--xm-accent-rgb), .065);
+  --table-selection: rgba(var(--xm-violet-rgb), .12);
+  --code-background: var(--xm-night);
+  --code-normal: var(--xm-text);
+  --code-comment: var(--xm-text-faint);
+  --code-function: var(--xm-accent-deep);
+  --code-important: var(--xm-red);
+  --code-keyword: var(--xm-violet);
+  --code-operator: var(--xm-cyan);
+  --code-property: var(--xm-yellow);
+  --code-punctuation: var(--xm-text-dim);
+  --code-string: var(--xm-green);
+  --code-tag: var(--xm-pink);
+  --code-value: var(--xm-yellow);
+  --callout-default: var(--xm-violet);
+  --callout-important: var(--xm-cyan);
+  --callout-info: var(--xm-blue);
+  --callout-todo: var(--xm-blue);
+  --callout-tip: var(--xm-cyan);
+  --callout-success: var(--xm-green);
+  --callout-question: var(--xm-yellow);
+  --callout-warning: var(--xm-yellow);
+  --callout-fail: var(--xm-red);
+  --callout-error: var(--xm-red);
+  --callout-bug: var(--xm-red);
+  --callout-example: var(--xm-violet);
+  --callout-quote: var(--xm-text-dim);
+  --callout-summary: var(--xm-cyan);
+  --callout-blend-mode: normal;
+  --metadata-label-text-color: var(--xm-text-faint);
+  --metadata-input-text-color: var(--xm-text-dim);
+  --metadata-label-background-hover: rgba(var(--xm-violet-rgb), .09);
+  --metadata-property-background-hover: rgba(var(--xm-violet-rgb), .065);
+  --metadata-border-color: var(--xm-line);
+  --metadata-divider-color: var(--xm-line);
+  --embed-background: rgba(var(--xm-violet-rgb), .035);
+  --embed-border-start: 2px solid var(--xm-violet);
+  --modal-background: var(--xm-panel);
+  --modal-border-color: var(--xm-line-hot);
+  --prompt-border-color: var(--xm-line-hot);
+  --checkbox-color: var(--xm-green);
+  --checkbox-color-hover: var(--xm-green);
+  --checkbox-border-color: var(--xm-text-faint);
+  --checkbox-border-color-hover: var(--xm-accent-deep);
+  --checkbox-marker-color: var(--xm-panel);
+  --toggle-thumb-color: var(--xm-on-accent);
+  --slider-track-background: var(--xm-line);
+  --slider-thumb-border-color: var(--xm-accent-rule);
+  --graph-line: var(--xm-line-hot);
+  --graph-node: var(--xm-violet);
+  --graph-node-focused: var(--xm-accent-deep);
+  --graph-node-tag: var(--xm-green);
+  --graph-node-attachment: var(--xm-cyan);
+  --graph-node-unresolved: var(--xm-text-faint);
+  --graph-text: var(--xm-text);
+  --bases-table-header-color: var(--xm-yellow);
+  --bases-table-header-background: var(--xm-elevated);
+  --bases-table-header-background-hover: var(--xm-panel-alt);
+  --bases-table-border-color: var(--xm-line);
+  --bases-table-group-background: var(--xm-night);
+  --bases-table-cell-background-active: var(--xm-panel);
+  --bases-cards-background: var(--xm-panel);
+  --bases-cards-cover-background: var(--xm-night);
+  --bases-cards-radius: var(--radius-l);
+  --canvas-background: var(--xm-void);
+  --canvas-card-label-color: var(--xm-text-dim);
+  --canvas-dot-pattern: var(--xm-line);
+  --canvas-color-1: var(--xm-red);
+  --canvas-color-2: var(--xm-accent);
+  --canvas-color-3: var(--xm-yellow);
+  --canvas-color-4: var(--xm-green);
+  --canvas-color-5: var(--xm-cyan);
+  --canvas-color-6: var(--xm-violet);
+}
+
+
+
+/* Dark-mode two-surface Christmas architecture: pine content, Santa-red chrome. */
+.theme-dark .app-container,
+.theme-dark .workspace-split.mod-root { background: var(--xm-void); }
+.theme-dark .workspace-split.mod-left-split,
+.theme-dark .workspace-split.mod-right-split,
+.theme-dark .workspace-ribbon,
+.theme-dark .side-dock-ribbon,
+.theme-dark .workspace-tab-header-container,
+.theme-dark .titlebar { background-color: var(--xm-night); }
+.theme-dark .workspace-leaf-content[data-type="markdown"],
+.theme-dark .markdown-source-view.mod-cm6,
+.theme-dark .markdown-preview-view,
+.theme-dark .view-header { background-color: var(--xm-panel); }
+/* 05 | Christmas shelf and snowy village horizon */
+.app-container { background: var(--xm-void); }
+.workspace-ribbon.mod-left { border-right: 1px solid var(--xm-line); position: relative; }
+.workspace-ribbon .side-dock-ribbon-action { border-radius: var(--radius-m); margin-block: 4px; }
+.workspace-ribbon .side-dock-ribbon-action.is-active { color: var(--xm-accent-deep); background: rgba(var(--xm-accent-rgb), .14); }
+.status-bar { border-top: 1px solid var(--xm-line); letter-spacing: .025em; }
+.workspace-split.mod-root { background: var(--xm-void); }
+.workspace-leaf-content[data-type="markdown"] { position: relative; background: var(--xm-panel); isolation: isolate; }
+@media screen {
+  body:not(.is-mobile) .workspace-split.mod-root .workspace-leaf:has(> .workspace-leaf-content[data-type="markdown"]) { padding: 8px; background-color: var(--xm-void); }
+  body:not(.is-mobile) .workspace-split.mod-root .workspace-leaf > .workspace-leaf-content[data-type="markdown"] {
+    border-radius: calc(18px * var(--xm-round)); overflow: hidden;
+    box-shadow: 0 3px 14px rgba(var(--xm-shadow-rgb), .22), 0 0 0 1px rgba(var(--xm-web-rgb), .12);
+  }
+}
+/* Reserved scenic band: starry winter night, snowbanks, firs, and a warm string of Christmas lights. */
+body:not(.is-mobile) .workspace-split.mod-root .workspace-leaf-content[data-type="markdown"] { padding-top: calc(122px * var(--xm-panorama) * var(--xm-ornaments)); }
+.workspace-leaf-content[data-type="markdown"]::before,
+.workspace-leaf-content[data-type="markdown"]::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(122px * var(--xm-panorama)); pointer-events: none; opacity: var(--xm-ornaments); z-index: 0; }
+.workspace-leaf-content[data-type="markdown"]::before {
+  background:
+    radial-gradient(circle at 8% 22%, var(--xm-gold) 0 3px, transparent 4px),
+    radial-gradient(circle at 20% 16%, var(--xm-red) 0 3px, transparent 4px),
+    radial-gradient(circle at 32% 23%, var(--xm-green) 0 3px, transparent 4px),
+    radial-gradient(circle at 44% 15%, var(--xm-yellow) 0 3px, transparent 4px),
+    radial-gradient(circle at 56% 22%, var(--xm-red) 0 3px, transparent 4px),
+    radial-gradient(circle at 68% 16%, var(--xm-green) 0 3px, transparent 4px),
+    radial-gradient(circle at 80% 23%, var(--xm-yellow) 0 3px, transparent 4px),
+    radial-gradient(circle at 92% 16%, var(--xm-red) 0 3px, transparent 4px),
+    radial-gradient(circle at 14% 42%, rgba(255,255,255,calc(.75 * var(--xm-texture))) 0 1px, transparent 2px),
+    radial-gradient(circle at 39% 48%, rgba(255,255,255,calc(.65 * var(--xm-texture))) 0 1px, transparent 2px),
+    radial-gradient(circle at 71% 40%, rgba(255,255,255,calc(.7 * var(--xm-texture))) 0 1px, transparent 2px),
+    linear-gradient(180deg, var(--xm-sky-top), var(--xm-sky-low));
+  animation: xm-lights 3.8s ease-in-out infinite alternate;
+}
+.workspace-leaf-content[data-type="markdown"]::after {
+  background:
+    linear-gradient(154deg, transparent 0 48%, var(--xm-fir-deep) 49% 100%) 8% 75% / 34px 58px no-repeat,
+    linear-gradient(206deg, transparent 0 48%, var(--xm-fir) 49% 100%) 16% 79% / 44px 68px no-repeat,
+    linear-gradient(154deg, transparent 0 48%, var(--xm-fir-deep) 49% 100%) 82% 78% / 42px 66px no-repeat,
+    linear-gradient(206deg, transparent 0 48%, var(--xm-fir) 49% 100%) 91% 75% / 32px 55px no-repeat,
+    radial-gradient(ellipse at 25% 105%, var(--xm-snow) 0 44%, transparent 44.6%),
+    radial-gradient(ellipse at 68% 112%, var(--xm-snow-blue) 0 49%, transparent 49.6%),
+    linear-gradient(180deg, transparent 0 72%, var(--xm-snow) 73% 100%);
+}
+@keyframes xm-lights { from { filter: brightness(.86) saturate(.9); } to { filter: brightness(1.16) saturate(1.12) drop-shadow(0 0 5px rgba(var(--xm-yellow-rgb), .22)); } }
+.markdown-source-view.mod-cm6, .markdown-preview-view { background: transparent; }
+.workspace-leaf-resize-handle:hover { background: var(--xm-accent-rule); }
+.workspace-drop-overlay { background: rgba(var(--xm-accent-rgb), .13); border: 2px dashed var(--xm-accent-rule); }
+::-webkit-scrollbar-thumb { border-radius: var(--radius-l); }
+
+/* 06 | Tabs: restrained Christmas accents: no decorative strip above tabs */
+.workspace-tab-header.is-active {
+  box-shadow: inset 0 -2px var(--xm-gold);
+  background-image: linear-gradient(to top, rgba(var(--xm-yellow-rgb), .07), transparent 70%);
+}
+.workspace-tab-header:not(.is-active):hover { background-color: rgba(var(--xm-green-rgb), .075); }
+.workspace-tab-header-inner-title { letter-spacing: .012em; }
+.workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: var(--xm-gold); }
+.workspace-tab-header-inner-close-button:hover { color: var(--xm-red); background: rgba(var(--xm-red-rgb), .12); }
+.workspace .mod-root .workspace-tabs.mod-stacked .workspace-tab-header { border-right: 1px solid var(--xm-line); background-color: var(--xm-night); }
+.workspace .mod-root .workspace-tabs.mod-stacked .workspace-tab-header.is-active { background-color: var(--xm-panel-alt); }
+.mod-left-split .workspace-tab-header.is-active,
+.mod-right-split .workspace-tab-header.is-active { box-shadow: inset 0 -2px var(--xm-gold); }
+
+/* 07 | Explorer, Christmas tree, gingerbread and Santa details */
+.nav-files-container { padding: 8px 10px; }
+.nav-folder-title { color: var(--xm-green); font-weight: 650; }
+.nav-folder-title-content { letter-spacing: .025em; }
+.nav-file-title, .nav-folder-title { border: 1px solid transparent; border-radius: var(--radius-s); margin-block: 2px; }
+.nav-file-title.is-active { border-color: rgba(var(--xm-accent-rgb), .25); box-shadow: inset 2px 0 var(--xm-accent-rule); }
+.nav-file-title.is-selected, .nav-folder-title.is-selected { border-color: var(--xm-green); }
+.nav-file-title:focus-visible, .nav-folder-title:focus-visible { outline: 2px solid var(--xm-accent-rule); outline-offset: -2px; }
+.nav-file-title.is-being-renamed, .nav-folder-title.is-being-renamed { background: var(--xm-panel); border-color: var(--xm-accent-rule); }
+.nav-file-title.is-being-dragged-over, .nav-folder-title.is-being-dragged-over { outline: 2px dashed var(--xm-green); }
+.nav-folder-children { border-left: 1px solid var(--xm-line); }
+.nav-file-tag, .tree-item-flair { color: var(--xm-text-faint); background: rgba(var(--xm-green-rgb), .08); border-radius: var(--radius-s); }
+.nav-buttons-container { margin: 8px 10px 2px; padding: 4px; border: 1px solid var(--xm-line); border-radius: var(--radius-m); background: var(--xm-void); }
+.nav-buttons-container .clickable-icon:hover { color: var(--xm-accent-deep); background: rgba(var(--xm-accent-rgb), .12); }
+.workspace-sidedock-vault-profile, .workspace-drawer-vault-switcher { background: var(--xm-void); border-top: 1px solid var(--xm-line); color: var(--xm-text); }
+.workspace-leaf-content[data-type="file-explorer"] { position: relative; }
+body:not(.is-mobile) .workspace-leaf-content[data-type="file-explorer"] .nav-files-container { margin-bottom: calc(178px * var(--xm-ornaments)); }
+.workspace-leaf-content[data-type="file-explorer"]::before {
+  content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 180px; pointer-events: none; opacity: var(--xm-ornaments);
+  background:
+    radial-gradient(circle at 12% 22%, rgba(255,255,255,.82) 0 1px, transparent 2px),
+    radial-gradient(circle at 74% 17%, rgba(255,255,255,.72) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 20% 120%, var(--xm-snow-blue) 0 52%, transparent 52.5%),
+    radial-gradient(ellipse at 78% 125%, var(--xm-snow) 0 56%, transparent 56.5%),
+    linear-gradient(180deg, var(--xm-sky-top), var(--xm-sky-low));
+}
+.workspace-leaf-content[data-type="file-explorer"]::after,
+.empty-state-title::before {
+  content: ""; position: absolute; bottom: 8px; left: calc(50% - 70px); width: 140px; height: 162px; pointer-events: none; opacity: var(--xm-ornaments);
+  background:
+    /* star */
+    radial-gradient(circle at 70px 13px, var(--xm-yellow) 0 6px, transparent 7px),
+    /* ornaments */
+    radial-gradient(circle at 58px 58px, var(--xm-red) 0 4px, transparent 5px),
+    radial-gradient(circle at 82px 69px, var(--xm-yellow) 0 4px, transparent 5px),
+    radial-gradient(circle at 48px 89px, var(--xm-cyan) 0 4px, transparent 5px),
+    radial-gradient(circle at 92px 104px, var(--xm-pink) 0 4px, transparent 5px),
+    /* garland */
+    radial-gradient(ellipse at 70px 75px, transparent 0 25px, var(--xm-gold) 26px 27px, transparent 28px),
+    radial-gradient(ellipse at 70px 101px, transparent 0 36px, var(--xm-gold) 37px 38px, transparent 39px),
+    /* tree tiers */
+    linear-gradient(150deg, transparent 0 49%, var(--xm-fir) 50% 100%) 35px 24px / 35px 52px no-repeat,
+    linear-gradient(210deg, transparent 0 49%, var(--xm-fir-deep) 50% 100%) 70px 24px / 35px 52px no-repeat,
+    linear-gradient(150deg, transparent 0 49%, var(--xm-fir) 50% 100%) 24px 49px / 46px 68px no-repeat,
+    linear-gradient(210deg, transparent 0 49%, var(--xm-fir-deep) 50% 100%) 70px 49px / 46px 68px no-repeat,
+    linear-gradient(150deg, transparent 0 49%, var(--xm-fir) 50% 100%) 12px 76px / 58px 75px no-repeat,
+    linear-gradient(210deg, transparent 0 49%, var(--xm-fir-deep) 50% 100%) 70px 76px / 58px 75px no-repeat,
+    /* trunk and presents */
+    linear-gradient(var(--xm-ginger), var(--xm-ginger)) 64px 132px / 13px 24px no-repeat,
+    linear-gradient(var(--xm-red), var(--xm-red)) 20px 135px / 30px 20px no-repeat,
+    linear-gradient(var(--xm-yellow), var(--xm-yellow)) 24px 135px / 5px 20px no-repeat,
+    linear-gradient(var(--xm-green), var(--xm-green)) 91px 138px / 29px 18px no-repeat,
+    linear-gradient(var(--xm-red), var(--xm-red)) 102px 138px / 5px 18px no-repeat;
+  filter: drop-shadow(0 3px 2px rgba(var(--xm-shadow-rgb), .18));
+}
+/* Gingerbread man hangs near the vault profile on desktop. */
+body:not(.is-mobile) .workspace-sidedock-vault-profile { position: relative; }
+body:not(.is-mobile) .workspace-sidedock-vault-profile::before {
+  content: ""; position: absolute; right: 12px; top: -48px; width: 34px; height: 42px; pointer-events: none; opacity: var(--xm-ornaments);
+  background:
+    radial-gradient(circle at 17px 8px, var(--xm-ginger) 0 7px, transparent 8px),
+    radial-gradient(circle at 14px 6px, #4f2d1f 0 1px, transparent 1.5px),
+    radial-gradient(circle at 20px 6px, #4f2d1f 0 1px, transparent 1.5px),
+    radial-gradient(circle at 17px 10px, var(--xm-red) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at 17px 20px, var(--xm-red) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 17px 28px, var(--xm-green) 0 2px, transparent 2.5px),
+    linear-gradient(70deg, transparent 0 43%, var(--xm-ginger) 44% 62%, transparent 63%) 0 14px / 17px 17px no-repeat,
+    linear-gradient(110deg, transparent 0 43%, var(--xm-ginger) 44% 62%, transparent 63%) 17px 14px / 17px 17px no-repeat,
+    linear-gradient(110deg, transparent 0 40%, var(--xm-ginger) 41% 66%, transparent 67%) 7px 27px / 12px 15px no-repeat,
+    linear-gradient(70deg, transparent 0 40%, var(--xm-ginger) 41% 66%, transparent 67%) 16px 27px / 12px 15px no-repeat,
+    radial-gradient(ellipse at 17px 23px, var(--xm-ginger) 0 10px 13px, transparent 14px);
+  filter: drop-shadow(0 2px 1px rgba(var(--xm-shadow-rgb), .22));
+}
+/* Santa hat/face above empty-state titles. */
+.empty-state-title::after {
+  content: ""; display: block; width: 72px; height: 62px; margin: 8px auto 18px; opacity: var(--xm-ornaments);
+  background:
+    radial-gradient(circle at 56px 9px, var(--xm-snow) 0 7px, transparent 8px),
+    linear-gradient(145deg, transparent 0 43%, var(--xm-red) 44% 100%) 17px 0 / 42px 30px no-repeat,
+    linear-gradient(var(--xm-snow), var(--xm-snow)) 14px 25px / 45px 7px no-repeat,
+    radial-gradient(circle at 36px 39px, #edbd91 0 16px, transparent 17px),
+    radial-gradient(circle at 30px 37px, #3a2b24 0 1.5px, transparent 2px),
+    radial-gradient(circle at 42px 37px, #3a2b24 0 1.5px, transparent 2px),
+    radial-gradient(ellipse at 36px 49px, var(--xm-snow) 0 17px 10px, transparent 18px),
+    radial-gradient(circle at 36px 44px, var(--xm-red) 0 2px, transparent 2.5px);
+}
+
+/* 08 | Search, quick switcher and command palette */
+.search-input-container input { background: var(--xm-panel); border-color: var(--xm-line); }
+.search-result-file-title { color: var(--xm-text); }
+.search-result-file-match { border-radius: var(--radius-s); border-left: 2px solid transparent; }
+.search-result-file-match:hover { border-left-color: var(--xm-accent-rule); background: rgba(var(--xm-accent-rgb), .07); }
+.search-result-file-matched-text { color: var(--xm-text); background: rgba(var(--xm-yellow-rgb), .17); }
+.search-result-file-match-destination-file { color: var(--xm-violet); }
+.suggestion-highlight { color: var(--xm-accent-deep); font-weight: 700; }
+.suggestion-item.is-selected { background: rgba(var(--xm-violet-rgb), .12); box-shadow: inset 2px 0 var(--xm-violet); }
+.suggestion-hotkey, .prompt-instruction-command { color: var(--xm-yellow); background: var(--xm-night); border: 1px solid var(--xm-line); border-radius: var(--radius-s); }
+.prompt { border-top: 2px solid var(--xm-accent-rule); }
+.prompt-input { font-family: var(--font-interface-theme); }
+
+
+/* 09 | Coastal typography, reading and Live Preview */
+.inline-title { letter-spacing: -.035em; line-height: 1.16; margin-bottom: .7em; }
+.markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3 { letter-spacing: -.022em; }
+.markdown-rendered h1 { padding-bottom: .35em; border-bottom: 1px solid var(--xm-line); }
+.markdown-rendered h2 { padding-bottom: .25em; border-bottom: 1px dashed rgba(var(--xm-accent-rgb), .35); }
+.markdown-rendered h4, .markdown-rendered h5, .markdown-rendered h6 { letter-spacing: .015em; }
+.cm-header-1, .cm-header-2, .cm-header-3 { letter-spacing: -.022em; }
+/* No padding, transforms, or pseudo-content on editable CodeMirror lines. */
+.cm-s-obsidian .cm-header-1 { color: var(--h1-color); }
+.cm-s-obsidian .cm-header-2 { color: var(--h2-color); }
+.cm-s-obsidian .cm-header-3 { color: var(--h3-color); }
+.cm-s-obsidian .cm-header-4 { color: var(--h4-color); }
+.cm-s-obsidian .cm-header-5 { color: var(--h5-color); }
+.cm-s-obsidian .cm-header-6 { color: var(--h6-color); }
+.cm-s-obsidian .cm-strong, .markdown-rendered strong { color: var(--bold-color); }
+.cm-s-obsidian .cm-em, .markdown-rendered em { color: var(--italic-color); }
+.markdown-rendered mark, .cm-s-obsidian .cm-highlight { color: var(--xm-text); border-radius: 3px; }
+.markdown-rendered del, .cm-s-obsidian .cm-strikethrough { color: var(--xm-text-faint); text-decoration-color: var(--xm-text-faint); }
+.markdown-rendered p { text-wrap: pretty; }
+.markdown-rendered kbd { color: var(--xm-yellow); background: var(--xm-night); border: 1px solid var(--xm-line); border-bottom-width: 2px; border-radius: var(--radius-s); }
+.cm-active.cm-line { background-color: rgba(var(--xm-violet-rgb), .025); }
+.cm-lineNumbers { color: var(--xm-text-faint); }
+
+
+/* 10 | Links, tags, footnotes and block references */
+.markdown-rendered a, .cm-s-obsidian .cm-link { text-underline-offset: 3px; }
+.markdown-rendered a.internal-link { text-decoration-color: rgba(var(--xm-accent-rgb), .5); }
+.markdown-rendered a.is-unresolved { text-decoration: underline dashed; }
+.markdown-rendered a.tag { text-decoration: none; }
+.cm-hashtag-begin, .cm-hashtag-end { color: var(--xm-violet); }
+.footnotes { color: var(--xm-text-dim); font-size: .88em; border-top: 1px solid var(--xm-line); }
+.footnote-ref, .footnote-backref { color: var(--xm-violet); }
+.cm-blockid { color: var(--xm-text-faint); }
+
+
+/* 11 | Lists, quotes, ornamental rules, tables */
+.markdown-rendered li::marker { color: var(--xm-accent-deep); }
+.markdown-rendered ul > li > ul > li::marker { color: var(--xm-violet); }
+.markdown-rendered ul > li > ul > li > ul > li::marker { color: var(--xm-green); }
+.markdown-rendered blockquote {
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  padding: 10px 20px;
+  color: var(--xm-text-dim);
+}
+.markdown-rendered blockquote > p:first-child { margin-top: .3em; }
+.markdown-rendered blockquote > p:last-child { margin-bottom: .3em; }
+
+
+.markdown-rendered table { border-collapse: separate; border-spacing: 0; border: 1px solid var(--xm-line); border-radius: var(--radius-m); overflow: hidden; }
+.markdown-rendered th { font-weight: 650; }
+.markdown-rendered th, .markdown-rendered td { padding: 9px 13px; }
+.markdown-rendered tbody tr:nth-child(even) { background: var(--table-row-alt-background); }
+.markdown-rendered tbody tr:hover { background: var(--table-row-background-hover); }
+.markdown-source-view.mod-cm6 .cm-table-widget th { color: var(--xm-yellow); background: var(--xm-elevated); }
+
+
+/* 12 | Code blocks and syntax highlighting */
+.markdown-rendered pre { border: 1px solid var(--xm-line); border-top: 2px solid var(--xm-accent-rule); border-radius: var(--radius-m); }
+.markdown-rendered code, .cm-s-obsidian span.cm-inline-code { color: var(--xm-cyan); }
+.markdown-rendered pre code { color: var(--code-normal); }
+.markdown-rendered :not(pre) > code { border: 1px solid rgba(var(--xm-cyan-rgb), .18); border-radius: var(--radius-s); padding: .12em .35em; }
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock { color: var(--code-normal); }
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin { border-top: 1px solid var(--xm-accent-rule); }
+.markdown-source-view.mod-cm6 .code-block-flair { color: var(--xm-text-faint); }
+.markdown-rendered button.copy-code-button { color: var(--xm-text-dim); background: var(--xm-elevated); border: 1px solid var(--xm-line); }
+.token.comment, .token.prolog, .token.doctype, .token.cdata { color: var(--code-comment); }
+.token.punctuation { color: var(--code-punctuation); }
+.token.property, .token.number, .token.boolean, .token.constant { color: var(--xm-yellow); }
+.token.tag, .token.deleted { color: var(--xm-pink); }
+.token.string, .token.char, .token.inserted, .token.attr-value { color: var(--xm-green); }
+.token.operator, .token.entity, .token.url { color: var(--xm-cyan); }
+.token.keyword, .token.atrule, .token.attr-name { color: var(--xm-violet); }
+.token.function, .token.class-name { color: var(--xm-accent-deep); }
+.token.regex, .token.important { color: var(--xm-red); }
+
+
+/* 13 | Callouts: festive cards; standard types inherit semantic colors */
+.callout {
+  border-left-width: 3px;
+  background-color: color-mix(in srgb, var(--callout-color) 5.5%, transparent);
+  box-shadow: 0 3px 12px rgba(var(--xm-shadow-rgb), .08);
+}
+.callout-title { gap: 9px; }
+.callout-title-inner { letter-spacing: .015em; }
+.callout-content { color: var(--xm-text); }
+.callout-content > p:last-child { margin-bottom: 0; }
+.callout.is-collapsed { padding-block: 12px; }
+.callout[data-callout="christmas"] { --callout-color: var(--xm-accent-deep); --callout-icon: lucide-gift; }
+.callout[data-callout="tree"] { --callout-color: var(--xm-green); --callout-icon: lucide-tree-pine; }
+.callout[data-callout="santa"] { --callout-color: var(--xm-red); --callout-icon: lucide-sparkles; }
+.callout[data-callout="gingerbread"] { --callout-color: var(--xm-ginger); --callout-icon: lucide-cookie; }
+.callout[data-callout="snow"] { --callout-color: var(--xm-cyan); --callout-icon: lucide-snowflake; }
+.callout[data-callout="lights"] { --callout-color: var(--xm-yellow); --callout-icon: lucide-lightbulb; }
+
+/* 14 | Properties, embeds, media and file headers */
+.metadata-container { border: 1px solid var(--xm-line); border-radius: var(--radius-m); padding: 12px 14px; background: rgba(var(--xm-violet-rgb), .025); }
+.metadata-properties-heading { color: var(--xm-text-faint); }
+.metadata-property-key { color: var(--xm-text-faint); }
+.metadata-add-button { color: var(--xm-violet); }
+.markdown-embed { border: 1px solid var(--xm-line); border-left: 3px solid var(--xm-violet); border-radius: var(--radius-m); }
+.markdown-embed-title { color: var(--xm-violet); font-family: var(--xm-display-font); }
+.markdown-rendered img, .markdown-rendered video { border-radius: var(--radius-m); }
+.markdown-rendered .image-embed img { box-shadow: 0 4px 18px rgba(var(--xm-shadow-rgb), .12); }
+.markdown-rendered audio { width: 100%; }
+.markdown-rendered .math { color: var(--xm-text); }
+.pdf-embed { border: 1px solid var(--xm-line); border-radius: var(--radius-m); overflow: hidden; }
+.view-header { border-bottom: 1px solid rgba(var(--xm-web-rgb), .14); background: var(--xm-panel); }
+.view-header-title { color: var(--xm-text-dim); }
+.view-header-title-parent { color: var(--xm-text-faint); }
+.view-header-breadcrumb-separator { color: var(--xm-accent-deep); }
+
+
+/* 15 | Overlays and settings */
+.modal, .popover, .suggestion-container, .menu {
+  border-color: var(--xm-line-hot);
+  box-shadow: 0 18px 60px rgba(var(--xm-shadow-rgb), .32);
+}
+.modal { border-top: 2px solid var(--xm-accent-rule); }
+.modal-title { font-family: var(--xm-display-font); color: var(--xm-accent-deep); font-size: 1.5em; }
+.modal-close-button:hover { color: var(--xm-red); }
+.menu { padding: 6px; background: var(--xm-panel); }
+.menu-item { border-radius: var(--radius-s); }
+.menu-item.selected:not(.is-disabled), .menu-item:hover:not(.is-disabled) { background: rgba(var(--xm-violet-rgb), .1); }
+.menu-item.is-warning { color: var(--xm-red); }
+.menu-separator { border-color: var(--xm-line); }
+.vertical-tab-header { background: var(--xm-night); border-right: 1px solid var(--xm-line); }
+.vertical-tab-header-group-title { color: var(--xm-violet); letter-spacing: .03em; }
+.vertical-tab-nav-item.is-active { color: var(--xm-accent-deep); background: rgba(var(--xm-accent-rgb), .09); box-shadow: inset 2px 0 var(--xm-accent-rule); }
+.vertical-tab-content { background: var(--xm-panel); }
+.setting-item { border-color: rgba(var(--xm-web-rgb), .15); }
+.setting-item-heading .setting-item-name { color: var(--xm-violet); font-family: var(--xm-display-font); font-size: 1.2em; }
+.setting-item-description { color: var(--xm-text-faint); }
+.setting-hotkey { color: var(--xm-yellow); background: var(--xm-night); border: 1px solid var(--xm-line); }
+.notice { background: var(--xm-elevated); color: var(--xm-text); border: 1px solid var(--xm-line-hot); border-left: 3px solid var(--xm-accent-rule); border-radius: var(--radius-m); }
+.tooltip { color: var(--xm-text); background: var(--xm-elevated); box-shadow: 0 4px 16px rgba(var(--xm-shadow-rgb), .22); }
+.tooltip .tooltip-arrow { border-bottom-color: var(--xm-elevated); }
+.hover-popover { border: 1px solid var(--xm-line-hot); border-radius: var(--radius-l); }
+.empty-state-title { position: relative; color: var(--xm-accent-deep); font-family: var(--xm-display-font); }
+.empty-state-title::before { position: relative; display: block; left: auto; bottom: auto; margin: 0 auto 26px; }
+.empty-state-action { color: var(--xm-violet); }
+
+/* 16 | Controls and task states */
+button:not(.clickable-icon), .dropdown { border: 1px solid var(--xm-line); }
+button.mod-cta { background: var(--xm-accent); color: var(--xm-on-accent); border-color: var(--xm-accent-rule); font-weight: 650; }
+button.mod-cta:hover { background: var(--xm-accent-hot); }
+button.mod-warning { background: var(--xm-red); color: var(--xm-panel); }
+button:disabled { opacity: .55; }
+input[type="text"], input[type="search"], input[type="password"], input[type="email"], input[type="number"], textarea, select {
+  border-color: var(--xm-line);
+  background-color: var(--xm-panel);
+  color: var(--xm-text);
+}
+input::placeholder, textarea::placeholder { color: var(--xm-text-faint); opacity: 1; }
+input:focus, textarea:focus, select:focus { border-color: var(--xm-accent-rule); box-shadow: 0 0 0 2px rgba(var(--xm-accent-rgb), .12); }
+.checkbox-container.is-enabled { background-color: var(--xm-accent); }
+input[type="range"]::-webkit-slider-thumb { background: var(--xm-accent); }
+input[type="checkbox"]:checked { background-color: var(--checkbox-color); border-color: var(--checkbox-color); }
+.task-list-item.is-checked { color: var(--xm-text-faint); }
+input[type="color"] { border: 1px solid var(--xm-line); border-radius: var(--radius-s); }
+/* Optional task notation; native done/undone semantics stay intact. */
+li[data-task="!"] { --checkbox-color: var(--xm-red); --checkbox-color-hover: var(--xm-red); }
+li[data-task="?"] { --checkbox-color: var(--xm-violet); --checkbox-color-hover: var(--xm-violet); }
+li[data-task="-"] { color: var(--xm-text-faint); text-decoration: line-through; }
+
+
+/* 17 | Core graph, canvas and bookmarks */
+.graph-view { background-color: var(--xm-void); }
+.graph-view.color-fill { color: var(--xm-violet); }
+.graph-view.color-fill-highlight { color: var(--xm-accent-deep); }
+.graph-view.color-fill-tag { color: var(--xm-green); }
+.graph-view.color-fill-attachment { color: var(--xm-cyan); }
+.graph-view.color-fill-unresolved { color: var(--xm-text-faint); }
+.graph-view.color-line { color: var(--xm-line-hot); }
+.graph-view.color-text { color: var(--xm-text); }
+.graph-controls { border: 1px solid var(--xm-line); background: var(--xm-panel); border-radius: var(--radius-m); }
+.canvas-node-container { border-radius: var(--radius-l); box-shadow: 0 8px 24px rgba(var(--xm-shadow-rgb), .2); }
+.canvas-node.is-selected .canvas-node-container { box-shadow: 0 0 0 2px var(--xm-accent-rule); }
+.canvas-control-group, .canvas-menu { background: var(--xm-panel); border: 1px solid var(--xm-line); border-radius: var(--radius-m); }
+.canvas-card-menu { background: var(--xm-panel); }
+.canvas-node-label { color: var(--xm-text-dim); }
+.bookmark .tree-item-icon { color: var(--xm-violet); }
+
+
+/* 18 | Community surfaces: scoped, best-effort interoperability */
+table.dataview { width: 100%; }
+.dataview.table-view-table > thead > tr > th { border-bottom: 2px solid var(--xm-accent-rule); color: var(--xm-yellow); }
+.dataview.inline-field-key { color: var(--xm-violet); background: var(--xm-night); border-radius: var(--radius-s) 0 0 var(--radius-s); }
+.dataview.inline-field-value { color: var(--xm-text); background: var(--xm-elevated); border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+.dataview-error-box { border-color: var(--xm-red); color: var(--xm-red); }
+.mermaid { background: var(--xm-panel); border-radius: var(--radius-m); }
+.mermaid .node rect, .mermaid .node circle, .mermaid .node polygon,
+.mermaid .cluster rect, .mermaid rect.actor {
+  fill: var(--xm-elevated) !important;
+  stroke: var(--xm-violet) !important;
+}
+.mermaid text, .mermaid .nodeLabel, .mermaid .edgeLabel, .mermaid .label { color: var(--xm-text) !important; fill: var(--xm-text) !important; }
+.mermaid .edgePath .path, .mermaid .flowchart-link, .mermaid .actor-line { stroke: var(--xm-accent-deep) !important; }
+.mermaid .edgeLabel rect, .mermaid .labelBkg { fill: var(--xm-panel) !important; background: var(--xm-panel) !important; }
+.mermaid marker path { fill: var(--xm-accent-deep) !important; stroke: var(--xm-accent-deep) !important; }
+.kanban-plugin__lane { background: var(--xm-night); border: 1px solid var(--xm-line); border-top: 2px solid var(--xm-violet); border-radius: var(--radius-l); }
+.kanban-plugin__lane-title { color: var(--xm-violet); }
+.kanban-plugin__item { background: var(--xm-panel); border-color: var(--xm-line); border-radius: var(--radius-m); }
+.block-language-chart, .block-language-chartsview { border: 1px solid var(--xm-line); border-radius: var(--radius-m); padding: 16px; background: var(--xm-panel); }
+.tasks-query-result .task-description { color: var(--xm-text); }
+.tasks-backlink { color: var(--xm-text-faint); }
+
+
+/* 19 | Escape hatches and note classes */
+body.christmas-sharp { --xm-round: 0; }
+body.christmas-flat, .christmas-flat { --xm-glow-strength: 0; }
+body.christmas-quiet, .christmas-quiet { --xm-ornaments: 0; --xm-texture: 0; --xm-glow-strength: 0; }
+body.christmas-no-texture { --xm-texture: 0; }
+.christmas-wide { --file-line-width: 100%; }
+.christmas-wide .markdown-preview-sizer, .christmas-wide .cm-sizer { max-width: none; }
+.christmas-journal { --font-text-theme: "Iowan Old Style", Georgia, serif; --font-text-size: 18px; --line-height-normal: 1.8; }
+.workspace-leaf-content:has(.christmas-quiet) { --xm-ornaments: 0; --xm-texture: 0; }
+.workspace-leaf-content:has(.christmas-quiet)::before, .workspace-leaf-content:has(.christmas-quiet)::after { display: none; }
+
+/* 20 | Focus, compact layouts, reduced motion and print */
+body :focus-visible { outline: 2px solid var(--xm-accent-rule); outline-offset: 2px; }
+body .cm-content:focus-visible { outline: none; }
+::selection { background: var(--text-selection); }
+body.is-mobile { --xm-panorama: 0; --file-margins: 22px 20px 40px; --inline-title-size: 2em; }
+body.is-mobile .workspace-leaf-content::before, body.is-mobile .workspace-leaf-content::after { display: none; }
+body.is-mobile .workspace-split.mod-root { padding: 0; }
+body.is-mobile .workspace-tabs { border-radius: 0; box-shadow: none; }
+@media (max-height: 580px), (max-width: 700px) {
+ body { --xm-panorama: 0; --file-margins: 24px 22px 40px; }
+ body:not(.is-mobile) .workspace-leaf-content[data-type="file-explorer"] .nav-files-container { margin-bottom: 0; }
+ .workspace-leaf-content::before, .workspace-leaf-content::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+ body { --xm-panorama: 0; --xm-ornaments: 0; }
+ .workspace-leaf-content::before, .workspace-leaf-content::after, .empty-state-title::before, .markdown-rendered hr::after { display: none; }
+}
+@media print {
+ body { --xm-panorama: 0; --xm-ornaments: 0; --xm-glow-strength: 0; --xm-texture: 0; }
+ .workspace-leaf-content::before, .workspace-leaf-content::after, .empty-state-title::before, .markdown-rendered hr::after { display: none; }
+ .markdown-rendered { color: #111111; background: #ffffff; }
+ .markdown-rendered :is(h1,h2,h3,h4,h5,h6,a,strong,em,code,blockquote) { color: #111111; text-shadow: none; }
+ .markdown-rendered pre, .callout { box-shadow: none; break-inside: avoid; }
+}
+
+/* 21 | Light mode legibility */
+.theme-light .callout { background-color: color-mix(in srgb, var(--callout-color) 3.5%, transparent); }
+.theme-light .markdown-rendered pre { box-shadow: none; }
+
+/* ========================================================================== 
+   CHRISTMAS-LIGHT HR: Yuletide bulbs in Reading View + Live Preview
+   The reading view is built like that of the Yuletide theme.
+   Current Obsidian Live Preview renders the thematic break inside .cm-line.hr.
+   ========================================================================== */
+.theme-dark {
+  --xx-line: #2A3B30;
+  --xx-bulb-1: #E4697A;
+  --xx-bulb-2: #F2C14E;
+  --xx-bulb-3: #6FBF8E;
+  --xx-bulb-4: #D89A5B;
+  --hr-color: var(--xx-line);
+}
+.theme-light {
+  --xx-line: #D6CAB4;
+  --xx-bulb-1: #C41E3A;
+  --xx-bulb-2: #C9971F;
+  --xx-bulb-3: #2F7D5B;
+  --xx-bulb-4: #C98A4B;
+  --hr-color: var(--xx-line);
+}
+
+/* Reading View: same layered construction as Yuletide. */
+.markdown-rendered hr,
+.markdown-preview-view hr,
+/* Live Preview: Obsidian places the rendered <hr> inside a .cm-line.hr row. */
+.markdown-source-view.mod-cm6 .cm-line.hr hr,
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.hr hr,
+.is-live-preview .cm-line.hr hr {
+  border: 0 !important;
+  border-top: 0 !important;
+  height: 11px !important;
+  min-height: 11px !important;
+  margin-top: 1.6em !important;
+  margin-bottom: 1.6em !important;
+  flex: 1 0 0;
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(circle, var(--xx-bulb-1) 0 3.2px, transparent 3.4px),
+    radial-gradient(circle, var(--xx-bulb-2) 0 3.2px, transparent 3.4px),
+    radial-gradient(circle, var(--xx-bulb-3) 0 3.2px, transparent 3.4px),
+    radial-gradient(circle, var(--xx-bulb-4) 0 3.2px, transparent 3.4px),
+    linear-gradient(var(--xx-line), var(--xx-line)) !important;
+  background-size: 64px 11px, 64px 11px, 64px 11px, 64px 11px, 100% 1px !important;
+  background-position: 0 50%, 16px 50%, 32px 50%, 48px 50%, 0 50% !important;
+  background-repeat: repeat-x !important;
+  box-shadow: none !important;
+}
+
+/* Keep Obsidian's Live Preview HR row from painting its own line behind ours. */
+.markdown-source-view.mod-cm6 .cm-line.hr,
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.hr {
+  background: transparent !important;
+  border: 0 !important;
+  display: flex;
+  align-items: center;
+}
+
+/* ---- The tab bar and the window buttons ---- */
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* ---- end: the tab bar and the window buttons ---- */

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=LinuxRicer
+GenericName=Desktop Customisation
+Comment=Theme your whole Linux desktop from one place
+Exec=linuxricer
+Icon=io.github.hexrelic.LinuxRicer
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+Keywords=rice;theme;colors;palette;wallpaper;fonts;icons;gtk;terminal;kitty;tmux;neovim;hyprland;xfce;gnome;
+StartupNotify=true
+StartupWMClass=io.github.hexrelic.LinuxRicer

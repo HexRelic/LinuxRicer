@@ -1,0 +1,160 @@
+configuration {
+    show-icons: true;
+    drun-display-format: "{name}";
+    matching: "fuzzy";
+}
+
+* {
+    bg: #05080CE8;
+    bg2: #0A1119E8;
+    red: #FF4056;
+    red-dim: #7E202D;
+    cyan: #68E4ED;
+    yellow: #FFE15A;
+    fg: #EAF2F4;
+    dim: #72838B;
+    line: #26343B;
+    font: "JetBrains Mono 11";
+    background-color: transparent;
+    text-color: @fg;
+}
+
+window {
+    location: west;
+    anchor: west;
+    x-offset: 74px;
+    width: 590px;
+    height: 72%;
+    border: 0px;
+    border-radius: 0px;
+    padding: 0px;
+    background-color: transparent;
+}
+
+mainbox {
+    orientation: vertical;
+    spacing: 0px;
+    padding: 18px 18px 16px 22px;
+    border: 0px 0px 0px 2px;
+    border-color: @red;
+    background-color: @bg;
+    children: [ textbox-kicker, textbox-title, inputbar, listview, textbox-footer ];
+}
+
+textbox-kicker {
+    expand: false;
+    str: "// KIROSHI OPTICS :: LOCAL APPLICATION UPLINK";
+    padding: 0px 0px 4px 2px;
+    text-color: @red;
+    font: "JetBrains Mono 8";
+}
+
+textbox-title {
+    expand: false;
+    str: "QUICKHACK // APPLICATION MATRIX";
+    padding: 0px 0px 13px 2px;
+    text-color: @cyan;
+    font: "JetBrains Mono Bold 17";
+}
+
+inputbar {
+    spacing: 9px;
+    padding: 8px 8px 9px 2px;
+    margin: 0px 0px 12px 0px;
+    border: 0px 0px 1px 0px;
+    border-color: @cyan;
+    background-color: transparent;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    enabled: true;
+    text-color: @red;
+    padding: 0px 10px 0px 0px;
+    font: "JetBrains Mono Bold 10";
+}
+
+entry {
+    placeholder: "scan executable signatures...";
+    placeholder-color: @dim;
+    text-color: @fg;
+    cursor: text;
+}
+
+listview {
+    lines: 9;
+    columns: 1;
+    cycle: true;
+    dynamic: true;
+    scrollbar: false;
+    fixed-height: true;
+    spacing: 5px;
+    background-color: transparent;
+}
+
+element {
+    orientation: horizontal;
+    spacing: 13px;
+    padding: 9px 13px 9px 10px;
+    margin: 0px 24px 0px 0px;
+    border: 0px 0px 1px 1px;
+    border-color: #26343B88;
+    border-radius: 0px;
+    background-color: transparent;
+    text-color: @fg;
+    cursor: pointer;
+}
+
+element normal.normal {
+    background-color: transparent;
+    text-color: @fg;
+}
+
+element alternate.normal {
+    background-color: #0A111944;
+    text-color: @fg;
+}
+
+element selected.normal,
+element selected.active {
+    margin: 0px 0px 0px 14px;
+    border: 0px 0px 1px 3px;
+    border-color: @cyan;
+    background-color: #123039A8;
+    text-color: @fg;
+}
+
+element normal.active {
+    border-color: @red-dim;
+    text-color: @cyan;
+}
+
+element normal.urgent,
+element selected.urgent {
+    border-color: @yellow;
+    text-color: @yellow;
+}
+
+element-icon {
+    size: 26px;
+    background-color: transparent;
+    vertical-align: 0.5;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+    vertical-align: 0.5;
+    font: "JetBrains Mono 11";
+}
+
+textbox-footer {
+    expand: false;
+    str: "[ TYPE ] FILTER   [ ↑ ↓ ] TARGET   [ ENTER ] EXECUTE   [ ESC ] DISCONNECT";
+    padding: 13px 0px 0px 2px;
+    margin: 12px 0px 0px 0px;
+    border: 1px 0px 0px 0px;
+    border-color: #FF405655;
+    text-color: @dim;
+    font: "JetBrains Mono 8";
+}

@@ -1,0 +1,1112 @@
+/* ==========================================================================
+   STEAMPUNK  ::  brass · copper · verdigris · steam · soot
+   Atmosphere: Victorian instrument room. Soot-and-leather chassis,
+   brass rails and rivets, verdigris where copper oxidised (links),
+   and STEAM as a colour in its own right: bright vapour in the dark
+   scheme, condensed slate in the light one.
+   Chrome: "riveted plates", seated pane cards in a recess; the active
+   pane gets a brass seam glow and four corner rivets. Side docks are
+   rounded plates; the vault switcher is a pill. Dark tables condense
+   into steam.
+   Accent logic: brass = fill only. On light paper, brass type becomes
+   deep bronze, lines become bronze-rule; the saturated fill is never
+   set as type. H1 brass → H2 verdigris → H3 oxide → H4 to H6 steam.
+   No remote assets. No animation. Fonts resolve from the local system.
+   ========================================================================== */
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+   ========================================================================== */
+body {
+  --font-interface-theme: "Palatino Linotype", Palatino, "Iowan Old Style",
+    "Book Antiqua", Georgia, serif;
+  --font-text-theme: "Iowan Old Style", "Palatino Linotype", Palatino,
+    Georgia, "Times New Roman", serif;
+  --font-monospace-theme: "Courier Prime", "Courier New", Courier, monospace;
+
+  --font-text-size: 16px;
+  --line-height-normal: 1.6;
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 17px;
+  --bold-weight: 700;
+
+  --xx-round: 1;
+  --radius-s: calc(6px * var(--xx-round));
+  --radius-m: calc(9px * var(--xx-round));
+  --radius-l: calc(13px * var(--xx-round));
+  --radius-xl: calc(18px * var(--xx-round));
+  --xx-radius-pill: calc(999px * var(--xx-round));
+
+  --xx-hair: 1px;
+  --xx-rail: 3px;
+  --xx-pane-radius: var(--radius-l);
+  --xx-pane-gap: 6px;
+
+  --input-radius: var(--radius-m);
+  --button-radius: var(--radius-m);
+  --modal-radius: var(--radius-xl);
+  --tag-radius: var(--xx-radius-pill);
+  --pill-radius: var(--xx-radius-pill);
+  --checkbox-radius: calc(4px * var(--xx-round));
+  --toggle-radius: var(--xx-radius-pill);
+  --code-radius: var(--radius-m);
+  --callout-radius: var(--radius-m);
+  --tab-radius: var(--radius-m);
+  --tab-radius-active: var(--radius-m);
+
+  --divider-width: 1px;
+  --divider-width-hover: 2px;
+  --file-line-width: 760px;
+  --file-margins: 30px 28px 40px 28px;
+  --nav-item-padding: 5px 10px 5px 16px;
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-weight-active: 700;
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 600;
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.55;
+  --callout-title-weight: 700;
+  --blockquote-border-thickness: 2px;
+  --hr-thickness: 1px;
+  --footnote-size: 0.85em;
+
+  --xx-glow-strength: 0.5;
+  --xx-tracking-ui: 0.05em;
+  --xx-tracking-display: 0.09em;
+}
+
+/* ==========================================================================
+   02  RAW PALETTE (DARK)  ::  SOOT & VAPOUR
+   Soot void, leather sidebars, lit plate. Steam rises as bright vapour.
+   ========================================================================== */
+.theme-dark {
+  --xx-void:        #17120E;
+  --xx-night:       #201913;
+  --xx-panel:       #2A2018;
+  --xx-panel-alt:   #332820;
+  --xx-elevated:    #3C2F24;
+  --xx-paper:       #2E241B;
+  --xx-line:        #4A3A2A;
+  --xx-line-hot:    #8A6A3F;
+
+  --xx-brass:       #C9A227;   /* fill accent               */
+  --xx-brass-hot:   #E3BC5A;
+  --xx-brass-deep:  #8F7220;
+  --xx-brass-rgb:   201, 162, 39;
+  --xx-copper:      #B87333;
+  --xx-copper-hot:  #D99A56;
+  --xx-verdigris:   #63A89B;   /* links                     */
+
+  /* STEAM: bright vapour over the soot */
+  --xx-steam-hot:   #D9E1E2;
+  --xx-steam:       #AEB9BC;
+  --xx-steam-deep:  #8A979C;
+
+  --xx-text:        #EDE0C8;
+  --xx-text-dim:    #C4AF94;
+  --xx-text-faint:  #96826A;
+
+  --xx-oxide:   #C4574A;
+  --xx-amber:   #D08A3E;
+  --xx-gold:    #D9B45B;
+  --xx-moss:    #9DBB7A;
+  --xx-steel:   #6E8FBF;
+  --xx-plum:    #9A7AA8;
+  --xx-rose:    #C0829A;
+
+  --xx-rivet: rgba(227, 188, 90, 0.85);
+  --xx-shadow-strength: 0.45;
+
+  color-scheme: dark;
+
+  --color-base-00: var(--xx-void);
+  --color-base-05: var(--xx-night);
+  --color-base-10: var(--xx-panel);
+  --color-base-20: var(--xx-panel-alt);
+  --color-base-25: var(--xx-elevated);
+  --color-base-30: var(--xx-line);
+  --color-base-35: var(--xx-line-hot);
+  --color-base-40: #6B5636;
+  --color-base-50: var(--xx-text-faint);
+  --color-base-60: #B39B7D;
+  --color-base-70: var(--xx-text-dim);
+  --color-base-100: var(--xx-text);
+
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  --color-red:    #C4574A;  --color-red-rgb:    196, 87, 74;
+  --color-orange: #D08A3E;  --color-orange-rgb: 208, 138, 62;
+  --color-yellow: #D9B45B;  --color-yellow-rgb: 217, 180, 91;
+  --color-green:  #7FA05A;  --color-green-rgb:  127, 160, 90;
+  --color-cyan:   #63A89B;  --color-cyan-rgb:   99, 168, 155;
+  --color-blue:   #6E8FBF;  --color-blue-rgb:   110, 143, 191;
+  --color-purple: #9A7AA8;  --color-purple-rgb: 154, 122, 168;
+  --color-pink:   #C0829A;  --color-pink-rgb:   192, 130, 154;
+
+  --accent-h: 46;
+  --accent-s: 68%;
+  --accent-l: 47%;
+
+  --background-primary: var(--xx-paper);
+  --background-primary-alt: var(--xx-panel);
+  --background-secondary: var(--xx-night);
+  --background-secondary-alt: var(--xx-void);
+
+  --background-modifier-hover: rgba(201, 162, 39, 0.08);
+  --background-modifier-active-hover: rgba(201, 162, 39, 0.12);
+  --background-modifier-border: var(--xx-line);
+  --background-modifier-border-hover: var(--xx-line-hot);
+  --background-modifier-border-focus: var(--xx-brass);
+  --background-modifier-error: rgba(196, 87, 74, 0.20);
+  --background-modifier-success: rgba(127, 160, 90, 0.20);
+  --background-modifier-message: rgba(201, 162, 39, 0.16);
+  --background-modifier-form-field: rgba(0, 0, 0, 0.28);
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.5);
+  --background-modifier-cover: rgba(23, 18, 14, 0.72);
+
+  --text-normal: var(--xx-text);
+  --text-muted: var(--xx-text-dim);
+  --text-faint: var(--xx-text-faint);
+  --text-on-accent: #221A0E;
+  --text-error: #E07A6D;
+  --text-warning: #E0A25E;
+  --text-success: #9DBB7A;
+  --text-accent: var(--xx-brass-hot);
+  --text-accent-hover: #F0D080;
+  --text-selection: rgba(201, 162, 39, 0.30);
+  --text-highlight-bg: rgba(201, 162, 39, 0.32);
+  --text-blockquote: var(--xx-text-dim);
+
+  --interactive-normal: var(--xx-panel-alt);
+  --interactive-hover: var(--xx-elevated);
+  --interactive-accent: var(--xx-brass);
+  --interactive-accent-hover: var(--xx-brass-hot);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: rgba(201, 162, 39, 0.25);
+  --scrollbar-active-thumb-bg: rgba(201, 162, 39, 0.45);
+
+  --xx-glow: 0 0 calc(14px * var(--xx-glow-strength))
+    rgba(201, 162, 39, 0.35);
+}
+
+/* ==========================================================================
+   03  RAW PALETTE (LIGHT)  ::  FOG GLASS & VERDIGRIS
+   Cool verdigris-tinted fog: lightest in the editor, deepest in the
+   wells. Steam condenses into slate. Brass survives only as fill and
+   hairline.
+   ========================================================================== */
+.theme-light {
+  --xx-void:        #CBD6D0;   /* deepest fog well          */
+  --xx-night:       #D8E0DB;   /* sidebars                  */
+  --xx-panel:       #E3EAE5;
+  --xx-panel-alt:   #DDE5E0;
+  --xx-elevated:    #EFF4F0;
+  --xx-paper:       #F4F7F4;   /* fog-glass editor          */
+  --xx-line:        #B5C1BB;
+  --xx-line-hot:    #7F9A8F;   /* verdigris-steel hairline  */
+
+  --xx-brass:       #C9A227;   /* fill only                 */
+  --xx-brass-hot:   #B08A1E;
+  --xx-brass-rule:  #947414;   /* 1 to 3px lines only          */
+  --xx-brass-deep:  #6E5410;   /* the only brass ever set as type */
+  --xx-brass-rgb:   201, 162, 39;
+  --xx-copper:      #B87333;
+  --xx-copper-hot:  #A04E1B;   /* rust, type-safe           */
+  --xx-verdigris:   #4E9A8F;
+  --xx-verdigris-deep: #2F6B5F;
+
+  /* STEAM: condensed into slate */
+  --xx-steam-hot:   #46555A;
+  --xx-steam:       #566367;
+  --xx-steam-deep:  #5F7075;
+
+  --xx-text:        #232A2B;   /* soot-blue ink             */
+  --xx-text-dim:    #475354;
+  --xx-text-faint:  #5F6B6C;   /* 5.1:1 on fog paper        */
+
+  --xx-oxide:   #A33B30;
+  --xx-amber:   #9A5F1A;
+  --xx-gold:    #7A5C12;
+  --xx-moss:    #4F7330;
+  --xx-steel:   #3D5E8C;
+  --xx-plum:    #6E4E7E;
+  --xx-rose:    #95466A;
+
+  --xx-rivet: rgba(70, 85, 90, 0.55);
+  --xx-shadow-strength: 0.16;
+
+  color-scheme: light;
+
+  --color-base-00: var(--xx-void);
+  --color-base-05: var(--xx-night);
+  --color-base-10: var(--xx-panel);
+  --color-base-20: var(--xx-panel-alt);
+  --color-base-25: var(--xx-elevated);
+  --color-base-30: var(--xx-line);
+  --color-base-35: var(--xx-line-hot);
+  --color-base-40: #9FB0A8;
+  --color-base-50: var(--xx-text-faint);
+  --color-base-60: #6F7E7A;
+  --color-base-70: var(--xx-text-dim);
+  --color-base-100: var(--xx-text);
+
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+
+  --color-red:    #A33B30;  --color-red-rgb:    163, 59, 48;
+  --color-orange: #9A5F1A;  --color-orange-rgb: 154, 95, 26;
+  --color-yellow: #7A5C12;  --color-yellow-rgb: 122, 92, 18;
+  --color-green:  #4F7330;  --color-green-rgb:  79, 115, 48;
+  --color-cyan:   #2F6B5F;  --color-cyan-rgb:   47, 107, 95;
+  --color-blue:   #3D5E8C;  --color-blue-rgb:   61, 94, 140;
+  --color-purple: #6E4E7E;  --color-purple-rgb: 110, 78, 126;
+  --color-pink:   #95466A;  --color-pink-rgb:   149, 70, 106;
+
+  --accent-h: 46;
+  --accent-s: 68%;
+  --accent-l: 47%;
+
+  --background-primary: var(--xx-paper);
+  --background-primary-alt: var(--xx-panel-alt);
+  --background-secondary: var(--xx-night);
+  --background-secondary-alt: var(--xx-void);
+
+  --background-modifier-hover: rgba(47, 107, 95, 0.08);
+  --background-modifier-active-hover: rgba(47, 107, 95, 0.13);
+  --background-modifier-border: var(--xx-line);
+  --background-modifier-border-hover: var(--xx-line-hot);
+  --background-modifier-border-focus: var(--xx-brass);
+  --background-modifier-error: rgba(163, 59, 48, 0.15);
+  --background-modifier-success: rgba(79, 115, 48, 0.15);
+  --background-modifier-message: rgba(148, 116, 20, 0.12);
+  --background-modifier-form-field: rgba(255, 255, 255, 0.55);
+  --background-modifier-box-shadow: rgba(46, 58, 61, 0.22);
+  --background-modifier-cover: rgba(203, 214, 208, 0.7);
+
+  --text-normal: var(--xx-text);
+  --text-muted: var(--xx-text-dim);
+  --text-faint: var(--xx-text-faint);
+  --text-on-accent: #241B0C;
+  --text-error: #A33B30;
+  --text-warning: #9A5F1A;
+  --text-success: #4F7330;
+  --text-accent: var(--xx-brass-deep);
+  --text-accent-hover: #8F7220;
+  --text-selection: rgba(78, 154, 143, 0.28);
+  --text-highlight-bg: rgba(201, 162, 39, 0.40);
+  --text-blockquote: var(--xx-text-dim);
+
+  --interactive-normal: var(--xx-panel-alt);
+  --interactive-hover: var(--xx-elevated);
+  --interactive-accent: var(--xx-brass);
+  --interactive-accent-hover: var(--xx-brass-hot);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: rgba(79, 107, 101, 0.40);
+  --scrollbar-active-thumb-bg: rgba(70, 85, 90, 0.60);
+
+  --xx-glow: 0 0 calc(12px * var(--xx-glow-strength))
+    rgba(148, 116, 20, 0.22);
+}
+
+/* ==========================================================================
+   04  SEMANTIC MAPPING (SHARED)
+   Heading ramp: brass → verdigris → oxide → steam, both schemes.
+   ========================================================================== */
+body {
+  --divider-color: var(--xx-line);
+
+  --link-color: var(--xx-verdigris);
+  --link-color-hover: var(--xx-brass-hot);
+  --link-decoration: none;
+  --link-external-color: var(--xx-copper-hot);
+  --link-external-color-hover: var(--xx-brass-hot);
+  --link-unresolved-color: var(--text-faint);
+  --link-unresolved-decoration-color: var(--xx-copper);
+
+  --bold-color: var(--text-normal);
+  --italic-color: var(--text-muted);
+
+  /* Four clearly separated hues, then the steam register */
+  --h1-color: var(--xx-brass-hot);
+  --h2-color: var(--xx-verdigris);
+  --h3-color: var(--xx-copper-hot);
+  --h4-color: var(--xx-steam-hot);
+  --h5-color: var(--xx-steam);
+  --h6-color: var(--xx-steam-deep);
+  --h1-size: 2em;   --h2-size: 1.6em;  --h3-size: 1.3em;
+  --h4-size: 1.15em; --h5-size: 1.05em; --h6-size: 0.95em;
+  --h1-weight: 700; --h2-weight: 700; --h3-weight: 700;
+  --h4-weight: 600; --h5-weight: 600; --h6-weight: 700;
+  --heading-formatting: var(--text-faint);
+  --inline-title-color: var(--h1-color);
+  --inline-title-size: 2em;
+  --inline-title-weight: 700;
+
+  --tag-color: var(--xx-verdigris);
+  --tag-color-hover: var(--xx-brass-hot);
+  --tag-background: rgba(99, 168, 155, 0.10);
+  --tag-background-hover: rgba(201, 162, 39, 0.14);
+  --tag-border-color: rgba(99, 168, 155, 0.35);
+  --tag-border-width: 1px;
+  --tag-padding-x: 10px;
+  --tag-padding-y: 3px;
+  --tag-size: 0.85em;
+  --tag-weight: 600;
+
+  --code-background: #1C150F;   /* soot plates in both schemes */
+  --code-normal: #D8CBB2;
+  --code-comment: #8A7A63;
+  --code-function: #63A89B;
+  --code-important: #D08A3E;
+  --code-keyword: #D9B45B;
+  --code-operator: #B87333;
+  --code-property: #CBB27F;
+  --code-punctuation: #9A8871;
+  --code-string: #9DBB7A;
+  --code-tag: #C4574A;
+  --code-value: #D08A3E;
+  --code-size: 0.9em;
+
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.55;
+  --callout-info:     99, 168, 155;
+  --callout-tip:      201, 162, 39;
+  --callout-warning:  208, 138, 62;
+  --callout-error:    196, 87, 74;
+  --callout-success:  127, 160, 90;
+  --callout-question: 154, 122, 168;
+  --callout-quote:    184, 115, 51;
+  --callout-example:  110, 143, 191;
+  --callout-bug:      178, 74, 64;
+  --callout-todo:     99, 168, 155;
+
+  --table-border-color: var(--xx-line);
+  --table-border-width: 1px;
+  --table-header-background: rgba(201, 162, 39, 0.12);
+  --table-header-color: var(--xx-brass-hot);
+  --table-row-background-hover: rgba(201, 162, 39, 0.07);
+  --table-row-alt-background: rgba(201, 162, 39, 0.04);
+  --table-selection: rgba(201, 162, 39, 0.15);
+
+  --list-marker-color: var(--xx-brass);
+  --blockquote-border-color: var(--xx-copper);
+  --blockquote-background-color: rgba(184, 115, 51, 0.06);
+  --hr-color: var(--xx-line-hot);
+
+  --metadata-label-color: var(--text-muted);
+  --metadata-divider-color: var(--xx-line);
+  --metadata-input-height: 30px;
+
+  --embed-border-left: 2px solid var(--xx-copper);
+  --embed-background: rgba(184, 115, 51, 0.05);
+  --embed-padding: 8px 16px;
+
+  --titlebar-background: var(--xx-night);
+  --titlebar-background-focused: var(--xx-night);
+  --titlebar-border-color: var(--xx-line);
+  --titlebar-border-width: 1px;
+  --titlebar-text-color: var(--xx-steam);
+  --titlebar-text-color-focused: var(--xx-brass-hot);
+  --titlebar-text-weight: 600;
+
+  --ribbon-background: var(--xx-void);
+  --ribbon-background-collapsed: var(--xx-void);
+  --ribbon-width: 44px;
+  --ribbon-padding: 8px 0;
+
+  /* Status bar = telemetry: condensed steam */
+  --status-bar-background: var(--xx-night);
+  --status-bar-border-color: var(--xx-line);
+  --status-bar-border-width: 1px 0 0 0;
+  --status-bar-font-size: var(--font-ui-smaller);
+  --status-bar-text-color: var(--xx-steam);
+
+  --tab-container-background: var(--xx-night);
+  --tab-background-active: var(--xx-panel);
+  --tab-divider-color: var(--xx-line);
+  --tab-outline-color: transparent;
+  --tab-text-color: var(--text-muted);
+  --tab-text-color-focused-active: var(--xx-brass-hot);
+
+  --nav-item-color: var(--text-muted);
+  --nav-item-color-hover: var(--text-normal);
+  --nav-item-color-active: var(--xx-brass-hot);
+  --nav-item-background-hover: rgba(201, 162, 39, 0.07);
+  --nav-item-background-active: rgba(201, 162, 39, 0.14);
+  --nav-heading-color: var(--text-muted);
+  --nav-collapse-icon-color: var(--text-faint);
+  --nav-collapse-icon-color-collapsed: var(--text-faint);
+  --nav-indentation-guide-color: var(--xx-line);
+
+  --icon-color: var(--text-muted);
+  --icon-color-hover: var(--xx-brass-hot);
+  --icon-color-active: var(--xx-brass-hot);
+
+  --modal-background: var(--xx-panel);
+  --modal-border-color: var(--xx-line);
+  --modal-border-width: 1px;
+  --prompt-width: 700px;
+  --prompt-border-color: var(--xx-line-hot);
+  --input-height: 32px;
+  --checkbox-color: var(--xx-brass);
+  --checkbox-border-color: var(--xx-copper);
+  --checkbox-marker-color: #221A0E;
+  --toggle-thumb-color: var(--xx-brass);
+  --slider-track-background: var(--xx-line);
+  --slider-thumb-border-color: var(--xx-brass);
+}
+
+/* ==========================================================================
+   05  WINDOW CHROME  ::  riveted plates in a soot recess,
+   with a steam wash drifting over the backdrop
+   ========================================================================== */
+.app-container {
+  background-color: var(--background-primary);
+  background-image:
+    radial-gradient(700px 500px at 70% 8%,
+      rgba(174, 185, 188, 0.06), transparent 62%),   /* steam plume */
+    radial-gradient(1100px 700px at 18% -5%,
+      rgba(201, 162, 39, 0.05), transparent 60%),    /* boiler glow */
+    radial-gradient(900px 650px at 88% 105%,
+      rgba(184, 115, 51, 0.04), transparent 60%);
+  background-attachment: fixed;
+}
+
+.titlebar { box-shadow: inset 0 -1px 0 rgba(201, 162, 39, 0.25); }
+
+.workspace-leaf-resize-handle {
+  background-color: var(--xx-line);
+  border-color: var(--xx-line);
+}
+.workspace-leaf-resize-handle:hover {
+  background-color: var(--xx-brass-deep);
+}
+.workspace-drop-overlay { background-color: rgba(201, 162, 39, 0.10); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-bg);
+  border-radius: var(--xx-radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-active-thumb-bg);
+}
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* Main plates */
+.workspace-split.mod-root {
+  padding: 4px var(--xx-pane-gap) var(--xx-pane-gap) 0;
+}
+.workspace-split.mod-root .workspace-tabs {
+  border-radius: var(--xx-pane-radius);
+  border: var(--xx-hair) solid var(--xx-line);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, var(--xx-shadow-strength)),
+    var(--xx-glow);
+  overflow: hidden;
+  background-color: var(--tab-container-background);
+}
+
+/* Focused pane: brass seam + four corner rivets */
+.workspace-split.mod-root .workspace-leaf.mod-active {
+  position: relative;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.30);
+}
+.workspace-split.mod-root .workspace-leaf.mod-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  background-image:
+    radial-gradient(circle, var(--xx-rivet) 0 2.2px, transparent 3px),
+    radial-gradient(circle, var(--xx-rivet) 0 2.2px, transparent 3px),
+    radial-gradient(circle, var(--xx-rivet) 0 2.2px, transparent 3px),
+    radial-gradient(circle, var(--xx-rivet) 0 2.2px, transparent 3px);
+  background-repeat: no-repeat;
+  background-size: 7px 7px;
+  background-position:
+    8px 8px,
+    calc(100% - 8px) 8px,
+    8px calc(100% - 8px),
+    calc(100% - 8px) calc(100% - 8px);
+}
+
+/* Side docks: one rounded wrap each, whichever side holds the
+   directories and files reads as a single rounded plate */
+.workspace-split.mod-left-split {
+  border-radius: var(--radius-xl);
+  border: var(--xx-hair) solid var(--xx-line);
+  overflow: hidden;
+  margin: 4px 0 4px 4px;
+}
+.workspace-split.mod-right-split {
+  border-radius: var(--radius-xl);
+  border: var(--xx-hair) solid var(--xx-line);
+  overflow: hidden;
+  margin: 4px 4px 4px 0;
+}
+
+/* Mobile: no chassis to seat plates in */
+.is-mobile .workspace-split.mod-root { padding: 0; }
+.is-mobile .workspace-split.mod-root .workspace-tabs {
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+.is-mobile .workspace-split.mod-root .workspace-leaf.mod-active {
+  box-shadow: none;
+}
+.is-mobile .workspace-leaf.mod-active::after { display: none; }
+.is-mobile .workspace-split.mod-left-split,
+.is-mobile .workspace-split.mod-right-split {
+  border-radius: 0;
+  border: none;
+  margin: 0;
+  overflow: visible;
+}
+
+/* ==========================================================================
+   06  TABS AND WORKSPACE
+   ========================================================================== */
+.workspace .mod-root .workspace-tab-header { position: relative; }
+.workspace .mod-root .workspace-tab-header.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 2px;
+  border-radius: var(--xx-radius-pill);
+  background: var(--xx-brass);
+}
+.workspace-tabs.mod-stacked .workspace-tab-header {
+  border-bottom: var(--xx-hair) solid var(--xx-line);
+}
+.workspace-tabs.mod-stacked .workspace-tab-header.is-active {
+  box-shadow: inset 0 2px 0 var(--xx-brass);
+}
+
+/* ==========================================================================
+   07  NAVIGATION
+   ========================================================================== */
+.nav-file-title.is-active {
+  border-radius: var(--xx-radius-pill);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.25);
+}
+.nav-folder-title {
+  font-variant-caps: small-caps;
+  letter-spacing: var(--xx-tracking-ui);
+}
+.nav-folder-title::after {
+  content: "";
+  flex: 1 0 12px;
+  height: 1px;
+  margin-left: 8px;
+  background: linear-gradient(90deg, var(--xx-line), transparent);
+}
+.nav-buttons-container {
+  background: var(--background-modifier-form-field);
+  border-radius: var(--radius-m);
+  padding: 2px 4px;
+}
+
+/* Vault switcher: floating pill plate */
+.workspace-sidedock-vault-profile {
+  background: var(--xx-night);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--xx-radius-pill);
+  margin: 4px 6px 6px;
+  padding: 4px 10px;
+}
+.workspace-drawer-vault-switcher,
+.workspace-drawer-active-tab-header {
+  background: var(--xx-night);
+  border-radius: var(--xx-radius-pill);
+}
+
+/* ==========================================================================
+   08  SEARCH AND QUICK SWITCHER
+   ========================================================================== */
+.search-result-file-matched-text { color: var(--xx-amber); }
+.tree-item-self.is-clickable:hover {
+  background: var(--background-modifier-hover);
+}
+.suggestion-highlight { color: var(--text-accent); }
+
+/* ==========================================================================
+   09  EDITOR TYPOGRAPHY
+   H1 rivet mark and H2 rail inherit the heading's own colour, so the
+   four-hue ramp drives the ornament too. H1 ornament is reading-view
+   only so the caret never moves.
+   ========================================================================== */
+.markdown-rendered h1,
+.HyperMD-header-1 { letter-spacing: var(--xx-tracking-display); }
+
+.markdown-rendered h1 {
+  text-transform: uppercase;
+  border-bottom: var(--xx-hair) solid var(--xx-line);
+  padding-bottom: 0.2em;
+  position: relative;
+}
+.markdown-rendered h1::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  background: var(--h1-color);
+  transform: rotate(45deg);
+}
+
+.markdown-rendered h2,
+.HyperMD-header-2 { position: relative; }
+.markdown-rendered h2::after,
+.HyperMD-header-2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 72px;
+  height: var(--xx-rail);
+  border-radius: var(--xx-radius-pill);
+  background: linear-gradient(90deg, var(--h2-color), transparent);
+}
+
+.markdown-rendered h3,
+.HyperMD-header-3 { letter-spacing: var(--xx-tracking-ui); }
+
+.markdown-rendered mark,
+.cm-highlight {
+  background: var(--text-highlight-bg);
+  color: var(--text-normal);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* ==========================================================================
+   10  LINKS, TAGS, FOOTNOTES
+   ========================================================================== */
+.internal-link.is-unresolved {
+  color: var(--link-unresolved-color);
+  text-decoration: underline dashed var(--link-unresolved-decoration-color);
+  text-underline-offset: 3px;
+}
+.external-link {
+  text-decoration: underline;
+  text-decoration-color: rgba(184, 115, 51, 0.45);
+  text-underline-offset: 3px;
+}
+.footnotes { color: var(--text-muted); font-size: var(--footnote-size); }
+.footnote-ref { color: var(--xx-copper-hot); }
+
+/* ==========================================================================
+   11  LISTS, BLOCKQUOTES, RULES, TABLES
+   ========================================================================== */
+.markdown-rendered ul > li::marker,
+.markdown-rendered ol > li::marker,
+.HyperMD-list-line .cm-formatting-list { color: var(--list-marker-color); }
+
+.markdown-rendered hr {
+  border: none;
+  height: var(--hr-thickness);
+  background: var(--hr-color);
+  position: relative;
+}
+.markdown-rendered hr::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -2.5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--xx-copper);
+  box-shadow: 14px 0 0 var(--xx-copper), 28px 0 0 var(--xx-copper);
+}
+
+blockquote {
+  border-left: var(--blockquote-border-thickness) solid
+    var(--blockquote-border-color);
+  background: var(--blockquote-background-color);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  padding: 6px 16px;
+}
+
+.markdown-rendered table {
+  border: var(--table-border-width) solid var(--table-border-color);
+  border-radius: var(--radius-s);
+  overflow: hidden;
+}
+.markdown-rendered th {
+  background: var(--table-header-background);
+  color: var(--table-header-color);
+  letter-spacing: var(--xx-tracking-ui);
+}
+.markdown-rendered tr:nth-child(2n) td {
+  background: var(--table-row-alt-background);
+}
+
+/* Dark scheme: tables condense into steam, grey vapour instead of
+   brass. Class selectors beat the shared body block, and Dataview
+   headers follow through the same variables. */
+.theme-dark {
+  --table-border-color: rgba(174, 185, 188, 0.30);
+  --table-header-background: rgba(174, 185, 188, 0.14);
+  --table-header-color: var(--xx-steam-hot);
+  --table-row-background-hover: rgba(174, 185, 188, 0.09);
+  --table-row-alt-background: rgba(174, 185, 188, 0.05);
+  --table-selection: rgba(174, 185, 188, 0.18);
+}
+.theme-dark .markdown-rendered th,
+.theme-dark .block-language-dataview th {
+  background: linear-gradient(180deg,
+    rgba(217, 225, 226, 0.16),
+    rgba(174, 185, 188, 0.07));
+}
+
+/* ==========================================================================
+   12  CODE: inline, blocks, syntax
+   ========================================================================== */
+.markdown-rendered code:not(pre code),
+.cm-inline-code {
+  background: rgba(184, 115, 51, 0.14);
+  color: var(--xx-copper-hot);
+  border: var(--xx-hair) solid rgba(184, 115, 51, 0.25);
+  border-radius: var(--radius-s);
+  padding: 1px 6px;
+}
+.markdown-rendered pre {
+  background: var(--code-background);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--code-radius);
+  padding: 14px 16px;
+  box-shadow: inset 0 1px 0 rgba(201, 162, 39, 0.12);
+}
+.markdown-rendered pre code { background: transparent; border: none; }
+.HyperMD-codeblock-bg { background-color: var(--code-background); }
+.HyperMD-codeblock .cm-inline-code { background: transparent; border: none; }
+
+/* ==========================================================================
+   13  CALLOUTS
+   ========================================================================== */
+.callout {
+  border-radius: var(--callout-radius);
+  border-width: var(--callout-border-width);
+  mix-blend-mode: var(--callout-blend-mode, normal);
+}
+.callout-title { letter-spacing: var(--xx-tracking-ui); }
+
+/* ==========================================================================
+   14  PROPERTIES, EMBEDS, FILE HEADER
+   ========================================================================== */
+.metadata-container { --background-modifier-border: var(--xx-line); }
+.metadata-property-key { color: var(--metadata-label-color); }
+.markdown-embed {
+  border-left: var(--embed-border-left);
+  background: var(--embed-background);
+  padding: var(--embed-padding);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+.view-header { border-bottom: var(--xx-hair) solid var(--xx-line); }
+
+/* ==========================================================================
+   15  MODALS, MENUS, SUGGESTIONS, SETTINGS, NOTICES, TOOLTIPS
+   ========================================================================== */
+.modal {
+  border-radius: var(--modal-radius);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, var(--xx-shadow-strength));
+}
+.menu {
+  background: var(--xx-elevated);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-m);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, var(--xx-shadow-strength));
+}
+.menu-item.is-selected,
+.menu-item.is-active { background: var(--background-modifier-active-hover); }
+.menu-separator { background: var(--xx-line); }
+.tooltip {
+  background: var(--xx-elevated);
+  color: var(--text-normal);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-s);
+}
+.notice {
+  background: var(--xx-elevated);
+  color: var(--text-normal);
+  border-left: 3px solid var(--xx-brass);
+  border-radius: var(--radius-s);
+}
+.vertical-tab-header-group-title {
+  font-variant-caps: small-caps;
+  letter-spacing: var(--xx-tracking-ui);
+}
+.vertical-tab-nav-item.is-active {
+  box-shadow: inset 2px 0 0 var(--xx-brass);
+}
+
+/* ==========================================================================
+   16  FORM CONTROLS
+   ========================================================================== */
+button { border-radius: var(--button-radius); }
+button.mod-cta {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: 700;
+  letter-spacing: var(--xx-tracking-ui);
+}
+button.mod-cta:hover { background: var(--interactive-accent-hover); }
+input[type='text'],
+input[type='search'],
+input[type='number'],
+textarea,
+.dropdown {
+  border-color: var(--xx-line);
+  background: var(--background-modifier-form-field);
+}
+input[type='text']:focus,
+input[type='search']:focus,
+textarea:focus,
+.dropdown:focus {
+  border-color: var(--xx-brass);
+  box-shadow: 0 0 0 1px var(--xx-brass);
+}
+
+/* ==========================================================================
+   17  CORE PLUGINS: GRAPH, CANVAS, BOOKMARKS
+   ========================================================================== */
+body {
+  --graph-line: var(--xx-line);
+  --graph-node: var(--xx-brass);
+  --graph-node-focused: var(--xx-copper);
+  --graph-node-tag: var(--xx-verdigris);
+  --graph-node-attachment: var(--xx-amber);
+  --graph-node-unresolved: var(--xx-steam-deep);
+  --graph-text: var(--xx-steam);
+
+  --canvas-background: var(--xx-void);
+  --canvas-card-label-color: var(--text-muted);
+  --canvas-dot-pattern: var(--xx-line);
+  --canvas-color-1: 201, 162, 39;
+  --canvas-color-2: 184, 115, 51;
+  --canvas-color-3: 99, 168, 155;
+  --canvas-color-4: 196, 87, 74;
+  --canvas-color-5: 110, 143, 191;
+  --canvas-color-6: 154, 122, 168;
+}
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS: Dataview, Mermaid, charts, Kanban
+   ========================================================================== */
+table.dataview th,
+.block-language-dataview th {
+  color: var(--table-header-color);
+  background: var(--table-header-background);
+}
+.dataview.inline-field-key { color: var(--text-muted); }
+.dataview.inline-field-value {
+  color: var(--xx-verdigris);
+  background: rgba(99, 168, 155, 0.10);
+  border-radius: var(--radius-s);
+  padding: 0 4px;
+}
+.dataview-error-box {
+  border: var(--xx-hair) solid var(--color-red);
+  color: var(--text-error);
+}
+
+.mermaid .node rect,
+.mermaid .node circle,
+.mermaid .node polygon,
+.mermaid .node path {
+  fill: var(--xx-panel-alt) !important;
+  stroke: var(--xx-brass) !important;
+}
+.mermaid .edgePath .path { stroke: var(--xx-line-hot) !important; }
+.mermaid .edgeLabel rect { fill: var(--xx-panel) !important; }
+.mermaid .cluster rect {
+  fill: var(--xx-night) !important;
+  stroke: var(--xx-line) !important;
+}
+.mermaid .actor {
+  fill: var(--xx-panel-alt) !important;
+  stroke: var(--xx-copper) !important;
+}
+.mermaid .nodeLabel { color: var(--text-normal) !important; }
+
+.block-language-chart,
+.block-language-chartsview {
+  background: var(--background-primary-alt);
+  border-radius: var(--radius-m);
+}
+
+.kanban-plugin__lane {
+  background: var(--xx-night);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-m);
+}
+.kanban-plugin__item {
+  background: var(--xx-panel);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-s);
+}
+.kanban-plugin__lane-title { color: var(--xx-brass-hot); }
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+   ========================================================================== */
+body.xx-sharp { --xx-round: 0; }
+body.xx-soft  { --xx-round: 1.6; }
+.xx-flat, body.xx-flat { --xx-glow-strength: 0; }
+.xx-flat * { text-shadow: none !important; }
+body.xx-no-texture .app-container { background-image: none; }
+.xx-wide .markdown-preview-sizer,
+.xx-wide .cm-sizer,
+.xx-wide .cm-contentContainer { max-width: none !important; }
+
+body.xx-no-caps .markdown-rendered h1,
+body.xx-no-caps .HyperMD-header-1 {
+  text-transform: none;
+  letter-spacing: normal;
+}
+body.xx-no-caps .markdown-rendered h1 { border-bottom: none; padding-bottom: 0; }
+body.xx-no-caps .markdown-rendered h1::before { display: none; }
+
+.xx-telegram .markdown-preview-view,
+.xx-telegram .cm-editor {
+  font-family: var(--font-monospace-theme);
+}
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+   ========================================================================== */
+:focus-visible {
+  outline: 1px solid var(--xx-brass);
+  outline-offset: 1px;
+}
+::selection { background: var(--text-selection); }
+body { caret-color: var(--xx-brass-hot); }
+.theme-light { caret-color: var(--xx-brass-deep); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+@media print {
+  body { --xx-glow-strength: 0; }
+  .markdown-preview-view { color: #000000; background: #FFFFFF; }
+}
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+   Fills keep brass; lines drop to bronze-rule; type drops to deep
+   tones, rust, or slate. Steam headings resolve automatically via
+   the condensed steam tokens in section 03.
+   ========================================================================== */
+.theme-light {
+  --h1-color: var(--xx-brass-deep);
+  --h2-color: var(--xx-verdigris-deep);
+  --h3-color: var(--xx-copper-hot);          /* rust #A04E1B */
+
+  --link-color: var(--xx-verdigris-deep);
+  --link-external-color: var(--xx-copper-hot);
+  --tag-color: var(--xx-verdigris-deep);
+  --tag-color-hover: var(--xx-brass-deep);
+  --list-marker-color: var(--xx-brass-rule);
+  --table-header-color: var(--xx-brass-deep);
+  --nav-item-color-active: var(--xx-verdigris-deep);
+  --nav-item-background-active: rgba(47, 107, 95, 0.12);
+  --nav-item-background-hover: rgba(47, 107, 95, 0.07);
+  --tab-text-color-focused-active: var(--xx-brass-deep);
+  --titlebar-text-color-focused: var(--xx-brass-deep);
+  --icon-color-hover: var(--xx-brass-deep);
+  --icon-color-active: var(--xx-brass-deep);
+  --blockquote-border-color: var(--xx-copper-hot);
+  --blockquote-background-color: rgba(160, 78, 27, 0.05);
+  --hr-color: var(--xx-line-hot);
+  --embed-border-left: 2px solid var(--xx-copper-hot);
+  --embed-background: rgba(160, 78, 27, 0.04);
+  --inline-title-color: var(--xx-brass-deep);
+}
+
+.theme-light .workspace .mod-root .workspace-tab-header.is-active::before {
+  background: var(--xx-brass-rule);
+}
+.theme-light .markdown-rendered hr::before {
+  background: var(--xx-copper-hot);
+  box-shadow: 14px 0 0 var(--xx-copper-hot), 28px 0 0 var(--xx-copper-hot);
+}
+.theme-light .markdown-rendered code:not(pre code),
+.theme-light .cm-inline-code {
+  background: rgba(160, 78, 27, 0.10);
+  border-color: rgba(160, 78, 27, 0.25);
+}
+.theme-light .markdown-rendered pre {
+  box-shadow: inset 0 1px 0 rgba(201, 162, 39, 0.18),
+    0 2px 8px rgba(46, 58, 61, 0.2);
+}
+/* Light backdrop: cold steam vapour, not candlelight */
+.theme-light .app-container {
+  background-image:
+    radial-gradient(900px 600px at 72% -10%,
+      rgba(158, 178, 173, 0.35), transparent 62%),
+    radial-gradient(1000px 700px at 15% 0%,
+      rgba(99, 168, 155, 0.07), transparent 60%);
+}
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 5px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 5px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* ---- end: the tab bar and the window buttons ---- */

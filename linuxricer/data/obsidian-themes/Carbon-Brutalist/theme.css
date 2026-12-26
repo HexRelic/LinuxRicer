@@ -1,0 +1,1804 @@
+/* ==========================================================================
+   CARBON-BRUTALIST  ::  IBM Carbon Design System meets Swiss brutalism
+   Raw-concrete gray surfaces, stark Helvetica typography, zero radius,
+   2px harsh delineation. Chrome architecture: flush console, zero
+   gutters, hard dividers, corner brackets mark the focused pane,
+   inverted black/white active states, hard offset shadows on overlays.
+   Accent logic: Blue 60 #0f62fe as fill/rule only; type-blue drops to
+   #0043ce (light) / #78a9ff (dark) to clear 4.5:1.
+   Headings run a metallic ramp: rouge steel, blackened chrome, blued
+   gunmetal, graphite, pewter.
+
+   Structure
+   01  Fonts and global non-color tokens
+   02  Raw palette (dark)  ::  CARBON g100
+   03  Raw palette (light) ::  CARBON g10
+   04  Semantic mapping (shared)
+   05  Window chrome: titlebar, ribbon, status bar, splits, scrollbars
+   06  Tabs and workspace
+   07  Navigation: file explorer, folders, tag pane, outline, backlinks
+   08  Search and quick switcher
+   09  Editor typography: headings, inline title, text formatting
+   10  Links, tags, footnotes
+   11  Lists, blockquotes, rules, tables
+   12  Code: inline, blocks, syntax
+   13  Callouts
+   14  Properties / frontmatter, embeds, file header
+   15  Modals, menus, suggestions, settings, notices, tooltips
+   16  Form controls: buttons, inputs, toggles, sliders, checkboxes
+   17  Core plugins: graph, canvas, bookmarks
+   18  Community plugins: Dataview, Mermaid, charts, Kanban
+   19  Opt-in cssclasses
+   20  Motion, focus, print
+   21  Light mode legibility overrides
+
+   No remote assets are loaded. Fonts resolve from the local system.
+   ========================================================================== */
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+   ========================================================================== */
+
+body {
+  /* Swiss grotesque for text and UI; Carbon's Plex Mono where installed */
+  --font-interface-theme: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-text-theme: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-monospace-theme: 'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --font-text-size: 16px;
+  --line-height-normal: 1.5;
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12px;
+  --font-ui-medium: 13px;
+  --font-ui-large: 16px;
+  --bold-weight: 700;
+
+  /* One multiplier drives every radius. Brutalist default: strict zero. */
+  --cb-round: 0;
+  --radius-s: calc(2px * var(--cb-round));
+  --radius-m: calc(4px * var(--cb-round));
+  --radius-l: calc(6px * var(--cb-round));
+  --radius-xl: calc(8px * var(--cb-round));
+  --cb-radius-pill: calc(999px * var(--cb-round));
+
+  /* Harsh delineation */
+  --border-width: 2px;
+  --divider-width: 2px;
+  --divider-width-hover: 2px;
+
+  /* Architecture primitives */
+  --cb-hair: 2px;
+  --cb-rail: 3px;
+  --cb-bracket: 14px;
+
+  /* Component radii, all resolve to 0px by default */
+  --input-radius: var(--radius-m);
+  --button-radius: var(--radius-s);
+  --modal-radius: var(--radius-xl);
+  --tag-radius: var(--radius-s);
+  --pill-radius: var(--cb-radius-pill);
+  --checkbox-radius: var(--radius-s);
+  --toggle-radius: var(--radius-s);
+  --code-radius: var(--radius-s);
+  --callout-radius: var(--radius-s);
+  --tab-radius: var(--radius-s);
+  --tab-radius-active: var(--radius-s);
+  --tab-curve: 0px;
+
+  /* Note geometry */
+  --file-line-width: 760px;
+  --file-margins: 32px 32px 48px 32px;
+
+  /* Nav + tabs */
+  --nav-item-padding: 4px 8px 4px 14px;
+  --nav-item-size: var(--font-ui-medium);
+  --nav-item-weight-active: 700;
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 600;
+
+  /* Callouts: hard 2px frame, no blending */
+  --callout-border-width: 2px;
+  --callout-border-opacity: 1;
+  --callout-title-weight: 700;
+  --callout-blend-mode: normal;
+
+  /* Quotes, rules, footnotes */
+  --blockquote-border-thickness: 4px;
+  --hr-thickness: 2px;
+  --footnote-size: 0.85em;
+
+  /* Type as ornament */
+  --cb-tracking-ui: 0.06em;
+  --cb-tracking-display: 0.12em;
+}
+
+/* Uppercase instrumentation registers */
+.status-bar,
+.workspace-tab-header-inner-title,
+.tag,
+.callout-title-inner,
+.markdown-rendered th,
+.markdown-rendered h6,
+.HyperMD-header-6,
+.empty-state-title,
+.vertical-tab-header-group-title {
+  text-transform: uppercase;
+}
+
+.status-bar,
+.vertical-tab-header-group-title,
+.empty-state-title {
+  letter-spacing: var(--cb-tracking-ui);
+}
+
+.workspace-tab-header-inner-title,
+.tag,
+.callout-title-inner,
+.markdown-rendered th {
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   02  RAW PALETTE (DARK)  ::  CARBON g100
+   Gray 100 void, Gray 90/80 layers, Blue 60 fills, Blue 50/40 for rules
+   and type (the only blues ever set as text).
+   ========================================================================== */
+
+.theme-dark {
+  color-scheme: dark;
+
+  /* Raw Carbon tokens */
+  --cb-paper: #161616;        /* Gray 100, editor void */
+  --cb-tile: #262626;         /* Gray 90, sidebars, layers */
+  --cb-layer: #393939;        /* Gray 80, raised layers */
+  --cb-layer-deep: #525252;   /* Gray 70, strong lines */
+  --cb-shell: #161616;        /* IBM shell black */
+  --cb-ink: #f4f4f4;          /* Gray 10, strongest foreground */
+  --cb-ink-soft: #c6c6c6;     /* Gray 30, muted */
+  --cb-ink-faint: #a8a8a8;    /* Gray 40, faint, still 7.6:1 on void */
+
+  /* Three-role accent split */
+  --cb-accent-fill: #0f62fe;        /* Blue 60, fills only */
+  --cb-accent-fill-hover: #0353e9;  /* Carbon's official Blue 60 hover */
+  --cb-accent-rule: #4589ff;        /* Blue 50, rails, markers, carets */
+  --cb-accent-deep: #78a9ff;        /* Blue 40, the only blue set as type (7.7:1) */
+
+  /* Inverted active states */
+  --cb-invert-bg: #f4f4f4;
+  --cb-invert-fg: #161616;
+
+  /* Brutalist primitives */
+  --cb-hard-shadow-color: #000000;
+  --cb-grid-line: rgba(244, 244, 244, 0.05);
+  --cb-toggle-off: #525252;
+
+  /* Base ramp */
+  --color-base-00: #161616;
+  --color-base-05: #262626;
+  --color-base-10: #262626;
+  --color-base-20: #393939;
+  --color-base-25: #393939;
+  --color-base-30: #525252;
+  --color-base-35: #6f6f6f;
+  --color-base-40: #8d8d8d;
+  --color-base-50: #a8a8a8;
+  --color-base-60: #c6c6c6;
+  --color-base-70: #e0e0e0;
+  --color-base-100: #f4f4f4;
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  /* Named Carbon hues (+ rgb triplets), categorical set, 40/30 steps */
+  --color-red: #fa4d56;      --color-red-rgb: 250, 77, 86;
+  --color-orange: #ff832b;   --color-orange-rgb: 255, 131, 43;
+  --color-yellow: #f1c21b;   --color-yellow-rgb: 241, 194, 27;
+  --color-green: #42be65;    --color-green-rgb: 66, 190, 101;
+  --color-cyan: #33b1ff;     --color-cyan-rgb: 51, 177, 255;
+  --color-blue: #4589ff;     --color-blue-rgb: 69, 137, 255;
+  --color-purple: #be95ff;   --color-purple-rgb: 190, 149, 255;
+  --color-pink: #ff7eb6;     --color-pink-rgb: 255, 126, 182;
+  --color-accent: 69, 137, 255;
+
+  /* True HSL of the Blue 60 accent, Obsidian derives states from these */
+  --accent-h: 219;
+  --accent-s: 99%;
+  --accent-l: 53%;
+
+  /* Backgrounds */
+  --background-primary: var(--cb-paper);
+  --background-primary-alt: var(--cb-tile);
+  --background-secondary: var(--cb-tile);
+  --background-secondary-alt: var(--cb-shell);
+  --background-modifier-hover: rgba(244, 244, 244, 0.08);
+  --background-modifier-active-hover: rgba(69, 137, 255, 0.15);
+  --background-modifier-border: var(--cb-layer-deep);
+  --background-modifier-border-hover: #8d8d8d;
+  --background-modifier-border-focus: var(--cb-accent-rule);
+  --background-modifier-error: var(--color-red);
+  --background-modifier-error-rgb: 250, 77, 86;
+  --background-modifier-error-hover: #da1e28;
+  --background-modifier-success: var(--color-green);
+  --background-modifier-message: var(--cb-layer);
+  --background-modifier-form-field: var(--cb-layer);
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.5);
+  --background-modifier-cover: rgba(0, 0, 0, 0.6);
+
+  /* Text */
+  --text-normal: var(--cb-ink);
+  --text-muted: var(--cb-ink-soft);
+  --text-faint: var(--cb-ink-faint);
+  --text-on-accent: #ffffff;
+  --text-error: #ff8389;
+  --text-error-hover: #fa4d56;
+  --text-warning: #f1c21b;
+  --text-success: var(--color-green);
+  --text-accent: var(--cb-accent-deep);
+  --text-accent-hover: #a6c8ff;
+  --text-selection: rgba(69, 137, 255, 0.4);
+  --text-highlight-bg: #f1c21b;
+  --text-blockquote: var(--text-muted);
+
+  /* Interactive */
+  --interactive-normal: var(--cb-layer);
+  --interactive-hover: var(--cb-layer-deep);
+  --interactive-accent: var(--cb-accent-fill);
+  --interactive-accent-hover: var(--cb-accent-fill-hover);
+
+  /* Shadows, soft shadows are off-brand here; overlays use hard offsets */
+  --shadow-s: 0 2px 6px rgba(0, 0, 0, 0.4);
+
+  /* Scrollbars */
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: var(--cb-layer-deep);
+  --scrollbar-active-thumb-bg: var(--cb-accent-rule);
+
+  /* Form controls */
+  --checkbox-color: var(--cb-accent-fill);
+  --checkbox-border-color: var(--cb-ink);
+  --checkbox-marker-color: #ffffff;
+  --toggle-thumb-color: #ffffff;
+  --slider-track-background: var(--cb-layer-deep);
+  --slider-thumb-border-color: var(--cb-ink);
+
+  /* Titlebar / ribbon / status bar */
+  --titlebar-background: var(--cb-shell);
+  --titlebar-background-focused: var(--cb-shell);
+  --titlebar-border-color: var(--cb-layer);
+  --titlebar-border-width: 2px;
+  --titlebar-text-color: var(--cb-ink-soft);
+  --titlebar-text-color-focused: var(--cb-ink);
+  --titlebar-text-weight: 600;
+  --ribbon-background: var(--cb-shell);
+  --ribbon-background-collapsed: var(--cb-shell);
+  --status-bar-background: var(--cb-tile);
+  --status-bar-border-color: var(--cb-layer);
+  --status-bar-border-width: 2px;
+  --status-bar-text-color: var(--cb-ink-soft);
+  --status-bar-font-size: 11px;
+
+  /* Dividers and icons */
+  --divider-color: var(--cb-layer-deep);
+  --icon-color: var(--cb-ink-faint);
+  --icon-color-hover: var(--cb-ink);
+  --icon-color-active: var(--cb-accent-rule);
+  --icon-stroke: 2px;
+
+  /* Tabs */
+  --tab-container-background: var(--cb-tile);
+  --tab-background-active: var(--cb-paper);
+  --tab-divider-color: var(--cb-layer);
+  --tab-outline-color: var(--cb-layer-deep);
+  --tab-text-color: var(--cb-ink-faint);
+  --tab-text-color-focused-active: var(--cb-ink);
+
+  /* Navigation */
+  --nav-item-color: #e0e0e0;
+  --nav-item-color-hover: var(--cb-ink);
+  --nav-item-color-active: var(--cb-invert-fg);
+  --nav-item-background-hover: var(--background-modifier-hover);
+  --nav-item-background-active: var(--cb-invert-bg);
+  --nav-heading-color: var(--cb-ink-faint);
+  --nav-collapse-icon-color: #8d8d8d;
+  --nav-collapse-icon-color-collapsed: var(--cb-accent-rule);
+  --nav-indentation-guide-color: var(--cb-layer);
+
+  /* Links */
+  --link-color: var(--cb-accent-deep);
+  --link-color-hover: #a6c8ff;
+  --link-external-color: var(--cb-accent-deep);
+  --link-external-color-hover: #a6c8ff;
+  --link-unresolved-color: #8d8d8d;
+  --link-unresolved-decoration-color: var(--cb-layer-deep);
+  --link-decoration: none;
+  --link-decoration-hover: underline;
+  --link-external-decoration: none;
+  --link-external-decoration-hover: underline;
+
+  /* Tags */
+  --tag-color: var(--cb-ink);
+  --tag-color-hover: var(--cb-invert-fg);
+  --tag-background: transparent;
+  --tag-background-hover: var(--cb-ink);
+  --tag-border-color: var(--cb-ink);
+  --tag-border-width: 2px;
+  --tag-padding-x: 8px;
+  --tag-padding-y: 3px;
+  --tag-size: 0.8em;
+  --tag-weight: 700;
+
+  /* Code, on Gray 90 blocks; all tokens ≥ 4.6:1 on #262626 */
+  --code-background: var(--cb-tile);
+  --code-normal: var(--cb-ink);
+  --code-comment: #8d8d8d;
+  --code-function: #33b1ff;
+  --code-important: #f1c21b;
+  --code-keyword: #78a9ff;
+  --code-operator: #f4f4f4;
+  --code-property: #08bdba;
+  --code-punctuation: #a8a8a8;
+  --code-string: #42be65;
+  --code-tag: #ff8389;
+  --code-value: #be95ff;
+  --code-size: 0.875em;
+
+  /* Callout triplets (dark) */
+  --callout-info: 69, 137, 255;
+  --callout-tip: 8, 189, 186;
+  --callout-warning: 241, 194, 27;
+  --callout-error: 250, 77, 86;
+  --callout-success: 66, 190, 101;
+  --callout-question: 190, 149, 255;
+  --callout-quote: 141, 141, 141;
+  --callout-example: 190, 149, 255;
+  --callout-bug: 250, 77, 86;
+  --callout-todo: 69, 137, 255;
+  --callout-title-color: var(--text-normal);
+
+  /* Tables */
+  --table-border-color: #8d8d8d;
+  --table-border-width: 2px;
+  --table-header-background: var(--cb-layer);
+  --table-header-background-hover: var(--cb-layer-deep);
+  --table-header-color: var(--cb-ink);
+  --table-row-background-hover: rgba(69, 137, 255, 0.12);
+  --table-row-alt-background: rgba(244, 244, 244, 0.04);
+  --table-selection: rgba(69, 137, 255, 0.2);
+
+  /* Lists, quotes, rules */
+  --list-marker-color: var(--cb-accent-deep);
+  --blockquote-border-color: var(--cb-ink);
+  --blockquote-background-color: transparent;
+  --hr-color: var(--cb-ink);
+
+  /* Properties / embeds / file header */
+  --metadata-label-color: var(--cb-ink-faint);
+  --metadata-divider-color: var(--cb-layer);
+  --metadata-input-background: var(--cb-layer);
+  --metadata-property-background-hover: var(--background-modifier-hover);
+  --embed-border-left: 2px solid var(--cb-accent-rule);
+  --embed-background: transparent;
+  --file-header-border: 2px solid var(--cb-layer);
+
+  /* Modals / prompt */
+  --modal-background: var(--cb-tile);
+  --modal-border-color: var(--cb-ink);
+  --modal-border-width: 2px;
+  --prompt-border-color: var(--cb-ink);
+
+  /* Graph */
+  --graph-line: var(--cb-layer);
+  --graph-node: var(--cb-accent-rule);
+  --graph-node-focused: var(--cb-ink);
+  --graph-node-tag: var(--color-purple);
+  --graph-node-attachment: #6f6f6f;
+  --graph-node-unresolved: var(--cb-layer-deep);
+  --graph-text: var(--cb-ink);
+
+  /* Canvas */
+  --canvas-background: var(--cb-paper);
+  --canvas-dot-pattern: rgba(244, 244, 244, 0.12);
+  --canvas-card-label-color: var(--cb-ink-faint);
+  --canvas-color-1: 250, 77, 86;
+  --canvas-color-2: 255, 131, 43;
+  --canvas-color-3: 241, 194, 27;
+  --canvas-color-4: 66, 190, 101;
+  --canvas-color-5: 69, 137, 255;
+  --canvas-color-6: 190, 149, 255;
+
+  /* Headings, metallic ramp: rose metal, chrome, blued steel, graphite, pewter */
+  --h1-color: #e06c75;                 /* rose metal, 5.7:1 on void */
+  --h2-color: var(--cb-ink);           /* polished chrome */
+  --h3-color: #8da2b5;                 /* blued steel, 6.9:1 on void */
+  --h4-color: var(--cb-ink-soft);      /* graphite */
+  --h5-color: var(--cb-ink-faint);     /* pewter */
+  --h6-color: var(--cb-ink-soft);      /* display register, uppercase */
+  --inline-title-color: #e06c75;       /* note title takes the H1 metal */
+  --bold-color: var(--cb-ink);
+  --italic-color: var(--cb-ink);
+
+  ::selection { background-color: rgba(69, 137, 255, 0.4); }
+
+  .dropdown {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23f4f4f4'/%3E%3C/svg%3E");
+  }
+}
+
+/* ==========================================================================
+   03  RAW PALETTE (LIGHT)  ::  CARBON g10
+   Gray 10 paper, white tiles, Gray 20 layers. The IBM shell stays black:
+   titlebar, ribbon and status bar are #161616 with Gray 10 text, edged
+   with a Blue 60 rule. Type-blue is #0043ce (7.1:1 on paper).
+   ========================================================================== */
+
+.theme-light {
+  color-scheme: light;
+
+  /* Raw Carbon tokens */
+  --cb-paper: #f4f4f4;        /* Gray 10, editor */
+  --cb-tile: #ffffff;         /* White, sidebars, fields */
+  --cb-layer: #e0e0e0;        /* Gray 20 */
+  --cb-layer-deep: #c6c6c6;   /* Gray 30 */
+  --cb-shell: #161616;        /* IBM shell black */
+  --cb-ink: #161616;          /* Gray 100 */
+  --cb-ink-soft: #525252;     /* Gray 70, muted */
+  --cb-ink-faint: #6f6f6f;    /* Gray 60, faint, still 4.6:1 on paper */
+
+  /* Three-role accent split */
+  --cb-accent-fill: #0f62fe;        /* Blue 60, fills only */
+  --cb-accent-fill-hover: #0353e9;  /* Carbon's official Blue 60 hover */
+  --cb-accent-rule: #0f62fe;        /* rails, markers, carets */
+  --cb-accent-deep: #0043ce;        /* Blue 70, the only blue set as type (7.1:1) */
+
+  /* Inverted active states */
+  --cb-invert-bg: #161616;
+  --cb-invert-fg: #f4f4f4;
+
+  /* Brutalist primitives */
+  --cb-hard-shadow-color: #161616;
+  --cb-grid-line: rgba(22, 22, 22, 0.05);
+  --cb-toggle-off: #a8a8a8;
+
+  /* Base ramp */
+  --color-base-00: #ffffff;
+  --color-base-05: #ffffff;
+  --color-base-10: #f4f4f4;
+  --color-base-20: #e0e0e0;
+  --color-base-25: #e0e0e0;
+  --color-base-30: #c6c6c6;
+  --color-base-35: #a8a8a8;
+  --color-base-40: #8d8d8d;
+  --color-base-50: #6f6f6f;
+  --color-base-60: #525252;
+  --color-base-70: #393939;
+  --color-base-100: #161616;
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  /* Named Carbon hues (+ rgb triplets), categorical set, 60 steps */
+  --color-red: #da1e28;      --color-red-rgb: 218, 30, 40;
+  --color-orange: #eb6200;   --color-orange-rgb: 235, 98, 0;
+  --color-yellow: #f1c21b;   --color-yellow-rgb: 241, 194, 27;
+  --color-green: #24a148;    --color-green-rgb: 36, 161, 72;
+  --color-cyan: #08bdba;     --color-cyan-rgb: 8, 189, 186;
+  --color-blue: #0f62fe;     --color-blue-rgb: 15, 98, 254;
+  --color-purple: #8a3ffc;   --color-purple-rgb: 138, 63, 252;
+  --color-pink: #ee5396;     --color-pink-rgb: 238, 83, 150;
+  --color-accent: 15, 98, 254;
+
+  /* True HSL of the Blue 60 accent */
+  --accent-h: 219;
+  --accent-s: 99%;
+  --accent-l: 53%;
+
+  /* Backgrounds */
+  --background-primary: var(--cb-paper);
+  --background-primary-alt: var(--cb-layer);
+  --background-secondary: var(--cb-tile);
+  --background-secondary-alt: var(--cb-layer);
+  --background-modifier-hover: rgba(22, 22, 22, 0.06);
+  --background-modifier-active-hover: rgba(15, 98, 254, 0.1);
+  --background-modifier-border: #8d8d8d;
+  --background-modifier-border-hover: #525252;
+  --background-modifier-border-focus: var(--cb-accent-rule);
+  --background-modifier-error: var(--color-red);
+  --background-modifier-error-rgb: 218, 30, 40;
+  --background-modifier-error-hover: #a2191f;
+  --background-modifier-success: #198038;
+  --background-modifier-message: #393939;
+  --background-modifier-form-field: #ffffff;
+  --background-modifier-box-shadow: rgba(22, 22, 22, 0.2);
+  --background-modifier-cover: rgba(22, 22, 22, 0.6);
+
+  /* Text */
+  --text-normal: var(--cb-ink);
+  --text-muted: var(--cb-ink-soft);
+  --text-faint: var(--cb-ink-faint);
+  --text-on-accent: #ffffff;
+  --text-error: #da1e28;
+  --text-error-hover: #a2191f;
+  --text-warning: #8a6a00;
+  --text-success: #0e6027;
+  --text-accent: var(--cb-accent-deep);
+  --text-accent-hover: #0f62fe;
+  --text-selection: #d0e2ff;
+  --text-highlight-bg: #f1c21b;
+  --text-blockquote: var(--text-muted);
+
+  /* Interactive */
+  --interactive-normal: var(--cb-layer);
+  --interactive-hover: var(--cb-layer-deep);
+  --interactive-accent: var(--cb-accent-fill);
+  --interactive-accent-hover: var(--cb-accent-fill-hover);
+
+  --shadow-s: 0 2px 6px rgba(22, 22, 22, 0.15);
+
+  /* Scrollbars */
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: var(--cb-ink);
+  --scrollbar-active-thumb-bg: var(--cb-accent-fill);
+
+  /* Form controls */
+  --checkbox-color: var(--cb-accent-fill);
+  --checkbox-border-color: var(--cb-ink);
+  --checkbox-marker-color: #ffffff;
+  --toggle-thumb-color: #ffffff;
+  --slider-track-background: var(--cb-layer-deep);
+  --slider-thumb-border-color: var(--cb-ink);
+
+  /* Titlebar / ribbon / status bar, the black IBM shell, edged in Blue 60 */
+  --titlebar-background: var(--cb-shell);
+  --titlebar-background-focused: var(--cb-shell);
+  --titlebar-border-color: var(--cb-accent-rule);
+  --titlebar-border-width: 2px;
+  --titlebar-text-color: var(--cb-invert-fg);
+  --titlebar-text-color-focused: #ffffff;
+  --titlebar-text-weight: 600;
+  --ribbon-background: var(--cb-shell);
+  --ribbon-background-collapsed: var(--cb-shell);
+  --status-bar-background: var(--cb-shell);
+  --status-bar-border-color: var(--cb-accent-rule);
+  --status-bar-border-width: 2px;
+  --status-bar-text-color: var(--cb-invert-fg);
+  --status-bar-font-size: 11px;
+
+  /* Dividers and icons */
+  --divider-color: var(--cb-ink);
+  --icon-color: var(--cb-ink-soft);
+  --icon-color-hover: var(--cb-ink);
+  --icon-color-active: var(--cb-accent-rule);
+  --icon-stroke: 2px;
+
+  /* Tabs */
+  --tab-container-background: var(--cb-layer);
+  --tab-background-active: var(--cb-paper);
+  --tab-divider-color: #a8a8a8;
+  --tab-outline-color: var(--cb-ink);
+  --tab-text-color: var(--cb-ink-soft);
+  --tab-text-color-focused-active: var(--cb-ink);
+
+  /* Navigation */
+  --nav-item-color: var(--cb-ink);
+  --nav-item-color-hover: var(--cb-ink);
+  --nav-item-color-active: var(--cb-invert-fg);
+  --nav-item-background-hover: var(--background-modifier-hover);
+  --nav-item-background-active: var(--cb-invert-bg);
+  --nav-heading-color: var(--cb-ink-soft);
+  --nav-collapse-icon-color: var(--cb-ink-faint);
+  --nav-collapse-icon-color-collapsed: var(--cb-accent-rule);
+  --nav-indentation-guide-color: var(--cb-layer-deep);
+
+  /* Links */
+  --link-color: var(--cb-accent-deep);
+  --link-color-hover: #0f62fe;
+  --link-external-color: var(--cb-accent-deep);
+  --link-external-color-hover: #0f62fe;
+  --link-unresolved-color: var(--cb-ink-faint);
+  --link-unresolved-decoration-color: #a8a8a8;
+  --link-decoration: none;
+  --link-decoration-hover: underline;
+  --link-external-decoration: none;
+  --link-external-decoration-hover: underline;
+
+  /* Tags */
+  --tag-color: var(--cb-ink);
+  --tag-color-hover: var(--cb-invert-fg);
+  --tag-background: transparent;
+  --tag-background-hover: var(--cb-ink);
+  --tag-border-color: var(--cb-ink);
+  --tag-border-width: 2px;
+  --tag-padding-x: 8px;
+  --tag-padding-y: 3px;
+  --tag-size: 0.8em;
+  --tag-weight: 700;
+
+  /* Code, on Gray 20 blocks with white inline chips; tokens ≥ 5.8:1 */
+  --code-background: var(--cb-layer);
+  --code-normal: var(--cb-ink);
+  --code-comment: #525252;
+  --code-function: #005d5d;
+  --code-important: #a2191f;
+  --code-keyword: #0043ce;
+  --code-operator: #161616;
+  --code-property: #00539a;
+  --code-punctuation: #525252;
+  --code-string: #0e6027;
+  --code-tag: #a2191f;
+  --code-value: #6929c4;
+  --code-size: 0.875em;
+
+  /* Callout triplets (light) */
+  --callout-info: 15, 98, 254;
+  --callout-tip: 8, 189, 186;
+  --callout-warning: 241, 194, 27;
+  --callout-error: 218, 30, 40;
+  --callout-success: 36, 161, 72;
+  --callout-question: 138, 63, 252;
+  --callout-quote: 111, 111, 111;
+  --callout-example: 138, 63, 252;
+  --callout-bug: 218, 30, 40;
+  --callout-todo: 15, 98, 254;
+  --callout-title-color: var(--text-normal);
+
+  /* Tables */
+  --table-border-color: var(--cb-ink);
+  --table-border-width: 2px;
+  --table-header-background: var(--cb-layer);
+  --table-header-background-hover: var(--cb-layer-deep);
+  --table-header-color: var(--cb-ink);
+  --table-row-background-hover: rgba(15, 98, 254, 0.07);
+  --table-row-alt-background: rgba(22, 22, 22, 0.04);
+  --table-selection: rgba(15, 98, 254, 0.15);
+
+  /* Lists, quotes, rules */
+  --list-marker-color: var(--cb-accent-deep);
+  --blockquote-border-color: var(--cb-ink);
+  --blockquote-background-color: transparent;
+  --hr-color: var(--cb-ink);
+
+  /* Properties / embeds / file header */
+  --metadata-label-color: var(--cb-ink-soft);
+  --metadata-divider-color: var(--cb-layer-deep);
+  --metadata-input-background: #ffffff;
+  --metadata-property-background-hover: var(--background-modifier-hover);
+  --embed-border-left: 2px solid var(--cb-accent-rule);
+  --embed-background: transparent;
+  --file-header-border: 2px solid var(--cb-layer-deep);
+
+  /* Modals / prompt */
+  --modal-background: var(--cb-tile);
+  --modal-border-color: var(--cb-ink);
+  --modal-border-width: 2px;
+  --prompt-border-color: var(--cb-ink);
+
+  /* Graph */
+  --graph-line: var(--cb-layer-deep);
+  --graph-node: var(--cb-accent-fill);
+  --graph-node-focused: var(--cb-ink);
+  --graph-node-tag: var(--color-purple);
+  --graph-node-attachment: #a8a8a8;
+  --graph-node-unresolved: #8d8d8d;
+  --graph-text: var(--cb-ink);
+
+  /* Canvas */
+  --canvas-background: var(--cb-paper);
+  --canvas-dot-pattern: rgba(22, 22, 22, 0.15);
+  --canvas-card-label-color: var(--cb-ink-soft);
+  --canvas-color-1: 218, 30, 40;
+  --canvas-color-2: 255, 131, 43;
+  --canvas-color-3: 241, 194, 27;
+  --canvas-color-4: 36, 161, 72;
+  --canvas-color-5: 15, 98, 254;
+  --canvas-color-6: 138, 63, 252;
+
+  /* Headings, metallic ramp: rouge steel, chrome, blued gunmetal, graphite, pewter */
+  --h1-color: #a63a46;                 /* rouge steel, 5.8:1 on paper */
+  --h2-color: var(--cb-ink);           /* blackened chrome */
+  --h3-color: #44546a;                 /* blued gunmetal, 7.0:1 on paper */
+  --h4-color: var(--cb-ink-soft);      /* graphite */
+  --h5-color: var(--cb-ink-faint);     /* pewter */
+  --h6-color: var(--cb-ink-soft);      /* display register, uppercase */
+  --inline-title-color: #a63a46;       /* note title takes the H1 metal */
+  --bold-color: var(--cb-ink);
+  --italic-color: var(--cb-ink);
+
+  ::selection { background-color: #d0e2ff; }
+
+  .dropdown {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23161616'/%3E%3C/svg%3E");
+  }
+}
+
+/* ==========================================================================
+   04  SEMANTIC MAPPING (SHARED)
+   ========================================================================== */
+
+body {
+  --heading-formatting: var(--text-faint);
+  --h1-size: 2.2em;
+  --h2-size: 1.6em;
+  --h3-size: 1.3em;
+  --h4-size: 1.1em;
+  --h5-size: 1em;
+  --h6-size: 0.85em;
+  --h1-weight: 700;
+  --h2-weight: 700;
+  --h3-weight: 700;
+  --h4-weight: 700;
+  --h5-weight: 700;
+  --h6-weight: 700;
+  --h1-line-height: 1.15;
+  --h2-line-height: 1.2;
+  --inline-title-size: 2.4em;
+  --inline-title-weight: 700;
+  --inline-title-line-height: 1.1;
+
+  --metadata-label-width: 140px;
+  --metadata-input-height: 28px;
+
+  --modal-width: 800px;
+  --modal-max-height: 80vh;
+
+  --cb-ribbon-edge: #393939;
+}
+
+/* Highlight is Yellow 30 in both schemes, force dark type on it */
+.markdown-rendered mark,
+.cm-sizer mark,
+.markdown-rendered .cm-highlight,
+.cm-sizer .cm-highlight {
+  color: #161616;
+}
+
+/* ==========================================================================
+   05  WINDOW CHROME: flush console
+   Zero gutters, 2px hard dividers, drafting grid on the sidebars,
+   corner brackets on the active pane.
+   ========================================================================== */
+
+.app-container {
+  background-color: var(--background-primary);
+}
+
+/* Drafting grid texture on the sidebars (kill with .cb-no-texture) */
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 23px, var(--cb-grid-line) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px, var(--cb-grid-line) 23px 24px);
+}
+
+.titlebar {
+  border-bottom: var(--titlebar-border-width) solid var(--titlebar-border-color);
+}
+
+.titlebar-text {
+  font-family: var(--font-monospace-theme);
+  letter-spacing: var(--cb-tracking-ui);
+  text-transform: uppercase;
+}
+
+.titlebar-button {
+  border-radius: 0;
+  opacity: 0.85;
+}
+
+.titlebar-button:hover {
+  background-color: #393939;
+  color: #ffffff;
+  opacity: 1;
+}
+
+/* Ribbon, black rail in both schemes */
+.workspace-ribbon {
+  border: none;
+}
+
+.workspace-ribbon.mod-left {
+  border-right: 2px solid var(--cb-ribbon-edge);
+}
+
+.workspace-ribbon.mod-right {
+  border-left: 2px solid var(--cb-ribbon-edge);
+}
+
+.workspace-ribbon-action {
+  color: #a8a8a8;
+  border-radius: 0;
+}
+
+.workspace-ribbon-action:hover {
+  color: #ffffff;
+  background-color: #393939;
+}
+
+/* Active tool: rail on the outer edge of the rail itself */
+.workspace-ribbon-action.is-active {
+  color: #ffffff;
+  box-shadow: inset 3px 0 0 var(--cb-accent-rule);
+}
+
+.workspace-ribbon-collapse-btn {
+  color: #a8a8a8;
+}
+
+/* Status bar, monospace telemetry strip */
+.status-bar {
+  border-top: var(--status-bar-border-width) solid var(--status-bar-border-color);
+  font-family: var(--font-monospace-theme);
+}
+
+.status-bar-item {
+  color: inherit;
+}
+
+/* Splits and resize handles, 2px hard lines */
+.workspace-leaf-resize-handle {
+  background-color: var(--divider-color);
+}
+
+.workspace-leaf-resize-handle:hover {
+  background-color: var(--cb-accent-rule);
+}
+
+.workspace-split.mod-root {
+  background-color: var(--background-primary);
+}
+
+/* Drop overlay */
+.workspace-drop-overlay {
+  border-radius: 0;
+  background-color: rgba(15, 98, 254, 0.12);
+  border: 2px solid var(--cb-accent-rule);
+}
+
+.drag-ghost {
+  border-radius: 0;
+  border: 2px solid var(--text-normal);
+  background-color: var(--background-secondary);
+}
+
+/* Corner brackets on the active pane */
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content {
+  position: relative;
+}
+
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::before,
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::after {
+  content: "";
+  position: absolute;
+  width: var(--cb-bracket);
+  height: var(--cb-bracket);
+  pointer-events: none;
+  z-index: 21;
+  border: 0 solid var(--cb-accent-rule);
+}
+
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::before {
+  top: 10px;
+  left: 10px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::after {
+  bottom: 10px;
+  right: 10px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+.is-mobile .workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::before,
+.is-mobile .workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::after {
+  display: none;
+}
+
+/* Scrollbars, square, chunky */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background-color: var(--scrollbar-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-bg);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-active-thumb-bg);
+}
+
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+}
+
+/* ==========================================================================
+   06  TABS AND WORKSPACE
+   ========================================================================== */
+
+/* Kill the default curved-tab pseudo-elements, square bays only */
+.workspace-tab-header::before,
+.workspace-tab-header::after {
+  display: none;
+}
+
+.workspace-tab-header {
+  border-radius: 0;
+}
+
+.workspace-tab-header.is-active .workspace-tab-header-inner {
+  box-shadow: inset 0 -3px 0 0 var(--cb-accent-rule);
+}
+
+.workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  color: var(--tab-text-color-focused-active);
+}
+
+.workspace-tab-header-container {
+  border-radius: 0;
+}
+
+/* Sidebar tab strips sit on hard lines */
+.workspace-split.mod-left-split .workspace-tab-header-container,
+.workspace-split.mod-right-split .workspace-tab-header-container {
+  border-top: 2px solid var(--background-modifier-border);
+}
+
+/* Stacked tabs, hard edges */
+.workspace-tabs.mod-stacked .workspace-tab-header {
+  border-radius: 0;
+}
+
+.workspace-tabs.mod-stacked .workspace-tab-container .workspace-leaf {
+  border-left: 2px solid var(--background-modifier-border);
+  border-radius: 0;
+}
+
+/* View headers */
+.view-header {
+  border-bottom: 2px solid var(--background-modifier-border);
+  border-top: none;
+}
+
+.workspace-leaf.mod-active .view-header {
+  border-bottom-color: var(--cb-accent-rule);
+}
+
+.view-header-title {
+  font-weight: 700;
+}
+
+/* Empty state, framed telemetry label */
+.empty-state {
+  background-color: transparent;
+}
+
+.empty-state-title {
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-small);
+  color: var(--text-faint);
+  border: 2px solid var(--background-modifier-border);
+  padding: 8px 14px;
+}
+
+/* ==========================================================================
+   07  NAVIGATION: file explorer, outline, backlinks, tag pane
+   ========================================================================== */
+
+.nav-file-title,
+.nav-folder-title {
+  border-radius: 0;
+}
+
+.nav-header {
+  border-bottom: 2px solid var(--background-modifier-border);
+}
+
+.nav-buttons-container {
+  background-color: var(--background-secondary-alt);
+  border-top: 2px solid var(--background-modifier-border);
+  border-radius: 0;
+  padding: 4px;
+}
+
+.nav-buttons-container .clickable-icon {
+  border-radius: 0;
+}
+
+/* Renaming and drag targets */
+.nav-file-title.is-being-renamed,
+.nav-folder-title.is-being-renamed {
+  outline: 2px solid var(--cb-accent-rule);
+  outline-offset: -2px;
+}
+
+.nav-file-title.is-being-dragged-over,
+.nav-folder-title.is-being-dragged-over {
+  background-color: var(--background-modifier-active-hover);
+}
+
+/* Vault switcher */
+.workspace-sidedock-vault-profile,
+.workspace-drawer-vault-switcher {
+  border-top: 2px solid var(--background-modifier-border);
+  border-radius: 0;
+}
+
+.workspace-sidedock-vault-profile:hover,
+.workspace-drawer-vault-switcher:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.workspace-drawer-active-tab-header {
+  border-radius: 0;
+}
+
+/* ==========================================================================
+   08  SEARCH AND QUICK SWITCHER
+   ========================================================================== */
+
+.search-input-container {
+  border-radius: 0;
+}
+
+.search-result-file-title {
+  font-weight: 700;
+}
+
+.search-result-file-matched-text {
+  color: var(--text-accent);
+}
+
+.document-search-container {
+  border-top: 2px solid var(--background-modifier-border);
+  background-color: transparent;
+}
+
+.prompt {
+  border-radius: 0;
+  border: 2px solid var(--prompt-border-color);
+  box-shadow: 8px 8px 0 0 var(--cb-hard-shadow-color);
+}
+
+.prompt-input {
+  border-bottom: 2px solid var(--background-modifier-border-hover);
+}
+
+/* ==========================================================================
+   09  EDITOR TYPOGRAPHY
+   The metallic ramp applies to both views so the caret never drifts.
+   ========================================================================== */
+
+.markdown-rendered h1,
+.HyperMD-header-1,
+.cm-header-1 {
+  color: var(--h1-color);
+}
+
+.markdown-rendered h2,
+.HyperMD-header-2,
+.cm-header-2 {
+  color: var(--h2-color);
+}
+
+.markdown-rendered h3,
+.HyperMD-header-3,
+.cm-header-3 {
+  color: var(--h3-color);
+}
+
+.markdown-rendered h4,
+.HyperMD-header-4,
+.cm-header-4 {
+  color: var(--h4-color);
+}
+
+.markdown-rendered h5,
+.HyperMD-header-5,
+.cm-header-5 {
+  color: var(--h5-color);
+}
+
+.markdown-rendered h6,
+.HyperMD-header-6,
+.cm-header-6 {
+  color: var(--h6-color);
+}
+
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3,
+.markdown-rendered h4,
+.markdown-rendered h5,
+.markdown-rendered h6,
+.HyperMD-header {
+  letter-spacing: -0.01em;
+}
+
+.markdown-rendered h6,
+.HyperMD-header-6 {
+  letter-spacing: var(--cb-tracking-display);
+}
+
+/* H1 registration mark, reading view only, never shifts the caret */
+.markdown-rendered h1::before {
+  content: "";
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  background-color: var(--h1-color);
+  margin-right: 0.45em;
+}
+
+/* H2 section rule, applied to both views so the caret never drifts */
+.markdown-rendered h2,
+.HyperMD-header-2 {
+  border-bottom: 2px solid var(--h2-color);
+  padding-bottom: 0.15em;
+}
+
+.inline-title {
+  letter-spacing: -0.02em;
+  border-bottom: 2px solid var(--inline-title-color);
+  padding-bottom: 0.15em;
+}
+
+/* Caret and active line */
+.cm-cursor,
+.cm-dropCursor {
+  border-left-color: var(--cb-accent-rule);
+}
+
+/* ==========================================================================
+   10  LINKS, TAGS, FOOTNOTES
+   ========================================================================== */
+
+.tag {
+  font-weight: var(--tag-weight);
+}
+
+.footnotes {
+  border-top: 2px solid var(--text-normal);
+}
+
+.footnote-ref,
+.footnote-link {
+  font-family: var(--font-monospace-theme);
+  font-size: var(--footnote-size);
+}
+
+/* ==========================================================================
+   11  LISTS, BLOCKQUOTES, RULES, TABLES
+   ========================================================================== */
+
+/* Square bullets, the brutalist default */
+.markdown-rendered ul {
+  list-style: square;
+}
+
+/* Best-effort square bullet in Live Preview (fragile; inert if stale) */
+.list-bullet::after {
+  border-radius: 0;
+  width: 0.5em;
+  height: 0.5em;
+  background-color: var(--list-marker-color);
+}
+
+input[type='checkbox'] {
+  border-radius: 0;
+}
+
+.markdown-rendered blockquote {
+  border-left: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  background-color: var(--blockquote-background-color);
+}
+
+.markdown-rendered hr {
+  border: none;
+  border-top: var(--hr-thickness) solid var(--hr-color);
+}
+
+.markdown-rendered table {
+  border: var(--table-border-width) solid var(--table-border-color);
+}
+
+.markdown-rendered th {
+  font-weight: 700;
+  font-size: 0.85em;
+}
+
+/* ==========================================================================
+   12  CODE: inline, blocks, syntax
+   ========================================================================== */
+
+/* Inline chips: white on the gray page in light mode = deliberate material */
+.markdown-rendered :not(pre) > code {
+  background-color: var(--background-modifier-form-field);
+  border: 1px solid var(--background-modifier-border);
+  padding: 0.15em 0.4em;
+}
+
+.cm-inline-code {
+  background-color: var(--background-modifier-form-field);
+  box-shadow: 0 0 0 1px var(--background-modifier-border);
+  padding: 0.1em 0.3em;
+}
+
+.markdown-rendered pre {
+  border: 2px solid var(--background-modifier-border-hover);
+  border-radius: var(--code-radius);
+}
+
+.HyperMD-codeblock-bg {
+  background-color: var(--code-background);
+}
+
+.copy-code-button {
+  border: 2px solid var(--text-normal);
+  border-radius: 0;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-ui);
+}
+
+.copy-code-button:hover {
+  background-color: var(--text-normal);
+  color: var(--background-primary);
+}
+
+/* ==========================================================================
+   13  CALLOUTS: hard 2px frame, signage titles
+   ========================================================================== */
+
+.callout {
+  border: var(--callout-border-width) solid rgb(var(--callout-color));
+  background-color: var(--callout-background, transparent);
+  mix-blend-mode: var(--callout-blend-mode);
+}
+
+.callout-title {
+  background-color: rgb(var(--callout-color) / 0.08);
+}
+
+.callout-title-inner {
+  color: var(--callout-title-color);
+  font-weight: var(--callout-title-weight);
+}
+
+.callout-icon {
+  color: rgb(var(--callout-color));
+}
+
+/* ==========================================================================
+   14  PROPERTIES / FRONTMATTER, EMBEDS, FILE HEADER
+   ========================================================================== */
+
+.metadata-container {
+  border-radius: 0;
+}
+
+.metadata-property-key {
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-ui);
+}
+
+.metadata-input {
+  border-radius: 0;
+}
+
+.markdown-rendered .internal-embed {
+  border-left: var(--embed-border-left);
+  background-color: var(--embed-background);
+}
+
+/* ==========================================================================
+   15  MODALS, MENUS, SUGGESTIONS, SETTINGS, NOTICES, TOOLTIPS
+   Hard offset shadows replace soft elevation everywhere.
+   ========================================================================== */
+
+.modal {
+  border-radius: var(--modal-radius);
+  border: var(--modal-border-width) solid var(--modal-border-color);
+  box-shadow: 8px 8px 0 0 var(--cb-hard-shadow-color);
+}
+
+.modal-bg {
+  background-color: var(--background-modifier-cover);
+  backdrop-filter: none;
+}
+
+.modal-close-button {
+  border-radius: 0;
+}
+
+.modal-close-button:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+/* Context menus */
+.menu {
+  border-radius: 0;
+  border: 2px solid var(--text-normal);
+  background-color: var(--background-secondary);
+  box-shadow: 4px 4px 0 0 var(--cb-hard-shadow-color);
+  padding: 4px;
+}
+
+.menu-item {
+  border-radius: 0;
+}
+
+.menu-item.selected,
+.menu-item.is-selected {
+  background-color: var(--background-modifier-hover);
+  box-shadow: inset 3px 0 0 var(--cb-accent-rule);
+}
+
+.menu-separator {
+  border-bottom: 2px solid var(--background-modifier-border-hover);
+  margin: 4px 0;
+}
+
+/* Suggestions (autocomplete) */
+.suggestion-container {
+  border-radius: 0;
+  border: 2px solid var(--text-normal);
+  background-color: var(--background-secondary);
+  box-shadow: 4px 4px 0 0 var(--cb-hard-shadow-color);
+}
+
+.suggestion-item {
+  border-radius: 0;
+}
+
+.suggestion-item.is-selected {
+  background-color: var(--background-modifier-hover);
+  box-shadow: inset 3px 0 0 var(--cb-accent-rule);
+}
+
+/* Settings, vertical rail and item rows */
+.vertical-tab-header {
+  border-right: 2px solid var(--modal-border-color);
+}
+
+.vertical-tab-nav-item {
+  border-radius: 0;
+}
+
+.vertical-tab-nav-item.is-active {
+  background-color: var(--cb-invert-bg);
+  color: var(--cb-invert-fg);
+}
+
+.vertical-tab-header-group-title {
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-faint);
+}
+
+.setting-item {
+  border-top: 2px solid var(--background-modifier-border);
+}
+
+.setting-item-name {
+  font-weight: 700;
+}
+
+.setting-hotkey {
+  border-radius: 0;
+  border: 2px solid var(--background-modifier-border-hover);
+  font-family: var(--font-monospace-theme);
+  color: var(--text-normal);
+}
+
+/* Notices, inverted strip with a blue rail */
+.notice {
+  border-radius: 0;
+  background-color: var(--cb-invert-bg);
+  color: var(--cb-invert-fg);
+  border: 2px solid var(--cb-invert-fg);
+  box-shadow: inset 4px 0 0 var(--cb-accent-rule);
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-small);
+}
+
+/* Tooltips, inverted plate */
+.tooltip {
+  border-radius: 0;
+  background-color: var(--cb-invert-bg);
+  color: var(--cb-invert-fg);
+  padding: 6px 10px;
+  font-size: var(--font-ui-smaller);
+  letter-spacing: 0.04em;
+}
+
+.tooltip .tooltip-arrow::after {
+  border-top-color: var(--cb-invert-bg);
+}
+
+/* Hover popovers */
+.popover.hover-popover {
+  border-radius: 0;
+  border: 2px solid var(--text-normal);
+  box-shadow: 6px 6px 0 0 var(--cb-hard-shadow-color);
+}
+
+/* ==========================================================================
+   16  FORM CONTROLS
+   ========================================================================== */
+
+button {
+  border-radius: var(--button-radius);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+button.mod-cta {
+  background-color: var(--interactive-accent);
+  border: 2px solid var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+button.mod-cta:hover {
+  background-color: var(--interactive-accent-hover);
+  border-color: var(--interactive-accent-hover);
+}
+
+button:not(.mod-cta):not(.clickable-icon):not(.modal-close-button) {
+  background-color: transparent;
+  border: 2px solid var(--text-normal);
+  color: var(--text-normal);
+}
+
+button:not(.mod-cta):not(.clickable-icon):not(.modal-close-button):hover {
+  background-color: var(--text-normal);
+  color: var(--background-primary);
+}
+
+button.mod-warning {
+  border-color: var(--text-error);
+  color: var(--text-error);
+}
+
+button.mod-warning:hover {
+  background-color: var(--text-error);
+  color: var(--background-primary);
+}
+
+.clickable-icon {
+  border-radius: 0;
+}
+
+input[type='text'],
+input[type='search'],
+input[type='number'],
+input[type='email'],
+input[type='password'],
+textarea {
+  border-radius: 0;
+  border: 2px solid var(--background-modifier-border);
+  background-color: var(--background-modifier-form-field);
+}
+
+input[type='text']:focus,
+input[type='search']:focus,
+input[type='number']:focus,
+input[type='email']:focus,
+input[type='password']:focus,
+textarea:focus {
+  border-color: var(--interactive-accent);
+  box-shadow: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-faint);
+}
+
+.dropdown {
+  border-radius: 0;
+  border: 2px solid var(--background-modifier-border);
+  background-color: var(--background-modifier-form-field);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+
+/* Toggle switches, square thumb */
+.checkbox-container {
+  border-radius: 0;
+}
+
+.checkbox-container:not(.is-enabled) {
+  background-color: var(--cb-toggle-off);
+}
+
+.checkbox-container.is-enabled {
+  background-color: var(--interactive-accent);
+}
+
+.checkbox-container::after {
+  border-radius: 0;
+  background-color: var(--toggle-thumb-color);
+}
+
+input[type='checkbox']:checked {
+  background-color: var(--checkbox-color);
+  border-color: var(--checkbox-color);
+}
+
+/* Sliders, square thumb on a 2px track */
+input[type='range'] {
+  background-color: transparent;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 2px;
+  background-color: var(--slider-track-background);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  border-radius: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  background-color: var(--text-normal);
+  border: none;
+}
+
+/* Canvas colour swatches */
+.color-swatch {
+  border-radius: 0;
+  border: 2px solid var(--text-normal);
+}
+
+/* ==========================================================================
+   17  CORE PLUGINS: graph, canvas, bookmarks
+   ========================================================================== */
+
+.graph-controls {
+  border-radius: 0;
+  border: 2px solid var(--background-modifier-border);
+}
+
+.canvas-node-label {
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+}
+
+.bookmark-item .tree-item-self {
+  border-radius: 0;
+}
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS
+   ========================================================================== */
+
+/* Dataview */
+table.dataview {
+  border: 2px solid var(--table-border-color);
+}
+
+.block-language-dataview th {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.85em;
+}
+
+.dataview.inline-field-key {
+  background-color: var(--code-background);
+  font-family: var(--font-monospace-theme);
+  padding: 0 4px;
+}
+
+.dataview.inline-field-value {
+  border-bottom: 2px solid var(--cb-accent-rule);
+  font-family: var(--font-monospace-theme);
+}
+
+.dataview-error-box {
+  border: 2px solid var(--text-error);
+  color: var(--text-error);
+  border-radius: 0;
+}
+
+/* Mermaid inlines its own styles, !important is required here only */
+.mermaid .node rect,
+.mermaid .node circle,
+.mermaid .node polygon,
+.mermaid .node path {
+  fill: var(--background-secondary) !important;
+  stroke: var(--text-normal) !important;
+  stroke-width: 2px !important;
+}
+
+.mermaid .edgePath .path {
+  stroke: var(--text-normal) !important;
+  stroke-width: 2px !important;
+}
+
+.mermaid .flowchart-link {
+  stroke: var(--text-normal) !important;
+  stroke-width: 2px !important;
+}
+
+.mermaid .marker {
+  fill: var(--text-normal) !important;
+  stroke: var(--text-normal) !important;
+}
+
+.mermaid .edgeLabel rect,
+.mermaid .edgeLabel span {
+  background-color: var(--background-primary) !important;
+  color: var(--text-normal) !important;
+}
+
+.mermaid .cluster rect {
+  fill: var(--background-secondary-alt) !important;
+  stroke: var(--text-normal) !important;
+  stroke-width: 2px !important;
+}
+
+.mermaid .actor {
+  fill: var(--background-secondary) !important;
+  stroke: var(--text-normal) !important;
+  stroke-width: 2px !important;
+}
+
+.mermaid text {
+  fill: var(--text-normal) !important;
+}
+
+/* Charts */
+.block-language-chart,
+.block-language-chartsview {
+  border: 2px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+}
+
+/* Kanban */
+.kanban-plugin__lane {
+  background-color: var(--background-secondary);
+  border: 2px solid var(--text-normal);
+  border-radius: 0;
+}
+
+.kanban-plugin__item {
+  background-color: var(--background-primary);
+  border: 2px solid var(--text-normal);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 0 var(--cb-hard-shadow-color);
+}
+
+.kanban-plugin__lane-title {
+  text-transform: uppercase;
+  letter-spacing: var(--cb-tracking-ui);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+   ========================================================================== */
+
+/* Soften: radii return (2/4/6/8px) */
+body.cb-soft { --cb-round: 1; }
+
+/* Kill the hard offset shadows */
+body.cb-flat { --cb-hard-shadow-color: transparent; }
+
+/* Kill the drafting-grid texture */
+body.cb-no-texture .workspace-split.mod-left-split,
+body.cb-no-texture .workspace-split.mod-right-split {
+  background-image: none;
+}
+
+/* Full-width notes */
+.cb-wide .markdown-preview-sizer,
+.cb-wide .cm-sizer,
+.cb-wide .cm-contentContainer {
+  max-width: none !important;
+}
+
+/* Typewriter mode: monospace body text */
+.cb-mono .markdown-preview-view,
+.cb-mono .cm-editor {
+  font-family: var(--font-monospace-theme);
+}
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+   ========================================================================== */
+
+/* Brutalist immediacy: state changes snap, nothing eases */
+*,
+*::before,
+*::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cb-accent-rule);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  body {
+    --background-primary: #ffffff;
+    --text-normal: #000000;
+    --h1-color: #000000;
+    --h2-color: #000000;
+    --h3-color: #000000;
+    --h4-color: #000000;
+    --h5-color: #000000;
+    --h6-color: #000000;
+    --inline-title-color: #000000;
+  }
+
+  .markdown-preview-view {
+    color: #000000;
+    background: #ffffff;
+  }
+
+  .notice,
+  .tooltip,
+  .status-bar,
+  .workspace-ribbon,
+  .titlebar {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+   ========================================================================== */
+
+.theme-light {
+  /* Fills stay Blue 60; anything the dark scheme would render as a blue
+     rule or blue type already resolves through --cb-accent-rule /
+     --cb-accent-deep in the light palette, so nothing leaks here. The
+     metallic heading ramp lives in the scheme blocks so both views and
+     both schemes stay in one place. */
+  --graph-node-focused: var(--cb-ink);
+}
+
+.theme-light .workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  color: var(--cb-ink);
+}
+
+/* Square bullet fallback color in light mode */
+.theme-light .list-bullet::after {
+  background-color: var(--list-marker-color);
+}
+
+/* ---- The tab bar and the window buttons ---- */
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* The bar and the ribbon are dark in the light half too: icons and words that can be seen on them */
+.theme-light .workspace-ribbon,
+.theme-light .workspace-tabs.mod-top > .workspace-tab-header-container {
+  --icon-color: var(--cb-invert-fg);
+  --icon-color-hover: #ffffff;
+  --icon-color-focused: #ffffff;
+  --icon-color-active: #ffffff;
+  --tab-text-color: var(--cb-invert-fg);
+  --tab-text-color-focused: var(--cb-invert-fg);
+}
+body.theme-light .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header.is-active .workspace-tab-header-inner-icon { color: #ffffff; }
+/* ---- end: the tab bar and the window buttons ---- */

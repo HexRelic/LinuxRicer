@@ -1,0 +1,28 @@
+/* Wildstyle Graffiti GTK4 compatibility layer */
+/*@@PALETTE@@*/
+
+* { color: @gf_text; outline-color: alpha(@gf_lime,.7); }
+window, .background, dialog { background: @gf_void; color: @gf_text; }
+headerbar { min-height: 42px; padding: 4px 8px; background: @gf_panel; border-bottom: 2px solid @gf_line; }
+button { min-height: 28px; padding: 5px 12px; border-radius: 10px; border: 1px solid @gf_line_hot; background: @gf_panel_alt; color: @gf_text; }
+button:hover { border-color: @gf_lime; background: @gf_elevated; }
+button:active, button:checked { background: @gf_lime; color: @gf_ink; border-color: @gf_ink; }
+button.suggested-action { background: @gf_lime; color: @gf_ink; font-weight: 800; }
+button.destructive-action { background: @gf_magenta; color: @gf_ink; font-weight: 800; }
+entry, spinbutton { min-height: 30px; padding: 4px 9px; border-radius: 10px; border: 1px solid @gf_line; background: @gf_night; color: @gf_text; }
+entry:focus, spinbutton:focus { border-color: @gf_lime; }
+popover > contents { padding: 6px; background: @gf_panel; border: 1px solid @gf_line_hot; border-radius: 12px; }
+notebook > header { background: @gf_night; padding: 5px; }
+notebook > header tab { min-height: 28px; padding: 4px 12px; margin: 2px 3px; border-radius: 10px; background: @gf_panel_alt; color: @gf_text_dim; }
+notebook > header tab:checked { color: @gf_text; outline: 1px solid @gf_lime; }
+listview, columnview, textview, treeview { background: @gf_void; color: @gf_text; }
+row:selected { background: @picked_row_color; color: @gf_text; }
+switch { border-radius: 999px; background: @gf_line; }
+switch:checked { background: @gf_lime; }
+scrollbar slider { min-width: 7px; min-height: 36px; margin: 3px; border-radius: 999px; background: @gf_line_hot; }
+scrollbar slider:hover { background: @gf_lime; }
+progressbar trough, scale trough { background: @gf_night; border-radius: 999px; }
+progressbar progress, scale highlight { background: @gf_lime; border-radius: 999px; }
+tooltip.background { background: @gf_elevated; color: @gf_text; border: 1px solid @gf_lime; border-radius: 8px; }
+
+/*@@PASTEUP@@*/

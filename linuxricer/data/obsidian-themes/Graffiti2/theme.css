@@ -1,0 +1,906 @@
+/* =========================================================================
+   GRAFFITI: an Obsidian theme
+   Spray-paint, tags, drips, stickers. Happy, loud, readable.
+   Author: HexRelic  ·  v1.0.0
+   ========================================================================= */
+
+/* ------------------------------------------------------------------ *
+ * 00  FONTS
+ * ------------------------------------------------------------------ */
+/* remote reference removed by LinuxRicer (privacy) */
+
+:root {
+    /* type families */
+    --x-font-sans: "Inter", "Segoe UI", "Helvetica Neue", var(--font-interface), sans-serif;
+    --x-font-display: "Rubik Spray Paint", "Permanent Marker", cursive;
+    --x-font-tag: "Permanent Marker", "Rubik Spray Paint", cursive;
+    --x-font-hand: "Caveat", cursive;
+    --x-font-mono: var(--font-monospace), "SFMono-Regular", "Menlo", monospace;
+
+    /* hand-drawn wobble radii (sketchy, uneven) */
+    --x-sketch: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    --x-sketch-2: 15px 225px 15px 255px / 255px 15px 225px 15px;
+    --x-sketch-sm: 120px 8px 100px 8px / 8px 110px 8px 120px;
+    --x-pane-radius: 14px;
+
+    /* spray grain (inline SVG turbulence) */
+    --x-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+
+    /* drip gradient helper */
+    --x-drip: linear-gradient(var(--x-accent), transparent);
+}
+
+/* ------------------------------------------------------------------ *
+ * 01  DESIGN TOKENS: DARK (default)
+ * ------------------------------------------------------------------ */
+:root {
+    /* surfaces */
+    --x-bg-void:        #121019;
+    --x-bg-void-rgb:    18,16,25;
+    --x-bg-panel:       #1e1a2b;
+    --x-bg-panel-rgb:   30,26,43;
+    --x-bg-panel-alt:   #272138;
+    --x-bg-panel-alt-rgb: 39,33,56;
+    --x-bg-panel-hover: #2f2742;
+    --x-bg-inset:       #171420;
+    --x-bg-inset-rgb:   23,20,32;
+
+    /* lines */
+    --x-line:           #3b3352;
+    --x-line-hover:     #554a72;
+    --x-line-active:    #6a5c8c;
+
+    /* text */
+    --x-text:           #f4efe6;
+    --x-text-rgb:       244,239,230;
+    --x-text-dim:       #c3b9d6;
+    --x-text-dim-rgb:   195,185,214;
+    --x-text-faint:     #8b82a3;
+    --x-text-faint-rgb: 139,130,163;
+
+    /* primary accent, hot pink spray */
+    --x-accent:         #ff4d94;
+    --x-accent-rgb:     255,77,148;
+    --x-accent-hover:   #ff6aa8;
+    --x-accent-hover-rgb: 255,106,168;
+    --x-accent-active:  #e83f83;
+    --x-accent-contrast:#fff5fa;
+    --x-accent-faint:   rgba(255,77,148,0.16);
+
+    /* rainbow role set */
+    --x-accent-2:       #22d3e0;  /* electric cyan  */
+    --x-accent-2-rgb:   34,211,224;
+    --x-accent-3:       #ffd23f;  /* sunshine yellow*/
+    --x-accent-3-rgb:   255,210,63;
+    --x-accent-4:       #ff8a3c;  /* orange         */
+    --x-accent-4-rgb:   255,138,60;
+    --x-accent-5:       #9be33a;  /* lime           */
+    --x-accent-5-rgb:   155,227,58;
+    --x-accent-6:       #9b6bff;  /* purple         */
+    --x-accent-6-rgb:   155,107,255;
+    --x-accent-7:       #4aa3ff;  /* sky blue       */
+    --x-accent-7-rgb:   74,163,255;
+    --x-accent-8:       #ff5a5a;  /* red            */
+    --x-accent-8-rgb:   255,90,90;
+
+    /* role colors */
+    --x-ok:             #7ee081;
+    --x-warn:           #ffb020;
+    --x-danger:         #ff5a5a;
+
+    /* selection, highlighter yellow */
+    --x-select:         #1a1420;
+    --x-select-bg:      #ffd23f;
+
+    /* tints for subtle washes */
+    --x-tint:           rgba(255,77,148,0.05);
+
+    /* shadows */
+    --x-shadow-s: 0 1px 3px rgba(0,0,0,0.5);
+    --x-shadow-m: 0 6px 18px rgba(0,0,0,0.5);
+    --x-shadow-l: 0 16px 44px rgba(0,0,0,0.55);
+
+    /* misc */
+    --x-stroke: 2.5px;
+}
+
+/* ------------------------------------------------------------------ *
+ * 02  LIGHT SCHEME
+ * ------------------------------------------------------------------ */
+body.is-light, .theme-light {
+    --x-bg-void:        #e9e4f2;
+    --x-bg-void-rgb:    233,228,242;
+    --x-bg-panel:       #f6f2fb;
+    --x-bg-panel-rgb:   246,242,251;
+    --x-bg-panel-alt:   #ece5f6;
+    --x-bg-panel-alt-rgb: 236,229,246;
+    --x-bg-panel-hover: #e4dbf2;
+    --x-bg-inset:       #efe9f7;
+    --x-bg-inset-rgb:   239,233,247;
+
+    --x-line:           #c9bde4;
+    --x-line-hover:     #a99ad0;
+    --x-line-active:    #8a79b8;
+
+    --x-text:           #241c33;
+    --x-text-rgb:       36,28,51;
+    --x-text-dim:       #5a4f74;
+    --x-text-dim-rgb:   90,79,116;
+    --x-text-faint:     #8b80a6;
+    --x-text-faint-rgb: 139,128,166;
+
+    --x-accent:         #e5187a;
+    --x-accent-rgb:     229,24,122;
+    --x-accent-hover:   #ff2e8b;
+    --x-accent-hover-rgb: 255,46,139;
+    --x-accent-active:  #c40f66;
+    --x-accent-contrast:#fff5fa;
+    --x-accent-faint:   rgba(229,24,122,0.12);
+
+    --x-accent-2:       #0aa7b6;
+    --x-accent-3:       #d99a00;
+    --x-accent-4:       #e86a1a;
+    --x-accent-5:       #5fa800;
+    --x-accent-6:       #7a3fe0;
+    --x-accent-7:       #1f7fe0;
+    --x-accent-8:       #e03434;
+
+    --x-ok:             #2f9e3f;
+    --x-warn:           #c9790a;
+    --x-danger:         #d83434;
+
+    --x-select:         #241c33;
+    --x-select-bg:      #ffe38a;
+
+    --x-tint:           rgba(229,24,122,0.04);
+    --x-shadow-s: 0 1px 3px rgba(60,40,90,0.18);
+    --x-shadow-m: 0 6px 18px rgba(60,40,90,0.2);
+    --x-shadow-l: 0 16px 44px rgba(60,40,90,0.24);
+}
+
+/* ------------------------------------------------------------------ *
+ * 03  SEMANTIC MAPPING: Obsidian base ramp
+ * ------------------------------------------------------------------ */
+body {
+    --background-primary: var(--x-bg-panel);
+    --background-primary-rgb: var(--x-bg-panel-rgb);
+    --background-primary-alt: var(--x-bg-panel-alt);
+    --background-primary-alt-rgb: var(--x-bg-panel-alt-rgb);
+    --background-secondary: var(--x-bg-panel-alt);
+    --background-secondary-rgb: var(--x-bg-panel-alt-rgb);
+    --background-secondary-alt: var(--x-bg-void);
+    --background-secondary-alt-rgb: var(--x-bg-void-rgb);
+    --background-modifier-hover: var(--x-bg-panel-hover);
+    --background-modifier-active: var(--x-accent-faint);
+    --background-modifier-active-hover: var(--x-accent-faint);
+    --background-modifier-border: var(--x-line);
+    --background-modifier-border-hover: var(--x-line-hover);
+    --background-modifier-border-active: var(--x-line-active);
+
+    --text-normal: var(--x-text);
+    --text-normal-rgb: var(--x-text-rgb);
+    --text-muted: var(--x-text-dim);
+    --text-muted-rgb: var(--x-text-dim-rgb);
+    --text-faint: var(--x-text-faint);
+    --text-faint-rgb: var(--x-text-faint-rgb);
+    --text-accent: var(--x-accent);
+    --text-on-accent: var(--x-accent-contrast);
+    --text-selection: var(--x-select);
+    --text-selection-bg: var(--x-select-bg);
+    --text-error: var(--x-danger);
+    --text-warning: var(--x-warn);
+    --text-success: var(--x-ok);
+
+    --interactive-accent: var(--x-accent);
+    --interactive-accent-rgb: var(--x-accent-rgb);
+    --interactive-accent-hover: var(--x-accent-hover);
+    --interactive-accent-hover-rgb: var(--x-accent-hover-rgb);
+    --interactive-normal: var(--x-accent);
+    --interactive-normal-rgb: var(--x-accent-rgb);
+    --interactive-hover: var(--x-accent-hover);
+    --interactive-hover-rgb: var(--x-accent-hover-rgb);
+
+    --tint: var(--x-tint);
+    --shadow-s: var(--x-shadow-s);
+    --shadow-m: var(--x-shadow-m);
+    --shadow-l: var(--x-shadow-l);
+
+    --font-interface: var(--x-font-sans);
+    --font-text: var(--x-font-sans);
+    --font-monospace: var(--x-font-mono);
+
+    color: var(--x-text);
+}
+
+/* =========================================================================
+   04  WINDOW / APP CHROME
+   ========================================================================= */
+.app, .app-container {
+    background-color: var(--x-bg-void);
+    background-image:
+        radial-gradient(1200px 600px at 8% -10%, var(--x-accent-faint), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, rgba(34,211,224,0.06), transparent 55%),
+        radial-gradient(900px 700px at 50% 120%, rgba(155,107,255,0.06), transparent 60%),
+        var(--x-grain);
+    background-size: auto, auto, auto, 140px 140px;
+}
+.app-container { background-size: auto, auto, auto, 140px 140px; }
+.app:not(.embedded) {
+    background-color: var(--x-bg-void);
+}
+.app .vertical-scroll-indicator { background-color: var(--x-accent); }
+
+.titlebar, .titlebar-inner {
+    background-color: var(--x-bg-inset);
+    border-bottom: 1px solid var(--x-line);
+}
+.titlebar-inner { box-shadow: 0 4px 18px rgba(0,0,0,0.35); }
+.titlebar-logo {
+    font-family: var(--x-font-tag);
+    color: var(--x-accent);
+    letter-spacing: 0.5px;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+}
+
+/* ribbon (left icon bar) */
+.sidebar-item, .quick-access-buttons { background: var(--x-bg-inset); }
+.side-dots, .ribbon {
+    background-color: var(--x-bg-inset);
+    border-right: 1px solid var(--x-line);
+}
+.side-dots .side-dots-inner { background: var(--x-bg-inset); }
+.ribbon-item, .sidebar-item-content {
+    color: var(--x-text-dim);
+    transition: color .12s ease, background .12s ease;
+}
+.ribbon-item:hover, .sidebar-item-content:hover {
+    color: var(--x-text);
+    background-color: var(--x-bg-panel-hover);
+}
+.ribbon-item.is-active, .sidebar-item-content.is-active {
+    color: var(--x-accent);
+    background-color: var(--x-accent-faint);
+}
+
+/* =========================================================================
+   05  LAYOUT: spray panels (chrome architecture)
+   ========================================================================= */
+.workspace-split.mod-root {
+    padding: 6px 6px 6px 0;
+}
+.workspace-leaf {
+    background-color: var(--x-bg-panel);
+}
+.workspace-leaf-content {
+    background-color: var(--x-bg-panel);
+    background-image:
+        radial-gradient(600px 220px at 100% 0%, var(--x-accent-faint), transparent 60%),
+        var(--x-grain);
+    background-size: auto, 140px 140px;
+}
+.workspace-leaf-content:has(> .view.view-active) {
+    box-shadow: inset 0 0 0 2px var(--x-line-hover), 0 0 0 4px var(--x-accent-faint);
+}
+
+/* top ribbon bar inside a leaf */
+.workspace-leaf .view-header {
+    border-bottom: 1px solid var(--x-line);
+    background: linear-gradient(180deg, var(--x-bg-panel-alt), var(--x-bg-panel));
+}
+.view-header .view-header-title {
+    font-family: var(--x-font-tag);
+    font-size: 1.02rem;
+    color: var(--x-text);
+    letter-spacing: 0.4px;
+}
+.view-header .view-header-icon { color: var(--x-accent); }
+
+/* gutter / divider */
+.workspace-split .workspace-leaf-resize-handle,
+.workspace-split .resize-handle {
+    background: transparent;
+}
+.workspace-split .workspace-leaf-resize-handle:hover,
+.workspace-split .resize-handle:hover {
+    background: var(--x-accent);
+}
+
+/* =========================================================================
+   06  TYPOGRAPHY
+   ========================================================================= */
+body { font-family: var(--x-font-sans); }
+.markdown-reading-view, .markdown-preview-view {
+    font-family: var(--x-font-sans);
+    font-size: var(--x-font-text-size, 16px);
+    line-height: 1.62;
+    color: var(--x-text);
+}
+.markdown-preview-view { padding: 28px 40px; }
+.markdown-source-view.mod-cm6 .cm-editor,
+.markdown-reading-view { font-size: var(--x-font-text-size, 16px); }
+
+::selection, .HyperMD-hover .cm-selection {
+    background: var(--x-select-bg) !important;
+    color: var(--x-select) !important;
+}
+
+/* headings, spray paint with drips */
+.markdown-preview-view h1,
+.markdown-preview-view h2,
+.markdown-preview-view h3,
+.markdown-preview-view h4,
+.markdown-source-view.mod-cm6 .cm-header {
+    font-family: var(--x-font-display);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0.5px;
+    color: var(--x-text);
+    position: relative;
+    text-shadow: 1px 2px 0 rgba(0,0,0,0.35);
+    margin-top: 1.6em;
+    margin-bottom: 0.55em;
+}
+.markdown-preview-view h1,
+.markdown-source-view.mod-cm6 .cm-header.cm-header-1 {
+    font-size: 2.4rem;
+    color: var(--x-accent);
+    text-shadow: 0 0 1px var(--x-accent), 1px 2px 0 rgba(0,0,0,0.5);
+}
+.markdown-preview-view h2 { color: var(--x-accent-2); font-size: 1.9rem; }
+.markdown-preview-view h3 { color: var(--x-accent-3); font-size: 1.55rem; }
+.markdown-preview-view h4 { color: var(--x-accent-6); font-size: 1.3rem; }
+.markdown-preview-view h5 { color: var(--x-accent-5); font-size: 1.12rem; }
+.markdown-preview-view h6 { color: var(--x-accent-4); font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; }
+
+/* paint drip under h1/h2 */
+.markdown-preview-view h1::after,
+.markdown-preview-view h2::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    bottom: -10px;
+    width: 14px;
+    height: 22px;
+    background: linear-gradient(var(--x-accent) 60%, transparent);
+    border-radius: 0 0 40% 40%;
+    box-shadow: 38px 4px 0 -3px var(--x-accent), 74px 10px 0 -4px var(--x-accent);
+    opacity: 0.9;
+    pointer-events: none;
+}
+.markdown-preview-view h2::after {
+    background: linear-gradient(var(--x-accent-2) 60%, transparent);
+    box-shadow: 40px 5px 0 -3px var(--x-accent-2), 78px 9px 0 -4px var(--x-accent-2);
+}
+
+/* inline emphasis */
+.markdown-preview-view strong { color: var(--x-accent-3); font-weight: 700; }
+.markdown-preview-view em { color: var(--x-text); font-style: italic; }
+.markdown-preview-view del { color: var(--x-text-faint); }
+.markdown-preview-view mark {
+    background: var(--x-select-bg);
+    color: var(--x-select);
+    padding: 0 3px;
+    border-radius: 3px;
+}
+
+/* links */
+.markdown-preview-view a.internal-link,
+.markdown-preview-view a.external-link {
+    color: var(--x-accent-2);
+    text-decoration: none;
+    border-bottom: 2px dashed var(--x-accent-2);
+    padding-bottom: 1px;
+    transition: color .12s ease, border-color .12s ease;
+}
+.markdown-preview-view a.internal-link:hover,
+.markdown-preview-view a.external-link:hover {
+    color: var(--x-accent);
+    border-bottom-style: solid;
+    border-bottom-color: var(--x-accent);
+}
+.markdown-preview-view a.internal-link.is-unresolved {
+    color: var(--x-text-faint);
+    border-bottom-color: var(--x-text-faint);
+}
+.markdown-preview-view a[href^="#"] { color: var(--x-accent-6); border-bottom-color: var(--x-accent-6); }
+.markdown-preview-view .tag {
+    display: inline-block;
+    font-family: var(--x-font-tag);
+    font-size: 0.82em;
+    background: var(--x-accent-faint);
+    color: var(--x-accent);
+    border: 1.5px solid var(--x-accent);
+    border-radius: 999px;
+    padding: 1px 8px;
+    margin: 0 2px;
+    transform: rotate(-1.2deg);
+    box-shadow: var(--x-shadow-s);
+}
+.markdown-preview-view .tag:hover { background: var(--x-accent); color: var(--x-accent-contrast); }
+
+/* =========================================================================
+   07  LISTS & MARKERS
+   ========================================================================= */
+.markdown-preview-view ul, .markdown-preview-view ol { padding-left: 1.4em; }
+.markdown-preview-view li { margin: 0.18em 0; }
+.markdown-preview-view ul > li::marker { color: var(--x-accent-5); }
+.markdown-preview-view ol > li::marker { color: var(--x-accent-3); font-family: var(--x-font-tag); }
+.markdown-preview-view li.task-list-item { list-style: none; }
+.markdown-preview-view .task-list-item input[type="checkbox"] {
+    appearance: none;
+    width: 1.05em; height: 1.05em;
+    border: 2px solid var(--x-line-active);
+    border-radius: 4px;
+    vertical-align: -0.18em;
+    background: var(--x-bg-inset);
+    cursor: pointer;
+    position: relative;
+}
+.markdown-preview-view .task-list-item input[type="checkbox"]:checked {
+    background: var(--x-accent);
+    border-color: var(--x-accent);
+}
+.markdown-preview-view .task-list-item input[type="checkbox"]:checked::after {
+    content: "✓";
+    position: absolute;
+    inset: 0;
+    display: grid; place-items: center;
+    color: var(--x-accent-contrast);
+    font-weight: 900; font-size: 0.8em;
+}
+
+/* =========================================================================
+   08  CODE
+   ========================================================================= */
+.markdown-preview-view code, .markdown-source-view.mod-cm6 .cm-inline-code {
+    font-family: var(--x-font-mono);
+    font-size: 0.86em;
+    background: var(--x-bg-inset);
+    color: var(--x-accent-3);
+    border: 1px solid var(--x-line);
+    border-radius: 5px;
+    padding: 0.06em 0.35em;
+}
+.markdown-preview-view pre, .markdown-source-view.mod-cm6 .cm-line:not(.cm-gutterElement) pre {
+    background: var(--x-bg-inset);
+    border: 1.5px solid var(--x-line);
+    border-left: 4px solid var(--x-accent);
+    border-radius: 10px;
+    box-shadow: var(--x-shadow-s);
+    margin: 1em 0;
+}
+.markdown-preview-view pre code {
+    background: transparent; border: 0; padding: 0; color: var(--x-text);
+    font-size: 0.9em; line-height: 1.55;
+}
+.cm-gutter { background: transparent; }
+.cm-activeLine { background: var(--x-accent-faint); }
+.cm-underline { text-decoration: underline; }
+
+/* syntax (light on dark) */
+.cm-marks, .cm-keyword { color: var(--x-accent); }
+.cm-string { color: var(--x-accent-5); }
+.cm-number { color: var(--x-accent-3); }
+.cm-comment { color: var(--x-text-faint); font-style: italic; }
+.cm-attribute, .cm-property { color: var(--x-accent-2); }
+.cm-variable, .cm-variable-2 { color: var(--x-text); }
+.cm-link { color: var(--x-accent-2); }
+
+/* =========================================================================
+   09  TABLES
+   ========================================================================= */
+.markdown-preview-view table {
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 1em 0;
+    width: 100%;
+    border: 1.5px solid var(--x-line);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--x-shadow-s);
+}
+.markdown-preview-view thead th {
+    background: var(--x-accent);
+    color: var(--x-accent-contrast);
+    font-family: var(--x-font-tag);
+    font-weight: 600;
+    padding: 8px 14px;
+    text-align: left;
+}
+.markdown-preview-view tbody td {
+    padding: 8px 14px;
+    border-top: 1px solid var(--x-line);
+}
+.markdown-preview-view tbody tr:nth-child(even) td { background: var(--x-bg-panel-alt); }
+.markdown-preview-view tbody tr:hover td { background: var(--x-accent-faint); }
+
+/* =========================================================================
+   10  CALLOUTS: sticker style
+   ========================================================================= */
+.markdown-preview-view .callout {
+    --x-callout: var(--x-accent);
+    --x-callout-rgb: var(--x-accent-rgb);
+    background: color-mix(in srgb, rgb(var(--x-callout-rgb)) 12%, var(--x-bg-panel-alt));
+    border: 2px solid var(--x-callout);
+    border-radius: 14px 6px 14px 6px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.35);
+    margin: 1.2em 0;
+    padding: 0.7em 1em;
+    transform: rotate(-0.35deg);
+}
+.markdown-preview-view .callout[data-callout="note"] { --x-callout: var(--x-accent-2); --x-callout-rgb: var(--x-accent-2-rgb); }
+.markdown-preview-view .callout[data-callout="info"], .callout[data-callout="info-2"] { --x-callout: var(--x-accent-7); --x-callout-rgb: var(--x-accent-7-rgb); }
+.markdown-preview-view .callout[data-callout="tip"], .callout[data-callout="hint"] { --x-callout: var(--x-accent-5); --x-callout-rgb: var(--x-accent-5-rgb); }
+.markdown-preview-view .callout[data-callout="warning"], .callout[data-callout="warn"] { --x-callout: var(--x-warn); --x-callout-rgb: var(--x-warn-rgb); }
+.markdown-preview-view .callout[data-callout="danger"], .callout[data-callout="fail"] { --x-callout: var(--x-danger); --x-callout-rgb: var(--x-danger-rgb); }
+.markdown-preview-view .callout[data-callout="success"], .callout[data-callout="check"] { --x-callout: var(--x-ok); --x-callout-rgb: var(--x-ok-rgb); }
+.markdown-preview-view .callout[data-callout="question"] { --x-callout: var(--x-accent-6); --x-callout-rgb: var(--x-accent-6-rgb); }
+.markdown-preview-view .callout[data-callout="quote"] { --x-callout: var(--x-accent-4); --x-callout-rgb: var(--x-accent-4-rgb); }
+.markdown-preview-view .callout[data-callout="bug"] { --x-callout: var(--x-danger); --x-callout-rgb: var(--x-danger-rgb); }
+.markdown-preview-view .callout[data-callout="example"] { --x-callout: var(--x-accent-3); --x-callout-rgb: var(--x-accent-3-rgb); }
+.markdown-preview-view .callout[data-callout="faq"], .callout[data-callout="help"] { --x-callout: var(--x-accent-2); --x-callout-rgb: var(--x-accent-2-rgb); }
+
+.callout-title {
+    font-family: var(--x-font-tag);
+    color: var(--x-callout);
+    font-size: 1.02rem;
+    letter-spacing: 0.4px;
+}
+.callout-icon { color: var(--x-callout); filter: drop-shadow(1px 1px 0 rgba(0,0,0,0.4)); }
+.callout-content { color: var(--x-text); }
+
+/* blockquote, spray underline bar */
+.markdown-preview-view blockquote {
+    border: none;
+    border-left: 5px solid var(--x-accent-3);
+    background: color-mix(in srgb, var(--x-accent-3) 8%, transparent);
+    border-radius: 0 12px 12px 0;
+    margin: 1em 0;
+    padding: 0.4em 1em;
+    color: var(--x-text-dim);
+}
+.markdown-preview-view blockquote p { margin: 0.3em 0; }
+
+/* =========================================================================
+   11  BUTTONS & INTERACTIVE
+   ========================================================================= */
+.button, .button-small, button, .copy-link-button, .mod-header .nav-buttons button {
+    font-family: var(--x-font-sans);
+    color: var(--x-text);
+    background: var(--x-bg-panel-alt);
+    border: 1.5px solid var(--x-line-active);
+    border-radius: 8px;
+    transition: background .12s ease, border-color .12s ease, transform .05s ease;
+}
+.button:hover, button:hover {
+    border-color: var(--x-accent);
+    color: var(--x-accent);
+    background: var(--x-accent-faint);
+}
+.button:active, button:active { transform: translateY(1px); }
+.button.mod-cta, .button-primary {
+    background: var(--x-accent);
+    color: var(--x-accent-contrast);
+    border-color: var(--x-accent);
+    font-family: var(--x-font-tag);
+}
+.button.mod-cta:hover, .button-primary:hover { background: var(--x-accent-hover); color: var(--x-accent-contrast); }
+
+.checkbox {
+    appearance: none;
+    width: 1.1em; height: 1.1em;
+    border: 2px solid var(--x-line-active);
+    border-radius: 4px;
+    background: var(--x-bg-inset);
+    vertical-align: -0.18em;
+    cursor: pointer;
+    position: relative;
+}
+.checkbox:checked { background: var(--x-accent); border-color: var(--x-accent); }
+.checkbox:checked::after {
+    content: "✓"; position: absolute; inset: 0;
+    display: grid; place-items: center;
+    color: var(--x-accent-contrast); font-weight: 900; font-size: 0.82em;
+}
+input[type="range"] { accent-color: var(--x-accent); }
+
+.text-input, textarea, .textarea-input {
+    font-family: var(--x-font-sans);
+    background: var(--x-bg-inset);
+    color: var(--x-text);
+    border: 1.5px solid var(--x-line);
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+.text-input:focus, textarea:focus, .textarea-input:focus {
+    border-color: var(--x-accent);
+    box-shadow: 0 0 0 3px var(--x-accent-faint);
+    outline: none;
+}
+
+/* toggle switch */
+.toggle-switch {
+    background: var(--x-line);
+    border-radius: 999px;
+}
+.toggle-switch::after { background: var(--x-text-faint); }
+.checkbox:checked + .toggle-switch { background: var(--x-accent); }
+.checkbox:checked + .toggle-switch::after { background: var(--x-accent-contrast); }
+
+/* =========================================================================
+   12  FILE EXPLORER / SIDEBAR
+   ========================================================================= */
+.nav-file-explorer .nav-file-explorer-title,
+.nav-header, .tree-item-self, .nav-header-title {
+    font-family: var(--x-font-sans);
+}
+.nav-file-item .nav-file-name { color: var(--x-text-dim); }
+.nav-file-item:hover .nav-file-name { color: var(--x-text); background: var(--x-bg-panel-hover); }
+.nav-file-item.is-active .nav-file-name {
+    color: var(--x-accent);
+    background: var(--x-accent-faint);
+    font-weight: 600;
+}
+.nav-file-item .nav-file-icon { color: var(--x-accent-2); }
+.nav-folder-title:hover { background: var(--x-bg-panel-hover); }
+.nav-folder-title.is-active { color: var(--x-accent); }
+.nav-folder-collapse-indicator { color: var(--x-text-faint); }
+.nav-file-marks { color: var(--x-accent); }
+.nav-file-backref, .nav-link-title { color: var(--x-text-dim); }
+.nav-link-title:hover { color: var(--x-accent); }
+.file-tree .nav-file-item.is-selected {
+    background: var(--x-accent-faint);
+    border-radius: 6px;
+}
+.tag-pane-item-count, .nav-file-item .collapse-parent { color: var(--x-text-faint); }
+.search-result-file-matched-text { color: var(--x-accent-3); font-weight: 600; }
+
+/* =========================================================================
+   13  TABS
+   ========================================================================= */
+.workspace-tab-header {
+    background: var(--x-bg-panel);
+    border-bottom: 2px solid var(--x-line);
+}
+.workspace-tab {
+    color: var(--x-text-dim);
+    border-right: 1px solid var(--x-line);
+    position: relative;
+}
+.workspace-tab:hover { color: var(--x-text); background: var(--x-bg-panel-hover); }
+.workspace-tab .active {
+    color: var(--x-accent);
+    background: var(--x-bg-panel);
+}
+.workspace-tab .active::after {
+    content: "";
+    position: absolute;
+    left: 8%; right: 8%; bottom: -2px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--x-accent), var(--x-accent-2));
+    border-radius: 3px 3px 0 0;
+}
+.workspace-tab-header-is-active .workspace-tab .active { color: var(--x-accent); }
+.tab-header-nav .nav-action-button:hover { color: var(--x-accent); }
+
+/* =========================================================================
+   14  SEARCH / SWITCHER / MODALS
+   ========================================================================= */
+.modal, .modal-bg, .suggestion-container, .popover {
+    background: var(--x-bg-panel-alt);
+    border: 2px solid var(--x-line-active);
+    border-radius: 14px 6px 14px 6px;
+    box-shadow: var(--x-shadow-m);
+}
+.modal-title { font-family: var(--x-font-tag); color: var(--x-accent); }
+.modal-close-button { color: var(--x-text-faint); }
+.modal-close-button:hover { color: var(--x-danger); }
+.suggestion-item { border-radius: 8px; }
+.suggestion-item.is-selected {
+    background: var(--x-accent-faint);
+    box-shadow: inset 3px 0 0 var(--x-accent);
+}
+.suggestion-item.is-selected .suggestion-text { color: var(--x-accent); }
+.suggestion-flair { color: var(--x-text-faint); }
+.suggestion-content .suggestion-hotkey { color: var(--x-text-faint); }
+.modal .title-bar, .modal-title { font-family: var(--x-font-tag); }
+
+/* =========================================================================
+   15  GRAPH VIEW
+   ========================================================================= */
+.graph-view.color-node { background: rgb(var(--x-accent-rgb)); }
+.graph-view.color-arrow { background: rgb(var(--x-text-faint-rgb)); }
+.graph-view.color-line { background: rgb(var(--x-line-active-rgb)); }
+.graph-view.color-node-text { background: rgb(var(--x-text-rgb)); }
+.graph-view.color-group-fill { background: rgb(var(--x-accent-2-rgb)); }
+.graph-view.color-group-name { background: rgb(var(--x-accent-2-rgb)); }
+.graph-view.color-group-stroke { background: rgb(var(--x-accent-2-rgb)); }
+.graph-controls .button { border-radius: 8px; }
+
+/* =========================================================================
+   16  MISC
+   ========================================================================= */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--x-accent), var(--x-accent-2));
+    border-radius: 8px;
+    border: 3px solid var(--x-bg-void);
+}
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(var(--x-accent-hover), var(--x-accent-2));
+}
+
+hr {
+    border: none;
+    height: 3px;
+    margin: 1.6em 0;
+    background: linear-gradient(90deg, var(--x-accent), var(--x-accent-2), var(--x-accent-3), var(--x-accent-4), var(--x-accent-5));
+    border-radius: 3px;
+    opacity: 0.7;
+}
+
+img, .markdown-preview-view img {
+    border-radius: 10px;
+    border: 2px solid var(--x-line-active);
+    box-shadow: var(--x-shadow-s);
+}
+.file-link, .internal-link { text-decoration-color: var(--x-accent-2); }
+.internal-link.is-unresolved { color: var(--x-text-faint); text-decoration-color: var(--x-line-active); }
+
+.embedded-view { background: var(--x-bg-panel-alt); border: 2px solid var(--x-line); border-radius: 12px; }
+.file-embed, .transcript-embed {
+    border: 2px solid var(--x-line-active);
+    border-radius: 12px;
+    padding: 0.6em;
+    background: var(--x-bg-panel-alt);
+}
+.file-embed-title { font-family: var(--x-font-tag); color: var(--x-accent); }
+.markdown-embed .markdown-preview-view { background: transparent; }
+.pdf-embed { border-radius: 10px; }
+
+/* status bar */
+.status-bar {
+    background: var(--x-bg-panel);
+    border-top: 2px solid var(--x-line);
+    color: var(--x-text-faint);
+}
+.status-bar:hover { color: var(--x-text); }
+.status-bar .status-bar-active, .status-bar .status-bar-active:hover { color: var(--x-accent); }
+
+/* ribbon */
+.side-bar-icon:hover, .side-bar-icon.is-active { color: var(--x-accent); }
+.side-bar-icon.is-active { background: var(--x-accent-faint); border-radius: 8px; }
+
+/* command palette / hotkeys */
+.checklist-wrapper { color: var(--x-text-faint); }
+
+/* frontmatter / properties */
+.property-item { border-bottom: 1px solid var(--x-line); }
+.property-item-name { color: var(--x-text-dim); font-weight: 600; }
+.property-item-value { color: var(--x-text); }
+.property-item-value.is-editable:hover { color: var(--x-accent); }
+.inline-title { font-family: var(--x-font-tag); color: var(--x-accent); }
+
+/* ribbon + titlebar accent strip */
+.titlebar, .titlebar-inner { background: var(--x-bg-panel); }
+
+/* =========================================================================
+   17  LIGHT SCHEME
+   ========================================================================= */
+.theme-light {
+    --x-bg-void: #dcd6e8;
+    --x-bg-void-rgb: 220, 214, 232;
+    --x-bg-panel: #f4f1fb;
+    --x-bg-panel-rgb: 244, 241, 251;
+    --x-bg-panel-alt: #e9e4f5;
+    --x-bg-panel-alt-rgb: 233, 228, 245;
+    --x-bg-panel-hover: #ddd6ee;
+    --x-bg-inset: #e2dcef;
+    --x-bg-inset-rgb: 226, 220, 239;
+    --x-bg-inset-alt: #eae5f3;
+    --x-bg-inset-alt-rgb: 234, 229, 243;
+    --x-line: #b9b0d0;
+    --x-line-rgb: 185, 176, 208;
+    --x-line-hover: #9a8fc0;
+    --x-line-active: #7a6fa8;
+    --x-line-active-rgb: 122, 111, 168;
+    --x-text: #2a2440;
+    --x-text-rgb: 42, 36, 64;
+    --x-text-dim: #554d70;
+    --x-text-dim-rgb: 85, 77, 112;
+    --x-text-faint: #857ca0;
+    --x-text-faint-rgb: 133, 124, 160;
+    --x-accent: #e6007e;
+    --x-accent-rgb: 230, 0, 126;
+    --x-accent-hover: #c30068;
+    --x-accent-hover-rgb: 195, 0, 104;
+    --x-accent-faint: rgba(230, 0, 126, 0.12);
+    --x-accent-contrast: #ffffff;
+    --x-accent-2: #0097a7;
+    --x-accent-2-rgb: 0, 151, 167;
+    --x-accent-3: #b57b00;
+    --x-accent-3-rgb: 181, 123, 0;
+    --x-accent-4: #d15a00;
+    --x-accent-4-rgb: 209, 90, 0;
+    --x-accent-5: #4f9a00;
+    --x-accent-5-rgb: 79, 154, 0;
+    --x-accent-6: #6a35c9;
+    --x-accent-6-rgb: 106, 53, 201;
+    --x-accent-7: #0063d1;
+    --x-accent-7-rgb: 0, 99, 209;
+    --x-accent-8: #c20000;
+    --x-accent-8-rgb: 194, 0, 0;
+    --x-ok: #2e7d32;
+    --x-ok-rgb: 46, 125, 50;
+    --x-warn: #b06a00;
+    --x-warn-rgb: 176, 106, 0;
+    --x-danger: #c62828;
+    --x-danger-rgb: 198, 40, 40;
+    --x-select: #1a1530;
+    --x-select-bg: rgba(255, 210, 63, 0.55);
+    --x-tint: rgba(230, 0, 126, 0.05);
+    --x-shadow-s: 0 2px 6px rgba(40, 30, 60, 0.15);
+    --x-shadow-m: 0 8px 24px rgba(40, 30, 60, 0.22);
+    --x-shadow-l: 0 18px 48px rgba(40, 30, 60, 0.3);
+    --x-spray-1: var(--x-accent);
+    --x-spray-2: var(--x-accent-2);
+    --x-spray-3: var(--x-accent-3);
+}
+.theme-light .markdown-preview-view h1,
+.theme-light .markdown-preview-view h2,
+.theme-light .markdown-preview-view h3 {
+    text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+}
+.theme-light .callout { box-shadow: 3px 3px 0 rgba(60,40,90,0.18); }
+.theme-light .nav-file-item.is-active .nav-file-name { color: var(--x-accent); }
+.theme-light ::selection { color: var(--x-select); }
+.theme-light .markdown-preview-view blockquote { border-left-color: var(--x-accent-3); }
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 6px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* The title bar was a board in front of the tabs */
+body.is-hidden-frameless:not(.is-mobile):not(.starter, .is-popout-modal) :is(.titlebar, .titlebar-inner) { background: transparent; border-bottom: none; box-shadow: none; }
+/* ---- end: the tab bar and the window buttons ---- */

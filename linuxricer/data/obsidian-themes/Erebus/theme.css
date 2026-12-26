@@ -1,0 +1,537 @@
+@charset "UTF-8";
+/* ==========================================================================
+   Erebus Theme, v2
+   Dark: obsidian glass, ember, pomegranate, gold, Nyx blue
+   Light: Phlegethon daylight hell, bone, blood, hellfire, sulfur
+   ========================================================================== */
+
+body {
+  --font-interface: "Seravek", "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  --font-text: "Charter", "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --font-monospace: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-l: 10px;
+}
+
+/* ==========================================================================
+   UNDERWORLD (DARK MODE): obsidian glass
+   ========================================================================== */
+.theme-dark {
+  color-scheme: dark;
+
+  /* Surfaces: volcanic glass */
+  --background-primary: #0B0B0F;
+  --background-primary-alt: #070709;
+  --background-secondary: #100E14;
+  --background-secondary-alt: #0C0A10;
+  --background-modifier-border: #2B2733;
+  --background-modifier-hover: rgba(242, 149, 63, 0.08);
+  --background-modifier-active-hover: rgba(242, 149, 63, 0.14);
+  --background-modifier-error: #C64552;
+  --background-modifier-success: #A8C3A0;
+
+  /* Text: asphodel and stone */
+  --text-normal: #E4DDD6;
+  --text-muted: #9E9298;
+  --text-faint: #6B6066;
+  --text-on-accent: #14090B;
+  --text-selection: rgba(226, 134, 58, 0.28);
+  --text-accent: #F2953F;
+  --text-accent-hover: #F7A85C;
+
+  /* Interactive: ember */
+  --interactive-normal: #16131A;
+  --interactive-hover: #1E1A24;
+  --interactive-accent: #E8863A;
+  --interactive-accent-hover: #F2953F;
+  --focus-ring: rgba(140, 166, 217, 0.55);
+
+  /* Links and tags: Nyx blue and pomegranate */
+  --link-color: #8CA6D9;
+  --link-color-hover: #A9BCE3;
+  --link-unresolved: #C64552;
+  --link-unresolved-hover: #D96474;
+  --tag-color: #D96474;
+  --tag-background: rgba(198, 69, 82, 0.14);
+  --tag-border-color: rgba(198, 69, 82, 0.40);
+
+  /* Headings: gold, ember, pomegranate, Nyx */
+  --h1-color: #E3B341;
+  --h2-color: #F2953F;
+  --h3-color: #D96474;
+  --h4-color: #8CA6D9;
+  --h5-color: #E4DDD6;
+  --h6-color: #9E9298;
+  --text-title-h1: #E3B341;
+  --text-title-h2: #F2953F;
+  --text-title-h3: #D96474;
+  --text-title-h4: #8CA6D9;
+  --text-title-h5: #E4DDD6;
+  --text-title-h6: #9E9298;
+
+  /* Code: asphodel terminal on glass */
+  --code-normal: #CFC4AE;
+  --code-background: #08080B;
+  --pre-code: #08080B;
+  --inline-code-color: #F7A85C;
+  --inline-code-bg: #08080B;
+  --inline-code-border: rgba(242, 149, 63, 0.30);
+  --code-comment: #6B6066;
+  --code-function: #D96474;
+  --code-string: #E3B341;
+  --code-keyword: #F2953F;
+  --code-constant: #8CA6D9;
+
+  /* Markdown element grading */
+  --bold-color: #E3B341;
+  --italic-color: #B48EC9;
+  --highlight-bg: rgba(198, 69, 82, 0.28);
+  --highlight-color: #F7DEE2;
+  --list-bullet-color: #E8863A;
+  --list-number-color: #D96474;
+  --hr-color: #E8863A;
+  --footnote-color: #8CA6D9;
+  --table-header-text: #E3B341;
+  --table-zebra: rgba(242, 149, 63, 0.05);
+  --blockquote-text: #C9BDB6;
+
+  /* UI elements */
+  --table-border-color: #2B2733;
+  --table-header-background: #17141C;
+  --blockquote-border-color: #8E3542;
+  --blockquote-background: rgba(142, 53, 66, 0.10);
+  --nav-item-color: #9E9298;
+  --nav-item-color-active: #E3B341;
+  --nav-item-background-hover: rgba(242, 149, 63, 0.08);
+  --nav-item-background-active: rgba(242, 149, 63, 0.14);
+  --scrollbar-bg: #070709;
+  --scrollbar-thumb-bg: #2B2733;
+  --scrollbar-active-thumb-bg: #E8863A;
+
+  /* Graph view: souls and rivers */
+  --graph-text: #E4DDD6;
+  --graph-line: #2B2733;
+  --graph-node: #E8863A;
+  --graph-node-focused: #E3B341;
+  --graph-node-unresolved: #C64552;
+  --graph-node-tag: #8CA6D9;
+}
+
+/* ==========================================================================
+   PHLEGETHON (LIGHT MODE): daylight hell
+   ========================================================================== */
+.theme-light {
+  color-scheme: light;
+
+  /* Surfaces: scorched bone under a red sky */
+  --background-primary: #F5F0E8;
+  --background-primary-alt: #EDE6DC;
+  --background-secondary: #EFE8DE;
+  --background-secondary-alt: #E6DED2;
+  --background-modifier-border: #CBBFAF;
+  --background-modifier-hover: rgba(194, 65, 12, 0.07);
+  --background-modifier-active-hover: rgba(194, 65, 12, 0.13);
+  --background-modifier-error: #A31226;
+  --background-modifier-success: #96721B;
+
+  /* Text: char ink */
+  --text-normal: #201412;
+  --text-muted: #5C4A44;
+  --text-faint: #8A746C;
+  --text-on-accent: #F8F2EA;
+  --text-selection: rgba(201, 162, 39, 0.35);
+  --text-accent: #B4350E;
+  --text-accent-hover: #9C2D0B;
+
+  /* Interactive: hellfire */
+  --interactive-normal: #E6DED2;
+  --interactive-hover: #DCD2C2;
+  --interactive-accent: #C2410C;
+  --interactive-accent-hover: #A33509;
+  --focus-ring: rgba(176, 0, 32, 0.50);
+
+  /* Links and tags: blood */
+  --link-color: #B00020;
+  --link-color-hover: #D01030;
+  --link-unresolved: #C2410C;
+  --link-unresolved-hover: #A33509;
+  --tag-color: #A31226;
+  --tag-background: rgba(163, 18, 38, 0.08);
+  --tag-border-color: rgba(163, 18, 38, 0.28);
+
+  /* Headings: hellfire, blood, sulfur, smoke */
+  --h1-color: #B4350E;
+  --h2-color: #A31226;
+  --h3-color: #96721B;
+  --h4-color: #7A5560;
+  --h5-color: #201412;
+  --h6-color: #5C4A44;
+  --text-title-h1: #B4350E;
+  --text-title-h2: #A31226;
+  --text-title-h3: #96721B;
+  --text-title-h4: #7A5560;
+  --text-title-h5: #201412;
+  --text-title-h6: #5C4A44;
+
+  /* Code: char and blood on pale sulfur */
+  --code-normal: #4A2A18;
+  --code-background: #F4EDD8;
+  --pre-code: #F4EDD8;
+  --inline-code-color: #A31226;
+  --inline-code-bg: #F6E3E0;
+  --inline-code-border: rgba(163, 18, 38, 0.30);
+  --code-comment: #8A746C;
+  --code-function: #A31226;
+  --code-string: #96721B;
+  --code-keyword: #C2410C;
+  --code-constant: #7A5560;
+
+  /* Markdown element grading */
+  --bold-color: #B4350E;
+  --italic-color: #7A5560;
+  --highlight-bg: #F7D774;
+  --highlight-color: #201412;
+  --list-bullet-color: #C2410C;
+  --list-number-color: #A31226;
+  --hr-color: #C2410C;
+  --footnote-color: #7A5560;
+  --table-header-text: #A31226;
+  --table-zebra: rgba(194, 65, 12, 0.06);
+  --blockquote-text: #5C4A44;
+
+  /* UI elements */
+  --table-border-color: #CBBFAF;
+  --table-header-background: #F0E2D2;
+  --blockquote-border-color: #C2410C;
+  --blockquote-background: rgba(194, 65, 12, 0.07);
+  --nav-item-color: #5C4A44;
+  --nav-item-color-active: #A31226;
+  --nav-item-background-hover: rgba(194, 65, 12, 0.07);
+  --nav-item-background-active: rgba(194, 65, 12, 0.12);
+  --scrollbar-bg: #F5F0E8;
+  --scrollbar-thumb-bg: #CBBFAF;
+  --scrollbar-active-thumb-bg: #C2410C;
+
+  /* Graph view: burning field */
+  --graph-text: #201412;
+  --graph-line: #CBBFAF;
+  --graph-node: #C2410C;
+  --graph-node-focused: #96721B;
+  --graph-node-unresolved: #A31226;
+  --graph-node-tag: #7A5560;
+}
+
+/* ==========================================================================
+   HEADINGS
+   ========================================================================== */
+
+h1, .cm-header-1, .HyperMD-header-1 {
+  color: var(--h1-color);
+  letter-spacing: 0.5px;
+}
+h2, .cm-header-2, .HyperMD-header-2 { color: var(--h2-color); }
+h3, .cm-header-3, .HyperMD-header-3 { color: var(--h3-color); }
+h4, .cm-header-4, .HyperMD-header-4 { color: var(--h4-color); }
+h5, .cm-header-5, .HyperMD-header-5 { color: var(--h5-color); }
+h6, .cm-header-6, .HyperMD-header-6 { color: var(--h6-color); }
+
+.theme-dark h1,
+.theme-dark .HyperMD-header-1 {
+  text-shadow: 0 0 14px rgba(227, 179, 65, 0.22);
+  border-bottom: 1px solid rgba(227, 179, 65, 0.32);
+  padding-bottom: 4px;
+}
+.theme-dark h2,
+.theme-dark .HyperMD-header-2 {
+  text-shadow: 0 0 10px rgba(242, 149, 63, 0.18);
+}
+.theme-light h1,
+.theme-light .HyperMD-header-1 {
+  text-shadow: 0 1px 0 rgba(255, 240, 210, 0.8);
+  border-bottom: 2px solid rgba(180, 53, 14, 0.35);
+  padding-bottom: 4px;
+}
+
+/* ==========================================================================
+   INLINE ELEMENTS
+   ========================================================================== */
+
+strong, .cm-strong { color: var(--bold-color); }
+em, .cm-em { color: var(--italic-color); }
+
+mark, .cm-highlight {
+  background-color: var(--highlight-bg);
+  color: var(--highlight-color);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.cm-inline-code,
+.markdown-preview-view code:not(pre code),
+.markdown-rendered code:not(pre code) {
+  color: var(--inline-code-color);
+  background-color: var(--inline-code-bg);
+  border: 1px solid var(--inline-code-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: var(--font-monospace);
+  font-size: 0.9em;
+}
+
+/* ==========================================================================
+   LISTS: bullets, ordered markers, tasks
+   ========================================================================== */
+
+li::marker,
+.list-bullet,
+.list-bullet::after,
+.cm-formatting-list,
+.cm-formatting-ul {
+  color: var(--list-bullet-color);
+  font-weight: 700;
+}
+
+ol > li::marker,
+.cm-formatting-list-ol {
+  color: var(--list-number-color);
+  font-weight: 700;
+}
+
+.markdown-preview-view .task-list-item-checkbox,
+.markdown-rendered .task-list-item-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--text-faint);
+  border-radius: 3px;
+  background-color: transparent;
+  position: relative;
+  top: 3px;
+  margin-right: 6px;
+  cursor: pointer;
+}
+
+.markdown-preview-view .task-list-item-checkbox:checked,
+.markdown-rendered .task-list-item-checkbox:checked {
+  background-color: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+}
+
+.markdown-preview-view .task-list-item-checkbox:checked::after,
+.markdown-rendered .task-list-item-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--text-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ==========================================================================
+   CODE BLOCKS: both engines
+   ========================================================================== */
+
+.HyperMD-codeblock {
+  color: var(--code-normal);
+}
+
+.HyperMD-codeblock-bg,
+.HyperMD-codeblock-begin-bg,
+.HyperMD-codeblock-end-bg {
+  background-color: var(--code-background);
+}
+
+.markdown-preview-view pre,
+.markdown-rendered pre,
+pre {
+  background-color: var(--pre-code);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--interactive-accent);
+  border-radius: 6px;
+}
+
+.theme-dark pre {
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.55);
+}
+
+pre code {
+  color: var(--code-normal);
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+
+/* ==========================================================================
+   CALLOUTS: base plus all default types, both modes
+   ========================================================================== */
+
+.callout {
+  border-width: 1px;
+  border-radius: 8px;
+}
+
+.callout-title {
+  font-family: var(--font-interface);
+  letter-spacing: 0.4px;
+  color: rgb(var(--callout-color));
+}
+
+.callout-icon {
+  color: rgb(var(--callout-color));
+}
+
+.theme-dark .callout[data-callout="note"] { --callout-color: 158, 146, 152; }
+.theme-dark .callout[data-callout="info"] { --callout-color: 140, 166, 217; }
+.theme-dark .callout[data-callout="tip"],
+.theme-dark .callout[data-callout="success"] { --callout-color: 168, 195, 160; }
+.theme-dark .callout[data-callout="warning"],
+.theme-dark .callout[data-callout="todo"] { --callout-color: 242, 149, 63; }
+.theme-dark .callout[data-callout="caution"] { --callout-color: 226, 134, 58; }
+.theme-dark .callout[data-callout="danger"],
+.theme-dark .callout[data-callout="error"],
+.theme-dark .callout[data-callout="bug"],
+.theme-dark .callout[data-callout="fail"],
+.theme-dark .callout[data-callout="failure"],
+.theme-dark .callout[data-callout="missing"] { --callout-color: 198, 69, 82; }
+.theme-dark .callout[data-callout="quote"],
+.theme-dark .callout[data-callout="cite"] { --callout-color: 179, 141, 58; }
+.theme-dark .callout[data-callout="abstract"],
+.theme-dark .callout[data-callout="summary"],
+.theme-dark .callout[data-callout="tldr"] { --callout-color: 168, 195, 160; }
+.theme-dark .callout[data-callout="example"] { --callout-color: 180, 142, 201; }
+.theme-dark .callout[data-callout="question"],
+.theme-dark .callout[data-callout="help"],
+.theme-dark .callout[data-callout="faq"] { --callout-color: 217, 138, 150; }
+
+.theme-light .callout[data-callout="note"] { --callout-color: 92, 74, 68; }
+.theme-light .callout[data-callout="info"] { --callout-color: 91, 113, 134; }
+.theme-light .callout[data-callout="tip"],
+.theme-light .callout[data-callout="success"] { --callout-color: 150, 114, 27; }
+.theme-light .callout[data-callout="warning"],
+.theme-light .callout[data-callout="todo"] { --callout-color: 194, 65, 12; }
+.theme-light .callout[data-callout="caution"] { --callout-color: 194, 65, 12; }
+.theme-light .callout[data-callout="danger"],
+.theme-light .callout[data-callout="error"],
+.theme-light .callout[data-callout="bug"],
+.theme-light .callout[data-callout="fail"],
+.theme-light .callout[data-callout="failure"],
+.theme-light .callout[data-callout="missing"] { --callout-color: 163, 18, 38; }
+.theme-light .callout[data-callout="quote"],
+.theme-light .callout[data-callout="cite"] { --callout-color: 122, 85, 96; }
+.theme-light .callout[data-callout="abstract"],
+.theme-light .callout[data-callout="summary"],
+.theme-light .callout[data-callout="tldr"] { --callout-color: 150, 114, 27; }
+.theme-light .callout[data-callout="example"] { --callout-color: 122, 85, 96; }
+.theme-light .callout[data-callout="question"],
+.theme-light .callout[data-callout="help"],
+.theme-light .callout[data-callout="faq"] { --callout-color: 163, 18, 38; }
+
+/* Custom lore callouts */
+.callout[data-callout="styx"] { --callout-color: 140, 166, 217; --callout-icon: lucide-waves; }
+.callout[data-callout="ember"] { --callout-color: 242, 149, 63; --callout-icon: lucide-flame; }
+.callout[data-callout="elysium"] { --callout-color: 227, 179, 65; --callout-icon: lucide-crown; }
+.callout[data-callout="nyx"] { --callout-color: 180, 142, 201; --callout-icon: lucide-moon; }
+
+/* ==========================================================================
+   BLOCKQUOTES, TABLES, RULES, FOOTNOTES
+   ========================================================================== */
+
+.markdown-preview-view blockquote,
+.markdown-rendered blockquote,
+blockquote {
+  border-left: 3px solid var(--blockquote-border-color);
+  background-color: var(--blockquote-background);
+  color: var(--blockquote-text);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 14px;
+  font-style: italic;
+}
+
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--table-border-color); }
+
+th {
+  background-color: var(--table-header-background);
+  color: var(--table-header-text);
+  font-family: var(--font-interface);
+  letter-spacing: 0.4px;
+}
+
+tbody tr:nth-child(even) {
+  background-color: var(--table-zebra);
+}
+
+hr {
+  border: none;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--hr-color), transparent);
+  margin: 2em 0;
+}
+
+a.footnote-link,
+.cm-footref {
+  color: var(--footnote-color);
+}
+
+/* ==========================================================================
+   LINKS AND TAGS
+   ========================================================================== */
+
+a, .cm-link, .cm-hmd-internal-link { color: var(--link-color); }
+a:hover { color: var(--link-color-hover); }
+a.is-unresolved { color: var(--link-unresolved); }
+a.is-unresolved:hover { color: var(--link-unresolved-hover); }
+
+.tag, .cm-hashtag {
+  color: var(--tag-color);
+  background-color: var(--tag-background);
+  border: 1px solid var(--tag-border-color);
+  border-radius: 4px;
+  padding: 1px 8px;
+}
+
+/* ==========================================================================
+   ATMOSPHERE AND CHROME
+   ========================================================================== */
+
+/* Obsidian glass sheen, dark mode */
+.theme-dark .workspace-leaf-content[data-type="markdown"] {
+  background: radial-gradient(120% 90% at 50% 0%, #16131A 0%, #0B0B0F 55%, #070709 100%);
+}
+
+/* Pale flame sky, light mode */
+.theme-light .workspace-leaf-content[data-type="markdown"] {
+  background: linear-gradient(180deg, #FBE3D2 0%, #F5F0E8 28%);
+}
+
+.theme-dark .nav-file-title:hover,
+.theme-dark .nav-folder-title:hover {
+  box-shadow: inset 2px 0 0 var(--interactive-accent);
+}
+
+.nav-file-title.is-active,
+.nav-folder-title.is-active {
+  color: var(--nav-item-color-active);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+::selection {
+  background-color: var(--text-selection);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    text-shadow: none !important;
+  }
+}

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.new-year-fireworks" path="/org/gnome/shell/extensions/new-year-fireworks/">
+    <key name="per-minute" type="i">
+      <range min="0" max="60"/>
+      <default>8</default>
+      <summary>Shells per minute (0: only the box and New Year's night)</summary>
+    </key>
+    <key name="burst-size" type="d">
+      <range min="0.3" max="2.5"/>
+      <default>1.0</default>
+      <summary>Size of the fireworks</summary>
+    </key>
+    <key name="strength" type="d">
+      <range min="0.2" max="1.0"/>
+      <default>0.9</default>
+      <summary>How solid the stars are (1 covers what is behind them)</summary>
+    </key>
+    <key name="colors" type="as">
+      <default>['#ffd45e', '#ff5f8f', '#52e08a', '#6aa8ff', '#d58bff', '#fff6df']</default>
+      <summary>Colours as #rrggbb; the first one is that of rockets, willows and fuses</summary>
+    </key>
+    <key name="box-height" type="i">
+      <range min="0" max="200"/>
+      <default>74</default>
+      <summary>Height in pixels of the box at the bottom right that fires a volley every three minutes (0: none)</summary>
+    </key>
+    <key name="in-front" type="b">
+      <default>true</default>
+      <summary>In front of the windows (off: between them and the wallpaper)</summary>
+    </key>
+    <key name="bounce" type="b">
+      <default>true</default>
+      <summary>Sparks bounce on windows and docks</summary>
+    </key>
+    <key name="countdown" type="b">
+      <default>true</default>
+      <summary>Count the last ten seconds of the year and write the new one in the sky</summary>
+    </key>
+    <key name="hide-in-overview" type="b">
+      <default>true</default>
+      <summary>Hide the fireworks while the Activities overview is open</summary>
+    </key>
+    <key name="hide-in-fullscreen" type="b">
+      <default>true</default>
+      <summary>Hide the fireworks while a window is fullscreen</summary>
+    </key>
+    <key name="frame-rate" type="i">
+      <range min="10" max="240"/>
+      <default>60</default>
+      <summary>Maximum animation frame rate; slows down by itself where painting is slow</summary>
+    </key>
+    <key name="volley" type="i">
+      <default>0</default>
+      <summary>Every change fires the box at once</summary>
+    </key>
+    <key name="safe-mode" type="b">
+      <default>false</default>
+      <summary>Fireworks are paused because a session ended before they had proven stable</summary>
+    </key>
+    <key name="start-pending" type="b">
+      <default>false</default>
+      <summary>Internal: fireworks have started but have not yet proven stable in this session</summary>
+    </key>
+  </schema>
+</schemalist>

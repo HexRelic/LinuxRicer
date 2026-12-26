@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.hexrelic.LinuxRicer</id>
+  <name>LinuxRicer</name>
+  <summary>Theme your whole Linux desktop from one place</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="io.github.hexrelic"><name>HexRelic</name></developer>
+  <url type="homepage">https://github.com/HexRelic/LinuxRicer</url>
+  <url type="bugtracker">https://github.com/HexRelic/LinuxRicer/issues</url>
+  <description>
+    <p>LinuxRicer turns one palette, one set of fonts and one wallpaper into a consistent look across your
+      desktop, terminals, shells, editors, bars, launchers and browsers.</p>
+    <p>It is local-first: no telemetry, and it only goes online for what you pick, such as the free fonts of a
+      rice or the optional tmux plugin manager, at pinned versions. Every change is previewed, backed up and can be undone.</p>
+  </description>
+  <launchable type="desktop-id">io.github.hexrelic.LinuxRicer.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+  <requires><display_length compare="ge">360</display_length></requires>
+  <recommends><control>pointing</control><control>keyboard</control></recommends>
+  <releases><release version="1.11.1" date="2026-12-26"/></releases>
+</component>

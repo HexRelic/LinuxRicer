@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#07090D"/><stop offset="1" stop-color="#090B10"/></linearGradient><pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="#FF4056" stroke-opacity=".14" stroke-width="1"/></pattern></defs>
+<rect width="1920" height="1080" fill="url(#bg)"/><rect y="430" width="1920" height="650" fill="url(#grid)" transform="skewY(-8)"/>
+<path d="M0 760 L280 560 460 650 710 410 900 590 1130 350 1380 610 1600 470 1920 690 V1080 H0Z" fill="#11151E" stroke="#68E4ED" stroke-opacity=".38" stroke-width="2"/>
+<path d="M0 820H1920M0 880H1920M0 940H1920" stroke="#FF4056" stroke-opacity=".18"/>
+<g fill="none" stroke="#FF4056" stroke-width="3"><path d="M70 90h240l28 28h180"/><path d="M1850 990h-240l-28-28h-180"/></g>
+<g font-family="monospace" fill="#68E4ED" opacity=".75"><text x="70" y="80" font-size="18">NET // DEBIAN_X11</text><text x="1570" y="1030" font-size="18">XFWM4 // ONLINE</text></g>
+</svg>

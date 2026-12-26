@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+
+# build output
+/dist/
+/packaging/pkg/
+/packaging/src/
+/packaging/*.pkg.tar.zst
+
+# editors
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,2722 @@
+/* ==========================================================================
+   GRIMOIRE  ::  a wizarding-library theme for Obsidian
+   Candlelit archive at night, aged parchment by day. Gilt rules, engraved
+   small caps, oxblood and moss accents, warm shadow instead of hard borders.
+   --------------------------------------------------------------------------
+   Structure
+     01  Fonts and global non-color tokens
+     02  Raw palette (dark)  ::  MOONLIT ARCHIVE
+     03  Raw palette (light) ::  PARCHMENT
+     04  Semantic mapping (shared)
+     05  Window chrome: titlebar, ribbon, status bar, dividers, scrollbars
+     06  Tabs and workspace
+     07  Navigation: file explorer, folders, tag pane, outline, backlinks
+     08  Search and quick switcher
+     09  Editor typography: headings, inline title, text formatting
+     10  Links, tags, footnotes
+     11  Lists, blockquotes, rules, tables
+     12  Code: inline, blocks, syntax
+     13  Callouts
+     14  Properties / frontmatter, embeds, file header
+     15  Modals, menus, suggestions, settings, notices, tooltips
+     16  Form controls: buttons, inputs, toggles, sliders, checkboxes
+     17  Core plugins: graph, canvas, outgoing links, bookmarks
+     18  Community plugins: Dataview, Mermaid, charts, Tasks
+     19  Opt-in cssclasses
+     20  Motion, focus, print
+
+   No remote assets are loaded. Fonts are resolved from the local system with
+   fallbacks, per Obsidian theme guidelines. Nothing here reproduces protected
+   artwork, marks or names; the atmosphere is built entirely from color,
+   typography and CSS ornament.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+   ========================================================================== */
+
+body {
+  /* Install any of the leading faces for the intended look. The stack degrades
+     to system serifs if none are present. Cinzel and EB Garamond are the two
+     that carry most of the character. */
+  --font-interface-theme: "Cinzel", "Optima", "Palatino Linotype", Palatino,
+    "Iowan Old Style", Georgia, serif;
+  --font-text-theme: "EB Garamond", "Iowan Old Style", "Palatino Linotype",
+    Palatino, Georgia, "Times New Roman", serif;
+  --font-monospace-theme: "Courier Prime", "IBM Plex Mono", "Cousine",
+    "Courier New", ui-monospace, monospace;
+
+  --font-text-size: 17px;
+  --line-height-normal: 1.66;
+  --line-height-tight: 1.25;
+
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 17px;
+
+  --bold-weight: 650;
+  --bold-modifier: 150;
+
+  /* Soft chrome. Everything is a bound page or a panelled shelf: rounded
+     shells, warm shadow, no hard rules. Set --gr-round: 0 for square edges. */
+  --gr-round: 1;
+  --radius-s: calc(6px * var(--gr-round));
+  --radius-m: calc(10px * var(--gr-round));
+  --radius-l: calc(14px * var(--gr-round));
+  --radius-xl: calc(20px * var(--gr-round));
+  --gr-radius-pill: calc(999px * var(--gr-round));
+  --gr-pane-radius: calc(18px * var(--gr-round));
+  --gr-pane-gap: 7px;
+
+  --border-width: 1px;
+  --divider-width: 0px;
+  --divider-width-hover: 2px;
+
+  --input-height: 32px;
+  --input-radius: var(--radius-m);
+  --input-border-width: 1px;
+  --input-font-weight: 500;
+
+  --button-radius: var(--radius-m);
+  --modal-radius: var(--radius-xl);
+  --pill-radius: var(--gr-radius-pill);
+  --tag-radius: var(--gr-radius-pill);
+  --checkbox-radius: var(--radius-s);
+  --toggle-radius: var(--gr-radius-pill);
+  --code-radius: var(--radius-m);
+  --callout-radius: var(--radius-m);
+  --tab-radius: var(--radius-m);
+  --tab-radius-active: var(--radius-m);
+  --tab-curve: 6px;
+  --swatch-radius: var(--radius-s);
+  --slider-thumb-radius: var(--gr-radius-pill);
+  --thumbnail-radius: var(--radius-m);
+  --prompt-border-width: 1px;
+
+  --header-height: 38px;
+  --file-line-width: 780px;
+  --file-margins: 32px 28px 40px 28px;
+  --file-header-font-size: var(--font-ui-small);
+  --file-header-font-weight: 600;
+  --file-header-justify: flex-start;
+  --file-header-border: var(--divider-width) solid var(--gr-line);
+
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-weight: 500;
+  --nav-item-weight-hover: 600;
+  --nav-item-weight-active: 700;
+  --nav-item-padding: 5px 10px 5px 14px;
+  --nav-item-children-padding-left: 12px;
+  --nav-item-children-margin-left: 14px;
+  --nav-indentation-guide-width: 1px;
+  --nav-heading-weight: 700;
+  --nav-heading-weight-hover: 700;
+
+  --indentation-guide-width: 1px;
+  --indentation-guide-width-active: 1px;
+
+  --icon-size: 17px;
+  --icon-stroke: 1.75px;
+  --icon-opacity: 0.85;
+  --icon-opacity-hover: 1;
+  --icon-opacity-active: 1;
+
+  --scrollbar-thumb-bg: rgba(var(--gr-gold-rgb), 0.28);
+  --scrollbar-active-thumb-bg: rgba(var(--gr-gold-rgb), 0.75);
+  --scrollbar-bg: transparent;
+
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 600;
+  --tab-outline-width: 0px;
+  --tab-divider-color: var(--gr-line);
+  --tab-width: 200px;
+  --tab-max-width: 320px;
+
+  --table-border-width: 1px;
+  --table-header-font-weight: 700;
+  --table-column-first-border-width: 1px;
+  --table-column-last-border-width: 1px;
+  --table-row-last-border-width: 1px;
+
+  --list-indent: 1.6em;
+  --list-spacing: 0.12em;
+
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.65;
+  --callout-padding: 12px 16px 12px 16px;
+  --callout-title-padding: 0;
+  --callout-title-size: 0.95em;
+  --callout-title-weight: 700;
+  --callout-content-padding: 0;
+  --callout-content-background: transparent;
+  --callout-blend-mode: normal;
+
+  --embed-padding: 0 0 0 14px;
+  --embed-font-style: inherit;
+  --embed-text-style: inherit;
+
+  --blockquote-border-thickness: 2px;
+  --blockquote-font-style: normal;
+
+  --hr-thickness: 1px;
+  --footnote-size: 0.85em;
+
+  --metadata-padding: 6px 0 12px 0;
+  --metadata-property-padding: 2px 0;
+  --metadata-label-font-size: var(--font-ui-smaller);
+  --metadata-label-font-weight: 600;
+  --metadata-label-width: 10em;
+  --metadata-input-height: 22px;
+  --metadata-input-font-size: var(--font-ui-small);
+
+  --prompt-width: 720px;
+  --modal-width: 90vw;
+  --modal-max-width: 1100px;
+
+  --graph-controls-width: 220px;
+
+  /* Theme-private knobs. Override these in a snippet to retune the look. */
+  --gr-glow-strength: 0.5;   /* candle warmth on gilt elements */
+  --gr-tracking-ui: 0.06em;
+  --gr-tracking-display: 0.11em;
+}
+
+
+/* ==========================================================================
+   02  RAW PALETTE (DARK)  ::  MOONLIT ARCHIVE
+   A candlelit library after hours: ink-black walnut surfaces with a violet
+   cast, antique gold as the light source, oxblood and moss as the two
+   counterweights, moonstone blue for anything that points elsewhere.
+   ========================================================================== */
+
+.theme-dark {
+  --gr-void: #0B0910;      /* deepest: the room */
+  --gr-night: #110E19;     /* sidebars, shelving */
+  --gr-panel: #171322;     /* raised surfaces */
+  --gr-panel-alt: #1D182B;
+  --gr-elevated: #241E35;
+  --gr-line: #352D49;
+  --gr-line-hot: #4C4066;
+
+  --gr-gold: #D3A625;      /* antique gold, the accent */
+  --gr-gold-hot: #F2CE6B;  /* candle flare */
+  --gr-gold-deep: #8F6F1C; /* tarnish */
+  --gr-gold-rgb: 211, 166, 37;
+
+  --gr-moon: #9DB6E8;      /* moonstone blue, links */
+  --gr-moon-deep: #6E88BE;
+  --gr-moon-rgb: 157, 182, 232;
+
+  --gr-oxblood: #A31D26;
+  --gr-crimson: #D4535B;
+  --gr-crimson-rgb: 212, 83, 91;
+  --gr-heather: #B48CD8;   /* heather purple */
+  --gr-plum: #6B3FA0;
+
+  --gr-moss: #6FAE7C;
+  --gr-ember: #E0913F;
+  --gr-red: #D4535B;
+  --gr-red-rgb: 212, 83, 91;
+  --gr-ink-blue: #5C79C4;
+
+  --gr-text: #EDE3CE;      /* candle on parchment */
+  --gr-text-dim: #B3A68C;
+  --gr-text-faint: #8B8069;
+
+  color-scheme: dark;
+
+  /* Obsidian base ramp: 00 lightest surface .. 100 strongest text */
+  --color-base-00: var(--gr-void);
+  --color-base-05: var(--gr-night);
+  --color-base-10: var(--gr-panel);
+  --color-base-20: var(--gr-panel-alt);
+  --color-base-25: var(--gr-elevated);
+  --color-base-30: var(--gr-line);
+  --color-base-35: var(--gr-line-hot);
+  --color-base-40: #5D5340;
+  --color-base-50: var(--gr-text-faint);
+  --color-base-60: #948871;
+  --color-base-70: var(--gr-text-dim);
+  --color-base-100: var(--gr-text);
+
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  --color-red: var(--gr-red);
+  --color-red-rgb: var(--gr-red-rgb);
+  --color-orange: var(--gr-ember);
+  --color-orange-rgb: 224, 145, 63;
+  --color-yellow: var(--gr-gold);
+  --color-yellow-rgb: var(--gr-gold-rgb);
+  --color-green: var(--gr-moss);
+  --color-green-rgb: 111, 174, 124;
+  --color-cyan: var(--gr-moon);
+  --color-cyan-rgb: var(--gr-moon-rgb);
+  --color-blue: var(--gr-ink-blue);
+  --color-blue-rgb: 92, 121, 196;
+  --color-purple: var(--gr-heather);
+  --color-purple-rgb: 180, 140, 216;
+  --color-pink: var(--gr-crimson);
+  --color-pink-rgb: var(--gr-crimson-rgb);
+
+  /* Accent (HSL of #D3A625). Obsidian derives hover and focus tints here. */
+  --accent-h: 44;
+  --accent-s: 70%;
+  --accent-l: 49%;
+
+  --background-primary: var(--gr-void);
+  --background-primary-alt: var(--gr-night);
+  --background-secondary: var(--gr-night);
+  --background-secondary-alt: var(--gr-panel);
+
+  --background-modifier-hover: rgba(var(--gr-gold-rgb), 0.07);
+  --background-modifier-active-hover: rgba(var(--gr-gold-rgb), 0.14);
+  --background-modifier-border: var(--gr-line);
+  --background-modifier-border-hover: var(--gr-line-hot);
+  --background-modifier-border-focus: var(--gr-gold);
+  --background-modifier-error-rgb: var(--gr-red-rgb);
+  --background-modifier-error: rgba(var(--gr-red-rgb), 0.22);
+  --background-modifier-error-hover: rgba(var(--gr-red-rgb), 0.32);
+  --background-modifier-success-rgb: 111, 174, 124;
+  --background-modifier-success: rgba(111, 174, 124, 0.2);
+  --background-modifier-message: rgba(0, 0, 0, 0.85);
+  --background-modifier-form-field: var(--gr-panel);
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.75);
+  --background-modifier-cover: rgba(2, 3, 6, 0.82);
+
+  --text-normal: var(--gr-text);
+  --text-muted: var(--gr-text-dim);
+  --text-faint: var(--gr-text-faint);
+  --text-on-accent: #17110A;
+  --text-on-accent-inverted: #17110A;
+  --text-error: var(--gr-red);
+  --text-warning: var(--gr-ember);
+  --text-success: var(--gr-moss);
+  --text-accent: var(--gr-gold);
+  --text-accent-hover: var(--gr-gold-hot);
+  --text-selection: rgba(var(--gr-moon-rgb), 0.22);
+  --text-highlight-bg: rgba(var(--gr-gold-rgb), 0.28);
+  --text-highlight-bg-active: rgba(var(--gr-crimson-rgb), 0.4);
+  --text-blockquote: var(--gr-text-dim);
+
+  --interactive-normal: var(--gr-panel);
+  --interactive-hover: var(--gr-elevated);
+  --interactive-accent: var(--gr-gold);
+  --interactive-accent-hover: var(--gr-gold-hot);
+
+  --shadow-s: 0 1px 0 rgba(0, 0, 0, 0.55);
+  --shadow-l: 0 10px 34px rgba(0, 0, 0, 0.65);
+
+  /* Candlelight rather than neon: a short warm halo, never a hard ring. */
+  --gr-glow-gold: 0 0 calc(16px * var(--gr-glow-strength))
+    rgba(var(--gr-gold-rgb), 0.4);
+  --gr-glow-moon: 0 0 calc(14px * var(--gr-glow-strength))
+    rgba(var(--gr-moon-rgb), 0.35);
+  --gr-texture: rgba(var(--gr-gold-rgb), 0.035);
+  --gr-vignette: rgba(0, 0, 0, 0.55);
+}
+
+
+/* ==========================================================================
+   03  RAW PALETTE (LIGHT)  ::  PARCHMENT
+   Daylight in the reading room: aged paper, iron gall ink, gilt kept for
+   rules and fills. Gold as type only in its tarnished form, since leaf gold
+   on paper fails contrast the same way neon does.
+   ========================================================================== */
+
+.theme-light {
+  /* Laid paper, not white. Everything sits on a warm cream so gilt and
+     oxblood read as ink on a page rather than as ink on a screen. */
+  --gr-void: #E5DAC1;      /* sidebars: the desk */
+  --gr-night: #EDE3CD;
+  --gr-panel: #F6EEDC;     /* the page */
+  --gr-panel-alt: #E9DFC7;
+  --gr-elevated: #DED2B6;
+  --gr-line: #C6B392;
+  --gr-line-hot: #9C875F;
+
+  /* Three golds with three jobs: fill, rule, type. Only the last one is ever
+     set as a text color on paper. */
+  --gr-gold: #D3A625;
+  --gr-gold-hot: #EFC85F;
+  --gr-gold-rule: #A97F12;
+  --gr-gold-deep: #6E5000;
+  --gr-gold-rgb: 211, 166, 37;
+
+  --gr-moon: #1F4B8F;      /* iron gall blue, links */
+  --gr-moon-deep: #143462;
+  --gr-moon-rgb: 31, 75, 143;
+
+  --gr-oxblood: #8C1116;
+  --gr-crimson: #A31D26;
+  --gr-crimson-rgb: 163, 29, 38;
+  --gr-heather: #6B2D8C;
+  --gr-plum: #4A1C63;
+
+  --gr-moss: #2F6B3C;
+  --gr-ember: #97511A;
+  --gr-red: #A31D26;
+  --gr-red-rgb: 163, 29, 38;
+  --gr-ink-blue: #1F4B8F;
+
+  --gr-text: #2B2318;      /* sepia ink, never pure black */
+  --gr-text-dim: #5A4C3B;
+  --gr-text-faint: #756750;
+
+  color-scheme: light;
+
+  --color-base-00: var(--gr-panel);
+  --color-base-05: var(--gr-night);
+  --color-base-10: var(--gr-void);
+  --color-base-20: var(--gr-panel-alt);
+  --color-base-25: var(--gr-elevated);
+  --color-base-30: var(--gr-line);
+  --color-base-35: var(--gr-line-hot);
+  --color-base-40: #A8946F;
+  --color-base-50: var(--gr-text-faint);
+  --color-base-60: #6F6150;
+  --color-base-70: var(--gr-text-dim);
+  --color-base-100: var(--gr-text);
+
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+
+  --color-red: var(--gr-red);
+  --color-red-rgb: var(--gr-red-rgb);
+  --color-orange: var(--gr-ember);
+  --color-orange-rgb: 151, 81, 26;
+  --color-yellow: var(--gr-gold-deep);
+  --color-yellow-rgb: 110, 80, 0;
+  --color-green: var(--gr-moss);
+  --color-green-rgb: 47, 107, 60;
+  --color-cyan: var(--gr-moon);
+  --color-cyan-rgb: var(--gr-moon-rgb);
+  --color-blue: var(--gr-ink-blue);
+  --color-blue-rgb: 31, 75, 143;
+  --color-purple: var(--gr-heather);
+  --color-purple-rgb: 107, 45, 140;
+  --color-pink: var(--gr-crimson);
+  --color-pink-rgb: var(--gr-crimson-rgb);
+
+  --accent-h: 44;
+  --accent-s: 70%;
+  --accent-l: 44%;
+
+  --background-primary: var(--gr-panel);
+  --background-primary-alt: var(--gr-night);
+  --background-secondary: var(--gr-void);
+  --background-secondary-alt: var(--gr-panel-alt);
+
+  --background-modifier-hover: rgba(43, 35, 24, 0.06);
+  --background-modifier-active-hover: rgba(var(--gr-gold-rgb), 0.35);
+  --background-modifier-border: var(--gr-line);
+  --background-modifier-border-hover: var(--gr-line-hot);
+  --background-modifier-border-focus: var(--gr-gold-rule);
+  --background-modifier-error-rgb: var(--gr-red-rgb);
+  --background-modifier-error: rgba(var(--gr-red-rgb), 0.16);
+  --background-modifier-error-hover: rgba(var(--gr-red-rgb), 0.26);
+  --background-modifier-success-rgb: 47, 107, 60;
+  --background-modifier-success: rgba(47, 107, 60, 0.18);
+  --background-modifier-message: rgba(43, 35, 24, 0.92);
+  --background-modifier-form-field: #FDF8EC;
+  --background-modifier-box-shadow: rgba(60, 45, 25, 0.18);
+  --background-modifier-cover: rgba(229, 218, 193, 0.86);
+
+  --text-normal: var(--gr-text);
+  --text-muted: var(--gr-text-dim);
+  --text-faint: var(--gr-text-faint);
+  --text-on-accent: #241B0C;
+  --text-on-accent-inverted: #241B0C;
+  --text-error: var(--gr-red);
+  --text-warning: var(--gr-ember);
+  --text-success: var(--gr-moss);
+  --text-accent: var(--gr-gold-deep);
+  --text-accent-hover: var(--gr-oxblood);
+  --text-selection: rgba(var(--gr-gold-rgb), 0.4);
+  --text-highlight-bg: rgba(var(--gr-gold-rgb), 0.5);
+  --text-highlight-bg-active: rgba(var(--gr-crimson-rgb), 0.28);
+  --text-blockquote: var(--gr-text-dim);
+
+  --interactive-normal: var(--gr-panel-alt);
+  --interactive-hover: var(--gr-elevated);
+  --interactive-accent: var(--gr-gold);
+  --interactive-accent-hover: var(--gr-gold-hot);
+
+  --shadow-s: 0 1px 0 rgba(60, 45, 25, 0.14);
+  --shadow-l: 0 10px 30px rgba(60, 45, 25, 0.2);
+
+  --gr-glow-gold: 0 0 0 1px rgba(169, 127, 18, 0.5);
+  --gr-glow-moon: 0 0 0 1px rgba(31, 75, 143, 0.4);
+  --gr-texture: rgba(140, 17, 22, 0.03);
+  --gr-vignette: rgba(120, 92, 45, 0.14);
+}
+
+
+/* ==========================================================================
+   04  SEMANTIC MAPPING (SHARED)
+   ========================================================================== */
+
+body {
+  --divider-color: var(--gr-line);
+  --divider-color-hover: var(--gr-gold);
+
+  --icon-color: var(--text-muted);
+  --icon-color-hover: var(--gr-gold);
+  --icon-color-active: var(--gr-gold);
+  --icon-color-focused: var(--gr-moon);
+
+  --link-color: var(--gr-moon);
+  --link-color-hover: var(--gr-gold);
+  --link-decoration: none;
+  --link-decoration-hover: underline;
+  --link-decoration-thickness: 1px;
+  --link-external-color: var(--gr-heather);
+  --link-external-color-hover: var(--gr-gold);
+  --link-external-decoration: none;
+  --link-external-decoration-hover: underline;
+  --link-unresolved-color: var(--gr-crimson);
+  --link-unresolved-opacity: 0.65;
+  --link-unresolved-decoration-style: dashed;
+  --link-unresolved-decoration-color: rgba(var(--gr-crimson-rgb), 0.5);
+  --link-unresolved-filter: none;
+
+  --bold-color: var(--gr-gold);
+  --italic-color: var(--gr-moon);
+
+  --blockquote-border-color: var(--gr-gold);
+  --blockquote-background-color: transparent;
+  --blockquote-color: var(--text-blockquote);
+
+  --hr-color: var(--gr-line);
+
+  --list-marker-color: var(--gr-gold);
+  --list-marker-color-hover: var(--gr-gold-hot);
+  --list-marker-color-collapsed: var(--gr-crimson);
+
+  --checkbox-color: var(--gr-gold);
+  --checkbox-color-hover: var(--gr-gold-hot);
+  --checkbox-border-color: var(--gr-line-hot);
+  --checkbox-border-color-hover: var(--gr-gold);
+  --checkbox-marker-color: #17110A;
+
+  --nav-item-color: var(--text-muted);
+  --nav-item-color-hover: var(--text-normal);
+  --nav-item-color-active: var(--gr-gold);
+  --nav-item-color-selected: var(--gr-gold);
+  --nav-item-background-hover: var(--background-modifier-hover);
+  --nav-item-background-active: rgba(var(--gr-gold-rgb), 0.12);
+  --nav-item-background-selected: rgba(var(--gr-gold-rgb), 0.12);
+  --nav-heading-color: var(--text-faint);
+  --nav-heading-color-hover: var(--gr-moon);
+  --nav-indentation-guide-color: var(--gr-line);
+  --nav-collapse-icon-color: var(--text-faint);
+  --nav-collapse-icon-color-collapsed: var(--gr-moon);
+
+  --indentation-guide-color: var(--gr-line);
+  --indentation-guide-color-active: var(--gr-gold);
+
+  --table-border-color: var(--gr-line);
+  --table-header-background: var(--gr-panel);
+  --table-header-background-hover: var(--gr-elevated);
+  --table-header-border-color: var(--gr-line-hot);
+  --table-header-color: var(--gr-gold);
+  --table-row-background-hover: rgba(var(--gr-moon-rgb), 0.06);
+  --table-row-alt-background: rgba(var(--mono-rgb-100), 0.02);
+  --table-selection: rgba(var(--gr-gold-rgb), 0.16);
+  --table-cell-vertical-alignment: top;
+
+  --tag-color: var(--gr-moon);
+  --tag-color-hover: #17110A;
+  --tag-background: rgba(var(--gr-moon-rgb), 0.1);
+  --tag-background-hover: var(--gr-moon);
+  --tag-border-color: rgba(var(--gr-moon-rgb), 0.55);
+  --tag-border-color-hover: var(--gr-moon);
+  --tag-border-width: 1px;
+  --tag-decoration: none;
+  --tag-decoration-hover: none;
+  --tag-padding-x: 0.55em;
+  --tag-padding-y: 0.18em;
+  --tag-weight: 600;
+  --tag-size: 0.82em;
+
+  --pill-color: var(--gr-moon);
+  --pill-color-hover: #17110A;
+  --pill-background: rgba(var(--gr-moon-rgb), 0.1);
+  --pill-background-hover: var(--gr-moon);
+  --pill-border-color: rgba(var(--gr-moon-rgb), 0.5);
+  --pill-border-color-hover: var(--gr-moon);
+  --pill-weight: 600;
+
+  --code-background: var(--gr-panel);
+  --code-normal: var(--text-normal);
+  --code-comment: var(--gr-text-faint);
+  --code-function: var(--gr-gold);
+  --code-important: var(--gr-crimson);
+  --code-keyword: var(--gr-crimson);
+  --code-operator: var(--gr-moon);
+  --code-property: var(--gr-moon);
+  --code-punctuation: var(--text-muted);
+  --code-string: var(--gr-moss);
+  --code-tag: var(--gr-heather);
+  --code-value: var(--gr-ember);
+  --code-size: 0.88em;
+  --code-white-space: pre-wrap;
+
+  --embed-background: transparent;
+  --embed-border-left: 2px solid var(--gr-heather);
+  --embed-block-shadow-size: 0px;
+
+  --metadata-background: transparent;
+  --metadata-divider-color: var(--gr-line);
+  --metadata-label-color: var(--gr-moon);
+  --metadata-input-background: transparent;
+  --metadata-input-background-hover: var(--background-modifier-hover);
+  --metadata-input-background-active: rgba(var(--gr-gold-rgb), 0.1);
+  --metadata-input-border-color: transparent;
+  --metadata-property-background: transparent;
+  --metadata-property-background-hover: var(--background-modifier-hover);
+  --metadata-property-background-active: rgba(var(--gr-gold-rgb), 0.08);
+
+  --titlebar-background: var(--gr-night);
+  --titlebar-background-focused: var(--gr-panel);
+  --titlebar-border-width: 1px;
+  --titlebar-border-color: var(--gr-line);
+  --titlebar-text-color: var(--text-faint);
+  --titlebar-text-color-focused: var(--gr-gold);
+  --titlebar-text-color-highlighted: var(--gr-gold-hot);
+  --titlebar-text-weight: 700;
+
+  --ribbon-background: var(--gr-night);
+  --ribbon-background-collapsed: var(--gr-void);
+  --ribbon-width: 44px;
+  --ribbon-padding: var(--size-4-2) var(--size-4-1) var(--size-4-3);
+
+  --status-bar-background: var(--gr-night);
+  --status-bar-border-color: var(--gr-line);
+  --status-bar-border-width: 0px;
+  --status-bar-font-size: var(--font-ui-smaller);
+  --status-bar-text-color: var(--text-muted);
+
+  --tab-background-active: var(--background-primary);
+  --tab-container-background: var(--gr-night);
+  --tab-outline-color: var(--gr-line);
+  --tab-text-color: var(--text-faint);
+  --tab-text-color-active: var(--text-muted);
+  --tab-text-color-focused: var(--text-muted);
+  --tab-text-color-focused-active: var(--gr-gold);
+  --tab-text-color-focused-highlighted: var(--gr-moon);
+  --tab-text-color-focused-active-current: var(--gr-gold);
+
+  --modal-background: var(--gr-night);
+  --modal-border-width: 1px;
+  --modal-border-color: var(--gr-line-hot);
+
+  --prompt-border-color: var(--gr-line-hot);
+
+  --toggle-thumb-color: var(--gr-text);
+  --toggle-border-width: 1px;
+
+  --slider-track-background: var(--gr-line);
+  --slider-thumb-border-color: var(--gr-gold);
+  --slider-thumb-border-width: 2px;
+
+  --graph-line: rgba(var(--gr-moon-rgb), 0.35);
+  --graph-node: var(--gr-text);
+  --graph-node-focused: var(--gr-gold);
+  --graph-node-tag: var(--gr-crimson);
+  --graph-node-attachment: var(--gr-heather);
+  --graph-node-unresolved: var(--gr-text-faint);
+  --graph-text: var(--gr-text);
+
+  --canvas-background: var(--gr-void);
+  --canvas-card-label-color: var(--gr-gold);
+  --canvas-dot-pattern: var(--gr-line);
+  --canvas-color-1: var(--gr-red-rgb);
+  --canvas-color-2: 255, 138, 31;
+  --canvas-color-3: var(--gr-gold-rgb);
+  --canvas-color-4: 156, 255, 46;
+  --canvas-color-5: var(--gr-moon-rgb);
+  --canvas-color-6: 177, 78, 255;
+
+  --input-focus-border-color: var(--gr-gold);
+  --input-focus-outline: 1px solid var(--gr-gold);
+  --input-unfocused-border-color: var(--gr-line);
+  --input-hover-border-color: var(--gr-line-hot);
+  --input-disabled-border-color: transparent;
+}
+
+
+/* ==========================================================================
+   05  WINDOW CHROME
+   ========================================================================== */
+
+/* Candlelit room: a warm pool of light in the upper left, a vignette pulling
+   the corners down, and a faint tooth in the surface. No images, all CSS. */
+.app-container {
+  background-color: var(--background-primary);
+  background-image:
+    radial-gradient(
+      120% 90% at 12% 0%,
+      var(--gr-texture) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      140% 120% at 50% 120%,
+      var(--gr-vignette) 0%,
+      transparent 55%
+    );
+  background-attachment: fixed;
+}
+
+.titlebar,
+.workspace .mod-root .workspace-tab-header-container {
+  letter-spacing: var(--gr-tracking-ui);
+}
+
+.titlebar-inner {
+  text-transform: uppercase;
+  font-size: var(--font-ui-smaller);
+}
+
+.titlebar-button:hover {
+  background-color: rgba(var(--gr-gold-rgb), 0.15);
+  color: var(--gr-gold);
+}
+
+.titlebar-button.mod-close:hover {
+  background-color: var(--gr-oxblood);
+  color: #FFFFFF;
+}
+
+/* Ribbon: a rail with no hard edge, actions are soft squircles */
+.workspace-ribbon {
+  border-right: none;
+  background-image: linear-gradient(
+    to bottom,
+    rgba(var(--gr-gold-rgb), 0.05),
+    transparent 220px
+  );
+}
+
+.workspace-ribbon.mod-left.is-collapsed {
+  border-right: none;
+}
+
+.side-dock-ribbon-action {
+  position: relative;
+  border-radius: var(--radius-m);
+  margin: 1px 0;
+}
+
+.side-dock-ribbon-action:hover {
+  background-color: rgba(var(--gr-gold-rgb), 0.12);
+  color: var(--gr-gold);
+}
+
+.side-dock-ribbon-action.is-active {
+  background-color: rgba(var(--gr-gold-rgb), 0.14);
+  color: var(--gr-gold);
+}
+
+.side-dock-ribbon-action.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 2px;
+  width: 12px;
+  height: 2px;
+  border-radius: var(--gr-radius-pill);
+  background: var(--gr-gold);
+  box-shadow: var(--gr-glow-gold);
+}
+
+/* Status bar: the margin note along the foot of the page */
+.status-bar {
+  border-top: none;
+  border-left: none;
+  border-top-left-radius: var(--gr-pane-radius);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  font-family: var(--font-monospace-theme);
+  background-image: linear-gradient(
+    to right,
+    rgba(var(--gr-gold-rgb), 0.05),
+    transparent 40%
+  );
+}
+
+.status-bar-item {
+  border-left: none;
+  padding-left: 12px;
+  margin-left: 0;
+}
+
+.status-bar-item.mod-clickable:hover {
+  color: var(--gr-gold);
+}
+
+/* Sidebars: surface is applied to the tab cards below, not to the split */
+
+.workspace-split.mod-left-split > .workspace-leaf-resize-handle,
+.workspace-split.mod-right-split > .workspace-leaf-resize-handle {
+  background-color: transparent;
+}
+
+.workspace-leaf-resize-handle:hover,
+.workspace-leaf-resize-handle.is-dragging {
+  background-color: var(--gr-gold);
+  box-shadow: var(--gr-glow-gold);
+}
+
+.workspace-leaf-content {
+  background-color: transparent;
+}
+
+.workspace-leaf-content[data-type="markdown"] {
+  background-color: var(--background-primary);
+}
+
+/* Lift the note pane: the page sits open on the desk, the shelving recedes
+   around it. Depth comes from warm shadow, never from a rule. */
+.workspace-split.mod-root {
+  padding: 4px var(--gr-pane-gap) var(--gr-pane-gap) 0;
+}
+
+.workspace-split.mod-root .workspace-tabs {
+  border-radius: var(--gr-pane-radius);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--gr-line),
+    0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.workspace-split.mod-root .workspace-tabs .workspace-leaf {
+  border-radius: 0;
+}
+
+/* Sidebars are seated the same way: the split itself carries no surface, each
+   tab group inside it becomes its own rounded card. */
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+  border: none;
+  background-color: transparent;
+}
+
+.workspace-split.mod-left-split {
+  padding: 4px var(--gr-pane-gap) var(--gr-pane-gap) var(--gr-pane-gap);
+}
+
+.workspace-split.mod-right-split {
+  padding: 4px var(--gr-pane-gap) var(--gr-pane-gap) 0;
+}
+
+.workspace-split.mod-left-split .workspace-tabs,
+.workspace-split.mod-right-split .workspace-tabs {
+  background-color: var(--background-secondary);
+  border-radius: var(--gr-pane-radius);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--gr-line);
+}
+
+.workspace-split.mod-left-split .workspace-leaf,
+.workspace-split.mod-right-split .workspace-leaf {
+  border-radius: 0;
+}
+
+/* Collapsed sidebars must not leave a sliver of padding behind */
+.workspace-split.is-collapsed {
+  padding: 0;
+}
+
+/* Vault switcher / vault profile, bottom left. Sits outside the tab card, so
+   it gets a matching card of its own. */
+.workspace-sidedock-vault-profile,
+.workspace-drawer-vault-switcher,
+.workspace-drawer-active-tab-header {
+  background-color: var(--background-secondary);
+  border: none;
+  border-top: none;
+  border-radius: var(--gr-pane-radius);
+  box-shadow: 0 0 0 1px var(--gr-line);
+  margin-top: var(--gr-pane-gap);
+  padding: 6px 8px;
+  font-family: var(--font-interface-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  font-size: var(--font-ui-smaller);
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: color 90ms linear, box-shadow 90ms linear;
+}
+
+.workspace-sidedock-vault-profile:hover,
+.workspace-drawer-vault-switcher:hover,
+.workspace-drawer-active-tab-header:hover {
+  color: var(--gr-gold);
+  box-shadow: 0 0 0 1px var(--gr-line-hot);
+}
+
+.workspace-sidedock-vault-profile .clickable-icon,
+.workspace-drawer-vault-switcher .clickable-icon {
+  border-radius: var(--radius-s);
+}
+
+.workspace-sidedock-vault-profile > div,
+.workspace-drawer-vault-name {
+  border-radius: var(--radius-s);
+}
+
+/* Mobile has no desk to lay the page on */
+.is-mobile .workspace-split.mod-root,
+.is-mobile .workspace-split.mod-left-split,
+.is-mobile .workspace-split.mod-right-split {
+  padding: 0;
+}
+
+.is-mobile .workspace-split.mod-root .workspace-tabs,
+.is-mobile .workspace-split.mod-left-split .workspace-tabs,
+.is-mobile .workspace-split.mod-right-split .workspace-tabs,
+.is-mobile .workspace-drawer-vault-switcher {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Sidebar section headers: no rules, separation comes from spacing */
+.nav-header,
+.workspace-tab-header-container-inner {
+  border-bottom: none;
+}
+
+.view-header,
+.nav-buttons-container {
+  border-bottom: none;
+}
+
+.view-header-title {
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.workspace-leaf.mod-active .view-header-title {
+  color: var(--gr-gold);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--gr-radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(var(--gr-gold-rgb), 0.6);
+}
+
+
+/* ==========================================================================
+   06  TABS AND WORKSPACE
+   ========================================================================== */
+
+.workspace-tab-header-container {
+  border-bottom: none;
+  padding-top: 4px;
+}
+
+.workspace-tab-header {
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  border-right: none;
+}
+
+.workspace-tab-header-inner {
+  border-radius: var(--tab-radius);
+  margin: 0 2px;
+}
+
+.workspace-tab-header:hover .workspace-tab-header-inner {
+  background-color: rgba(var(--gr-gold-rgb), 0.08);
+}
+
+/* Active tab: a seated pill with a short underline instead of a hard notch */
+.workspace .mod-root .workspace-tab-header.is-active {
+  position: relative;
+}
+
+.workspace .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner {
+  background-color: rgba(var(--gr-gold-rgb), 0.1);
+}
+
+.workspace .mod-root .workspace-tab-header.is-active::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 1px;
+  height: 2px;
+  border-radius: var(--gr-radius-pill);
+  background: var(--gr-gold);
+  box-shadow: var(--gr-glow-gold);
+}
+
+.workspace .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  color: var(--gr-gold);
+  font-weight: 700;
+}
+
+.workspace-tab-header.is-active .workspace-tab-header-inner-icon {
+  color: var(--gr-gold);
+}
+
+/* Stacked tabs */
+.workspace-tabs.mod-stacked .workspace-tab-header {
+  background-color: var(--gr-panel);
+  border-left: none;
+  box-shadow: -1px 0 0 var(--gr-line);
+}
+
+.workspace-tabs.mod-stacked .workspace-tab-header.is-active {
+  background-color: var(--background-primary);
+}
+
+/* Drop zone while dragging leaves */
+.workspace-drop-overlay::before {
+  background-color: rgba(var(--gr-gold-rgb), 0.14);
+  border: 1px dashed var(--gr-gold);
+  border-radius: var(--radius-l);
+}
+
+/* Vault switcher and window title */
+.workspace-drawer-active-tab-header,
+.titlebar-text {
+  color: var(--gr-gold);
+}
+
+
+/* ==========================================================================
+   07  NAVIGATION: FILE EXPLORER, FOLDERS, TAGS, OUTLINE, BACKLINKS
+   ========================================================================== */
+
+.nav-files-container,
+.nav-folder-children {
+  font-family: var(--font-interface-theme);
+}
+
+.nav-folder-title-content,
+.nav-file-title-content {
+  letter-spacing: 0.01em;
+}
+
+/* Folder rows read as system directories */
+.nav-folder-title {
+  text-transform: uppercase;
+  font-size: calc(var(--nav-item-size) - 0.5px);
+  font-weight: 700;
+  letter-spacing: var(--gr-tracking-ui);
+  color: var(--gr-moon);
+}
+
+.nav-folder.mod-root > .nav-folder-title {
+  color: var(--gr-gold);
+  border-bottom: 1px solid var(--gr-line);
+}
+
+.nav-folder-title:hover {
+  color: var(--gr-gold);
+}
+
+/* Selected and active rows: a rounded slip with an inset gilt marker */
+.tree-item-self.is-clickable {
+  position: relative;
+  border-radius: var(--radius-m);
+  margin-right: 4px;
+}
+
+.nav-file-title.is-active::before,
+.tree-item-self.is-selected::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: var(--gr-radius-pill);
+  background: var(--gr-gold);
+  box-shadow: var(--gr-glow-gold);
+}
+
+.nav-file-title.is-active .nav-file-title-content {
+  color: var(--gr-gold);
+  font-weight: 700;
+}
+
+.tree-item-self.has-focus {
+  box-shadow: inset 0 0 0 1px var(--gr-moon);
+}
+
+/* Unsaved or renaming state */
+.nav-file-title.is-being-renamed input {
+  background-color: var(--gr-panel);
+  border: 1px solid var(--gr-gold);
+  color: var(--text-normal);
+}
+
+/* Collapse arrows */
+.tree-item-icon svg {
+  color: var(--nav-collapse-icon-color);
+}
+
+.is-collapsed > .tree-item-self .tree-item-icon svg {
+  color: var(--nav-collapse-icon-color-collapsed);
+}
+
+/* Drag target */
+.nav-file-title.is-being-dragged-over,
+.nav-folder-title.is-being-dragged-over {
+  background-color: rgba(var(--gr-gold-rgb), 0.18);
+  box-shadow: inset 0 0 0 1px var(--gr-gold);
+  border-radius: var(--radius-m);
+}
+
+/* File counts, flair, sync indicators */
+.tree-item-flair {
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  color: var(--gr-text-faint);
+  background-color: transparent;
+  border: 1px solid var(--gr-line);
+  border-radius: var(--gr-radius-pill);
+  padding: 0 7px;
+}
+
+/* Tag pane */
+.tag-pane-tag-count {
+  color: var(--gr-gold);
+  background-color: transparent;
+  border: 1px solid var(--gr-line);
+  border-radius: var(--gr-radius-pill);
+}
+
+.tag-pane-tag.is-active .tag-pane-tag-text {
+  color: var(--gr-gold);
+}
+
+/* Outline and outgoing links */
+.outline .tree-item-self,
+.outgoing-link-item {
+  border-radius: var(--radius-m);
+}
+
+.outline .tree-item-self:hover {
+  color: var(--gr-gold);
+}
+
+/* Backlinks pane headers */
+.search-result-file-title {
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  font-weight: 700;
+  color: var(--gr-moon);
+}
+
+.backlink-pane .tree-item-self:hover,
+.search-result-file-title:hover {
+  color: var(--gr-gold);
+}
+
+
+/* ==========================================================================
+   08  SEARCH AND QUICK SWITCHER
+   ========================================================================== */
+
+.search-input-container input,
+.search-input-container input:focus {
+  background-color: var(--gr-panel);
+  border: 1px solid var(--gr-line);
+  border-radius: var(--input-radius);
+  font-family: var(--font-monospace-theme);
+}
+
+.search-input-container input:focus {
+  border-color: var(--gr-gold);
+  box-shadow: var(--gr-glow-gold);
+}
+
+.search-result-file-matched-text,
+.suggestion-highlight {
+  color: #17110A;
+  background-color: var(--gr-gold);
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.search-result-file-match {
+  border-left: 2px solid var(--gr-line);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  background-color: transparent;
+}
+
+.search-result-file-match:hover {
+  border-left-color: var(--gr-gold);
+  background-color: var(--background-modifier-hover);
+}
+
+.search-result-count,
+.search-info-more-matches {
+  color: var(--gr-text-faint);
+  font-family: var(--font-monospace-theme);
+}
+
+.search-empty-state {
+  color: var(--gr-text-faint);
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+}
+
+
+/* ==========================================================================
+   09  EDITOR TYPOGRAPHY: HEADINGS, INLINE TITLE, TEXT FORMATTING
+   ========================================================================== */
+
+body {
+  --h1-color: var(--gr-gold);
+  --h2-color: var(--gr-moon);
+  --h3-color: var(--gr-text);
+  --h4-color: var(--gr-crimson);
+  --h5-color: var(--gr-heather);
+  --h6-color: var(--gr-text-dim);
+
+  --h1-size: 2.05em;
+  --h2-size: 1.6em;
+  --h3-size: 1.32em;
+  --h4-size: 1.12em;
+  --h5-size: 1em;
+  --h6-size: 0.9em;
+
+  --h1-weight: 800;
+  --h2-weight: 700;
+  --h3-weight: 700;
+  --h4-weight: 700;
+  --h5-weight: 700;
+  --h6-weight: 700;
+
+  --h1-line-height: 1.15;
+  --h2-line-height: 1.2;
+  --h3-line-height: 1.25;
+  --h4-line-height: 1.3;
+  --h5-line-height: 1.35;
+  --h6-line-height: 1.4;
+
+  --heading-spacing: calc(var(--p-spacing) * 2.2);
+  --heading-formatting: var(--gr-text-faint);
+
+  --inline-title-color: var(--gr-gold);
+  --inline-title-size: 2.3em;
+  --inline-title-weight: 800;
+  --inline-title-style: normal;
+  --inline-title-variant: normal;
+  --inline-title-line-height: 1.1;
+  --inline-title-margin-bottom: 0.4em;
+}
+
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3,
+.markdown-rendered h4,
+.markdown-rendered h5,
+.markdown-rendered h6,
+.HyperMD-header,
+.cm-header,
+.inline-title {
+  font-family: var(--font-interface-theme);
+  letter-spacing: var(--gr-tracking-display);
+}
+
+/* H1 and H2 are the engraved registers: tracked-out caps over a gilt rule.
+   Swap text-transform to none in a snippet if you prefer sentence case. */
+.markdown-rendered h1,
+.HyperMD-header-1,
+.cm-header-1,
+.inline-title {
+  text-transform: uppercase;
+}
+
+.markdown-rendered h2,
+.HyperMD-header-2,
+.cm-header-2 {
+  text-transform: uppercase;
+}
+
+.markdown-rendered h1 {
+  border-bottom: 2px solid var(--gr-gold);
+  box-shadow: 0 3px 0 -1px rgba(var(--gr-gold-rgb), 0.35);
+  padding-bottom: 0.18em;
+  text-shadow: 0 0 calc(18px * var(--gr-glow-strength))
+    rgba(var(--gr-gold-rgb), 0.35);
+}
+
+.markdown-source-view.mod-cm6 .HyperMD-header-1 {
+  border-bottom: 2px solid var(--gr-gold);
+  padding-bottom: 0.16em;
+}
+
+.markdown-rendered h2 {
+  border-bottom: 1px solid rgba(var(--gr-moon-rgb), 0.45);
+  padding-bottom: 0.12em;
+}
+
+.markdown-source-view.mod-cm6 .HyperMD-header-2 {
+  border-bottom: 1px solid rgba(var(--gr-moon-rgb), 0.45);
+  padding-bottom: 0.12em;
+}
+
+/* H3 carries a small ink lozenge instead of a rule */
+.markdown-rendered h3::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  vertical-align: middle;
+  transform: rotate(45deg);
+  background: var(--gr-oxblood);
+}
+
+.inline-title {
+  text-shadow: 0 0 calc(22px * var(--gr-glow-strength))
+    rgba(var(--gr-gold-rgb), 0.32);
+  border-bottom: 1px solid var(--gr-line);
+  padding-bottom: 0.18em;
+}
+
+/* Ornamental rule: gilt line tapering out from a centred lozenge */
+.markdown-rendered hr::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--gr-gold);
+}
+
+.markdown-rendered hr {
+  position: relative;
+  overflow: visible;
+}
+
+/* Text formatting: bold, italic, highlight, strikethrough */
+.markdown-rendered strong,
+.cm-strong {
+  color: var(--bold-color);
+  font-weight: var(--bold-weight);
+  letter-spacing: 0.01em;
+}
+
+.markdown-rendered em,
+.cm-em {
+  color: var(--italic-color);
+  font-style: italic;
+}
+
+.markdown-rendered mark,
+.cm-highlight {
+  background-color: var(--text-highlight-bg);
+  color: var(--text-normal);
+  padding: 0 3px;
+  border-radius: 3px;
+  box-shadow: inset 0 -1px 0 rgba(var(--gr-gold-rgb), 0.8);
+}
+
+.markdown-rendered del,
+.cm-strikethrough {
+  color: var(--gr-text-faint);
+  text-decoration-color: var(--gr-crimson);
+  text-decoration-thickness: 1px;
+}
+
+/* Formatting marks in Live Preview */
+.cm-formatting,
+.cm-formatting-header,
+.cm-formatting-strong,
+.cm-formatting-em,
+.cm-formatting-list,
+.cm-formatting-quote {
+  color: var(--gr-text-faint);
+  opacity: 0.75;
+}
+
+/* Selection and cursor */
+.cm-editor .cm-cursor,
+.cm-editor .cm-dropCursor {
+  border-left: 2px solid var(--gr-gold);
+  box-shadow: var(--gr-glow-gold);
+}
+
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground,
+.markdown-rendered ::selection,
+.cm-line ::selection {
+  background-color: var(--text-selection);
+}
+
+.cm-active.cm-line,
+.cm-active.HyperMD-header {
+  background-color: rgba(var(--gr-gold-rgb), 0.035);
+}
+
+/* Vim mode fat cursor, harmless if vim is off */
+.cm-fat-cursor .cm-cursor,
+.cm-animate-fat-cursor {
+  background-color: rgba(var(--gr-gold-rgb), 0.55);
+}
+
+
+/* ==========================================================================
+   10  LINKS, TAGS, FOOTNOTES
+   ========================================================================== */
+
+.markdown-rendered a.internal-link,
+.cm-hmd-internal-link .cm-underline {
+  color: var(--link-color);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(var(--gr-moon-rgb), 0.35);
+  transition: color 90ms linear, border-color 90ms linear;
+}
+
+.markdown-rendered a.internal-link:hover,
+.cm-hmd-internal-link .cm-underline:hover {
+  color: var(--gr-gold);
+  border-bottom-color: var(--gr-gold);
+  text-shadow: 0 0 calc(10px * var(--gr-glow-strength))
+    rgba(var(--gr-gold-rgb), 0.5);
+}
+
+.markdown-rendered a.internal-link.is-unresolved,
+.cm-hmd-internal-link.is-unresolved {
+  color: var(--link-unresolved-color);
+  border-bottom: 1px dashed var(--link-unresolved-decoration-color);
+}
+
+.external-link,
+.cm-url,
+.cm-link {
+  color: var(--link-external-color);
+}
+
+.external-link:hover {
+  color: var(--gr-gold);
+}
+
+/* Tags: inked marginalia, set as small rounded slips */
+.markdown-rendered a.tag,
+a.tag,
+.cm-hashtag {
+  font-family: var(--font-interface-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  border: var(--tag-border-width) solid var(--tag-border-color);
+  border-radius: var(--tag-radius);
+  transition: background-color 90ms linear, color 90ms linear;
+}
+
+.markdown-rendered a.tag:hover,
+a.tag:hover {
+  color: var(--tag-color-hover);
+  background-color: var(--tag-background-hover);
+  box-shadow: var(--gr-glow-moon);
+}
+
+/* Live Preview hashtags are split into begin and end spans */
+.cm-s-obsidian .cm-hashtag-begin,
+.cm-s-obsidian .cm-hashtag-end {
+  background-color: var(--tag-background);
+  color: var(--tag-color);
+  border-top: 1px solid var(--tag-border-color);
+  border-bottom: 1px solid var(--tag-border-color);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.cm-s-obsidian .cm-hashtag-begin {
+  border-left: 1px solid var(--tag-border-color);
+  border-radius: var(--gr-radius-pill) 0 0 var(--gr-radius-pill);
+  padding-left: 0.5em;
+}
+
+.cm-s-obsidian .cm-hashtag-end {
+  border-right: 1px solid var(--tag-border-color);
+  border-radius: 0 var(--gr-radius-pill) var(--gr-radius-pill) 0;
+  padding-right: 0.5em;
+}
+
+/* Footnotes */
+.markdown-rendered .footnote-ref a,
+.cm-footref {
+  color: var(--gr-crimson);
+  font-weight: 700;
+}
+
+.footnotes {
+  border-top: 1px solid var(--gr-line);
+  color: var(--text-muted);
+}
+
+
+/* ==========================================================================
+   11  LISTS, BLOCKQUOTES, RULES, TABLES
+   ========================================================================== */
+
+.markdown-rendered ul > li::marker,
+.markdown-rendered ol > li::marker {
+  color: var(--list-marker-color);
+  font-weight: 700;
+}
+
+.HyperMD-list-line .cm-formatting-list {
+  color: var(--list-marker-color);
+  font-weight: 700;
+}
+
+.markdown-rendered blockquote,
+.markdown-source-view.mod-cm6 .cm-blockquote {
+  border-left: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  padding-left: 1em;
+  background: linear-gradient(
+    to right,
+    rgba(var(--gr-moon-rgb), 0.06),
+    transparent 60%
+  );
+}
+
+.markdown-rendered hr,
+.cm-hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    var(--gr-gold),
+    var(--gr-crimson) 45%,
+    transparent
+  );
+  opacity: 0.7;
+}
+
+/* Tables */
+.markdown-rendered table,
+.markdown-source-view table {
+  border: 1px solid var(--gr-line);
+  border-collapse: collapse;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  font-size: 0.94em;
+}
+
+.markdown-rendered th,
+.markdown-source-view th {
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  font-family: var(--font-interface-theme);
+  border-bottom: 2px solid var(--gr-gold);
+}
+
+.markdown-rendered td,
+.markdown-source-view td {
+  border: 1px solid var(--gr-line);
+}
+
+.markdown-rendered tbody tr:hover {
+  background-color: var(--table-row-background-hover);
+}
+
+/* Table editing controls in Live Preview */
+.table-cell-wrapper.is-active,
+.table-col-active,
+.table-row-active {
+  background-color: rgba(var(--gr-gold-rgb), 0.08);
+}
+
+.table-col-drag-handle:hover,
+.table-row-drag-handle:hover {
+  background-color: var(--gr-gold);
+}
+
+
+/* ==========================================================================
+   12  CODE: INLINE, BLOCKS, SYNTAX
+   ========================================================================== */
+
+.markdown-rendered code,
+.cm-inline-code {
+  background-color: var(--code-background);
+  color: var(--gr-moon);
+  border: 1px solid var(--gr-line);
+  border-radius: var(--radius-s);
+  padding: 0.1em 0.4em;
+  font-size: var(--code-size);
+}
+
+.markdown-rendered pre {
+  background-color: var(--gr-night);
+  border: 1px solid var(--gr-line);
+  border-left: 2px solid var(--gr-gold);
+  border-radius: var(--code-radius);
+  padding: 12px 14px;
+}
+
+.markdown-rendered pre code {
+  border: none;
+  background: transparent;
+  color: var(--code-normal);
+  padding: 0;
+}
+
+.markdown-source-view.mod-cm6 .HyperMD-codeblock {
+  background-color: var(--gr-night);
+  border-left: 2px solid var(--gr-gold);
+}
+
+.markdown-source-view.mod-cm6 .HyperMD-codeblock-begin {
+  border-top: 1px solid var(--gr-line);
+}
+
+.markdown-source-view.mod-cm6 .HyperMD-codeblock-end {
+  border-bottom: 1px solid var(--gr-line);
+}
+
+/* Language label on rendered code blocks */
+.markdown-rendered pre[class*="language-"]::before,
+.markdown-rendered .code-block-flair {
+  color: var(--gr-gold);
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  opacity: 0.75;
+}
+
+.copy-code-button {
+  background-color: transparent;
+  border: 1px solid var(--gr-line);
+  color: var(--text-muted);
+  border-radius: var(--radius-s);
+}
+
+.copy-code-button:hover {
+  color: #17110A;
+  background-color: var(--gr-gold);
+}
+
+/* Prism tokens (reading view) */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata { color: var(--code-comment); font-style: italic; }
+.token.punctuation { color: var(--code-punctuation); }
+.token.property,
+.token.symbol,
+.token.attr-name { color: var(--code-property); }
+.token.tag,
+.token.selector { color: var(--code-tag); }
+.token.boolean,
+.token.number,
+.token.constant { color: var(--code-value); }
+.token.string,
+.token.char,
+.token.attr-value { color: var(--code-string); }
+.token.operator,
+.token.entity,
+.token.url { color: var(--code-operator); }
+.token.keyword,
+.token.atrule,
+.token.rule { color: var(--code-keyword); font-weight: 600; }
+.token.function,
+.token.class-name { color: var(--code-function); }
+.token.important,
+.token.bold { color: var(--code-important); font-weight: 700; }
+.token.regex,
+.token.variable { color: var(--gr-ember); }
+.token.deleted { color: var(--gr-red); }
+.token.inserted { color: var(--gr-moss); }
+
+/* CodeMirror tokens (editing view) */
+.cm-s-obsidian .cm-comment { color: var(--code-comment); font-style: italic; }
+.cm-s-obsidian .cm-keyword { color: var(--code-keyword); font-weight: 600; }
+.cm-s-obsidian .cm-string,
+.cm-s-obsidian .cm-string-2 { color: var(--code-string); }
+.cm-s-obsidian .cm-number { color: var(--code-value); }
+.cm-s-obsidian .cm-atom { color: var(--gr-ember); }
+.cm-s-obsidian .cm-def,
+.cm-s-obsidian .cm-variable-2 { color: var(--code-function); }
+.cm-s-obsidian .cm-variable,
+.cm-s-obsidian .cm-variable-3 { color: var(--code-normal); }
+.cm-s-obsidian .cm-operator { color: var(--code-operator); }
+.cm-s-obsidian .cm-property { color: var(--code-property); }
+.cm-s-obsidian .cm-tag { color: var(--code-tag); }
+.cm-s-obsidian .cm-attribute { color: var(--gr-gold); }
+.cm-s-obsidian .cm-meta { color: var(--gr-heather); }
+.cm-s-obsidian .cm-qualifier { color: var(--gr-crimson); }
+.cm-s-obsidian .cm-builtin { color: var(--gr-moon); }
+.cm-s-obsidian .cm-error { color: var(--gr-red); text-decoration: underline wavy var(--gr-red); }
+
+
+/* ==========================================================================
+   13  CALLOUTS
+   ========================================================================== */
+
+body {
+  --callout-default: var(--gr-moon-rgb);
+  --callout-info: var(--gr-moon-rgb);
+  --callout-todo: var(--gr-moon-rgb);
+  --callout-abstract: 180, 140, 216;
+  --callout-summary: 180, 140, 216;
+  --callout-tip: var(--gr-gold-rgb);
+  --callout-success: 111, 174, 124;
+  --callout-question: 180, 140, 216;
+  --callout-warning: 224, 145, 63;
+  --callout-fail: var(--gr-red-rgb);
+  --callout-error: var(--gr-red-rgb);
+  --callout-bug: var(--gr-red-rgb);
+  --callout-example: 107, 63, 160;
+  --callout-quote: 179, 166, 140;
+  --callout-important: var(--gr-gold-rgb);
+}
+
+.callout {
+  background-color: rgba(var(--callout-color), 0.07);
+  border: var(--callout-border-width) solid rgba(var(--callout-color), var(--callout-border-opacity));
+  border-left-width: 3px;
+  border-radius: var(--callout-radius);
+}
+
+.callout-title {
+  font-family: var(--font-interface-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  color: rgb(var(--callout-color));
+}
+
+.callout-icon svg {
+  color: rgb(var(--callout-color));
+}
+
+.callout-content {
+  color: var(--text-normal);
+}
+
+/* Warnings get a wax-seal weight rather than hazard stripes */
+.callout[data-callout="warning"],
+.callout[data-callout="error"],
+.callout[data-callout="fail"],
+.callout[data-callout="danger"] {
+  border-left-width: 4px;
+  box-shadow: inset 0 0 24px rgba(var(--callout-color), 0.08);
+}
+
+.callout[data-callout="quote"],
+.callout[data-callout="cite"] {
+  font-style: italic;
+}
+
+
+/* ==========================================================================
+   14  PROPERTIES / FRONTMATTER, EMBEDS, FILE HEADER
+   ========================================================================== */
+
+.metadata-container {
+  border-bottom: 1px solid var(--gr-line);
+}
+
+.metadata-property-key-input {
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  font-family: var(--font-interface-theme);
+}
+
+.metadata-property:hover .metadata-property-key-input {
+  color: var(--gr-gold);
+}
+
+.metadata-add-button {
+  color: var(--gr-moon);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+}
+
+.metadata-property[data-property-key="tags"] .multi-select-pill {
+  border-radius: var(--pill-radius);
+}
+
+/* Inline YAML block in source mode */
+.markdown-source-view .cm-hmd-frontmatter {
+  color: var(--gr-text-dim);
+  font-family: var(--font-monospace-theme);
+}
+
+.markdown-source-view .HyperMD-frontmatter {
+  background-color: rgba(var(--gr-moon-rgb), 0.04);
+}
+
+/* Embeds and transclusions */
+.markdown-embed {
+  border-left: var(--embed-border-left);
+  padding-left: 14px;
+}
+
+.markdown-embed-title {
+  color: var(--gr-heather);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+}
+
+.internal-embed .markdown-embed-link,
+.internal-embed .file-embed-link {
+  color: var(--gr-text-faint);
+}
+
+.internal-embed .markdown-embed-link:hover {
+  color: var(--gr-gold);
+}
+
+/* Block references */
+.markdown-rendered .block-language-none,
+.is-flashing {
+  background-color: rgba(var(--gr-gold-rgb), 0.2);
+}
+
+
+/* ==========================================================================
+   15  MODALS, MENUS, SUGGESTIONS, SETTINGS, NOTICES, TOOLTIPS
+   ========================================================================== */
+
+.modal,
+.prompt,
+.menu,
+.suggestion-container,
+.popover {
+  border: 1px solid var(--gr-line-hot);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l), 0 0 0 1px rgba(var(--gr-gold-rgb), 0.08);
+}
+
+.modal-bg,
+.prompt-bg {
+  background-color: var(--background-modifier-cover);
+  backdrop-filter: blur(2px);
+}
+
+.modal-title,
+.setting-item-heading .setting-item-name {
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-display);
+  color: var(--gr-gold);
+  font-weight: 800;
+}
+
+.modal-close-button:hover {
+  color: var(--gr-oxblood);
+}
+
+/* Quick switcher and command palette */
+.prompt-input,
+.prompt-input:focus {
+  background-color: var(--gr-panel);
+  border: 1px solid var(--gr-line);
+  border-radius: var(--input-radius);
+  font-family: var(--font-monospace-theme);
+  letter-spacing: 0.02em;
+}
+
+.prompt-input:focus {
+  border-color: var(--gr-gold);
+}
+
+.suggestion-item {
+  border-radius: var(--radius-m);
+  margin: 0 6px;
+}
+
+.suggestion-item.is-selected {
+  background-color: rgba(var(--gr-gold-rgb), 0.12);
+  color: var(--gr-gold);
+}
+
+.suggestion-item.is-selected .suggestion-title {
+  font-weight: 700;
+}
+
+.suggestion-hotkey,
+.suggestion-flair,
+.suggestion-aux {
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  color: var(--gr-text-faint);
+}
+
+.prompt-instructions {
+  border-top: 1px solid var(--gr-line);
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+}
+
+.prompt-instruction-command {
+  color: var(--gr-moon);
+  font-weight: 700;
+}
+
+/* Context menus */
+.menu {
+  padding: 6px;
+}
+
+.menu-item {
+  border-radius: var(--radius-s);
+}
+
+.menu-item:hover,
+.menu-item.selected {
+  background-color: rgba(var(--gr-gold-rgb), 0.12);
+  color: var(--gr-gold);
+}
+
+.menu-item.is-warning:hover {
+  background-color: rgba(var(--gr-red-rgb), 0.2);
+  color: var(--gr-red);
+}
+
+.menu-separator {
+  border-top: 1px solid var(--gr-line);
+}
+
+/* Settings */
+.vertical-tab-header {
+  border-right: 1px solid var(--gr-line);
+}
+
+.vertical-tab-header-group-title {
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  color: var(--gr-text-faint);
+  font-weight: 700;
+}
+
+.vertical-tab-nav-item {
+  border-radius: var(--radius-m);
+  margin: 1px 4px;
+}
+
+.vertical-tab-nav-item.is-active {
+  background-color: rgba(var(--gr-gold-rgb), 0.1);
+  color: var(--gr-gold);
+  font-weight: 700;
+}
+
+.setting-item {
+  border-top: 1px solid var(--gr-line);
+}
+
+.setting-item-name {
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+.setting-item-description {
+  color: var(--text-muted);
+}
+
+.community-item,
+.installed-plugins-container .setting-item {
+  border-radius: var(--radius-m);
+}
+
+/* Notices and tooltips */
+.notice {
+  background-color: var(--gr-night);
+  border: 1px solid var(--gr-gold);
+  border-left-width: 3px;
+  border-radius: var(--radius-m);
+  color: var(--text-normal);
+  box-shadow: var(--gr-glow-gold);
+  font-family: var(--font-interface-theme);
+}
+
+.tooltip {
+  border-radius: var(--radius-s);
+  border: 1px solid var(--gr-line-hot);
+  background-color: var(--gr-night);
+  color: var(--text-normal);
+  font-family: var(--font-interface-theme);
+  text-transform: uppercase;
+  font-size: var(--font-ui-smaller);
+  letter-spacing: var(--gr-tracking-ui);
+}
+
+.tooltip .tooltip-arrow {
+  border-bottom-color: var(--gr-line-hot);
+}
+
+/* Hover page preview */
+.popover.hover-popover {
+  border: 1px solid var(--gr-moon);
+  box-shadow: var(--gr-glow-moon);
+}
+
+
+/* ==========================================================================
+   16  FORM CONTROLS
+   ========================================================================== */
+
+button,
+.clickable-icon,
+input[type="button"],
+input[type="submit"] {
+  border-radius: var(--button-radius);
+  font-family: var(--font-interface-theme);
+  letter-spacing: var(--gr-tracking-ui);
+}
+
+button:not(.clickable-icon) {
+  border: 1px solid var(--gr-line-hot);
+  background-color: var(--interactive-normal);
+  text-transform: uppercase;
+  font-weight: 600;
+  transition: background-color 90ms linear, color 90ms linear;
+}
+
+button:not(.clickable-icon):hover {
+  border-color: var(--gr-gold);
+  color: var(--gr-gold);
+  background-color: var(--interactive-hover);
+}
+
+button.mod-cta,
+.mod-cta {
+  background-color: var(--gr-gold);
+  color: #17110A;
+  border: 1px solid var(--gr-gold);
+  font-weight: 700;
+  border-radius: var(--button-radius);
+}
+
+button.mod-cta:hover,
+.mod-cta:hover {
+  background-color: var(--gr-gold-hot);
+  color: #17110A;
+  box-shadow: var(--gr-glow-gold);
+}
+
+button.mod-warning {
+  background-color: var(--gr-oxblood);
+  color: #FFFFFF;
+  border-color: var(--gr-oxblood);
+}
+
+.clickable-icon:hover {
+  background-color: rgba(var(--gr-gold-rgb), 0.12);
+  color: var(--gr-gold);
+}
+
+.clickable-icon.is-active {
+  color: var(--gr-gold);
+  background-color: rgba(var(--gr-gold-rgb), 0.14);
+}
+
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+textarea,
+select,
+.dropdown {
+  border-radius: var(--input-radius);
+  border: 1px solid var(--gr-line);
+  background-color: var(--background-modifier-form-field);
+  font-family: var(--font-interface-theme);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.dropdown:focus {
+  border-color: var(--gr-gold);
+  box-shadow: var(--gr-glow-gold);
+  outline: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--gr-text-faint);
+}
+
+/* Checkboxes and task lists */
+input[type="checkbox"] {
+  border-radius: var(--checkbox-radius);
+  border: 1px solid var(--checkbox-border-color);
+  background-color: transparent;
+  transition: background-color 80ms linear, box-shadow 80ms linear;
+}
+
+input[type="checkbox"]:hover {
+  border-color: var(--gr-gold);
+}
+
+input[type="checkbox"]:checked {
+  background-color: var(--gr-gold);
+  border-color: var(--gr-gold);
+  box-shadow: var(--gr-glow-gold);
+}
+
+.markdown-rendered li.task-list-item.is-checked,
+.markdown-source-view .task-list-item.is-checked {
+  color: var(--text-faint);
+  text-decoration: line-through;
+  text-decoration-color: rgba(var(--gr-gold-rgb), 0.5);
+}
+
+/* Toggles */
+.checkbox-container {
+  border-radius: var(--gr-radius-pill);
+  background-color: var(--gr-elevated);
+  border: 1px solid var(--gr-line);
+}
+
+.checkbox-container::after {
+  border-radius: var(--gr-radius-pill);
+}
+
+.checkbox-container.is-enabled {
+  background-color: var(--gr-gold);
+  border-color: var(--gr-gold);
+}
+
+.checkbox-container.is-enabled::after {
+  background-color: #17110A;
+}
+
+/* Sliders */
+input[type="range"]::-webkit-slider-thumb {
+  border-radius: var(--gr-radius-pill);
+  background-color: var(--gr-gold);
+  border: 1px solid #17110A;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--gr-gold),
+    var(--gr-line)
+  );
+  height: 4px;
+  border-radius: var(--gr-radius-pill);
+}
+
+/* Color swatches */
+input[type="color"] {
+  border-radius: var(--radius-s);
+  border: 1px solid var(--gr-line);
+}
+
+
+/* ==========================================================================
+   17  CORE PLUGINS: GRAPH, CANVAS, BOOKMARKS, SYNC
+   ========================================================================== */
+
+.graph-view.color-fill { color: var(--graph-node); }
+.graph-view.color-fill-focused { color: var(--graph-node-focused); }
+.graph-view.color-fill-tag { color: var(--graph-node-tag); }
+.graph-view.color-fill-attachment { color: var(--graph-node-attachment); }
+.graph-view.color-fill-unresolved { color: var(--graph-node-unresolved); opacity: 0.5; }
+.graph-view.color-line { color: var(--graph-line); }
+.graph-view.color-text { color: var(--graph-text); }
+.graph-view.color-circle { color: var(--gr-gold); }
+.graph-view.color-arrow { color: var(--gr-gold); }
+
+.graph-controls {
+  background-color: var(--gr-night);
+  border: 1px solid var(--gr-line);
+  border-radius: var(--radius-l);
+}
+
+.graph-controls .setting-item {
+  border-top-color: var(--gr-line);
+}
+
+/* Canvas */
+.canvas-wrapper {
+  background-color: var(--canvas-background);
+}
+
+.canvas-node-container,
+.canvas-node-content {
+  border-radius: var(--radius-m);
+}
+
+.canvas-node.is-focused .canvas-node-container {
+  box-shadow: 0 0 0 2px var(--gr-gold), var(--gr-glow-gold);
+}
+
+.canvas-node-label {
+  color: var(--canvas-card-label-color);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  font-size: var(--font-ui-smaller);
+}
+
+.canvas-edge .canvas-path {
+  stroke: var(--gr-moon);
+}
+
+.canvas-card-menu,
+.canvas-control-item {
+  border-radius: var(--radius-m);
+  background-color: var(--gr-night);
+  border: 1px solid var(--gr-line);
+}
+
+/* Bookmarks */
+.bookmark .tree-item-self.is-active {
+  color: var(--gr-gold);
+}
+
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS: DATAVIEW, MERMAID, CHARTS, TASKS
+   ========================================================================== */
+
+/* Dataview tables inherit the core table treatment, then get a gilt header */
+.block-language-dataview table.dataview,
+.block-language-dataviewjs table.dataview,
+table.dataview {
+  border: 1px solid var(--gr-line);
+  font-size: 0.9em;
+}
+
+.block-language-dataview th,
+table.dataview th {
+  color: var(--gr-gold);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+  border-bottom: 2px solid var(--gr-gold);
+  background-color: var(--gr-panel);
+}
+
+.block-language-dataview td,
+table.dataview td {
+  border: 1px solid var(--gr-line);
+}
+
+.block-language-dataview tbody tr:hover,
+table.dataview tbody tr:hover {
+  background-color: rgba(var(--gr-moon-rgb), 0.07);
+}
+
+.dataview.small-text,
+.dataview-error-box,
+.dataview.result-group {
+  font-family: var(--font-monospace-theme);
+}
+
+.dataview-error-box,
+.dataview-error {
+  border: 1px solid var(--gr-red);
+  background-color: rgba(var(--gr-red-rgb), 0.12);
+  color: var(--gr-red);
+  border-radius: var(--radius-m);
+}
+
+.dataview.inline-field-key {
+  color: var(--gr-moon);
+  background-color: rgba(var(--gr-moon-rgb), 0.1);
+  border-radius: var(--gr-radius-pill) 0 0 var(--gr-radius-pill);
+  padding: 0 0.4em;
+}
+
+.dataview.inline-field-value {
+  color: var(--gr-gold);
+  background-color: rgba(var(--gr-gold-rgb), 0.08);
+  border-radius: 0 var(--gr-radius-pill) var(--gr-radius-pill) 0;
+  padding: 0 0.4em;
+}
+
+/* Mermaid: diagrams drawn in ink and gilt */
+.mermaid {
+  --mermaid-font: var(--font-interface-theme);
+}
+
+.mermaid .node rect,
+.mermaid .node circle,
+.mermaid .node ellipse,
+.mermaid .node polygon,
+.mermaid .node path {
+  fill: var(--gr-panel) !important;
+  stroke: var(--gr-gold) !important;
+  stroke-width: 1.2px !important;
+}
+
+.mermaid .node .label,
+.mermaid .nodeLabel,
+.mermaid .edgeLabel,
+.mermaid text {
+  fill: var(--text-normal) !important;
+  color: var(--text-normal) !important;
+  font-family: var(--font-interface-theme) !important;
+}
+
+.mermaid .edgePath .path,
+.mermaid .flowchart-link {
+  stroke: var(--gr-moon) !important;
+  stroke-width: 1.2px !important;
+}
+
+.mermaid .arrowheadPath,
+.mermaid marker path {
+  fill: var(--gr-moon) !important;
+  stroke: var(--gr-moon) !important;
+}
+
+.mermaid .edgeLabel rect,
+.mermaid .labelBkg {
+  fill: var(--gr-void) !important;
+  background-color: var(--gr-void) !important;
+  opacity: 0.9 !important;
+}
+
+.mermaid .cluster rect {
+  fill: rgba(var(--gr-moon-rgb), 0.04) !important;
+  stroke: var(--gr-line-hot) !important;
+  stroke-dasharray: 4 3 !important;
+}
+
+/* Sequence and gantt variants */
+.mermaid .actor {
+  fill: var(--gr-panel) !important;
+  stroke: var(--gr-crimson) !important;
+}
+
+.mermaid .messageLine0,
+.mermaid .messageLine1 {
+  stroke: var(--gr-gold) !important;
+}
+
+.mermaid .section0,
+.mermaid .section2 {
+  fill: rgba(var(--gr-moon-rgb), 0.08) !important;
+}
+
+.mermaid .task0,
+.mermaid .task1,
+.mermaid .task2,
+.mermaid .task3 {
+  fill: var(--gr-gold) !important;
+  stroke: var(--gr-gold-deep) !important;
+}
+
+/* Chart plugins (Chart.js canvases sit in a block container) */
+.block-language-chart,
+.block-language-chartsview {
+  background-color: var(--gr-panel);
+  border: 1px solid var(--gr-line);
+  border-left: 2px solid var(--gr-gold);
+  border-radius: var(--radius-m);
+  padding: 10px;
+}
+
+/* Tasks and kanban style plugins */
+.plugin-tasks-query-explanation,
+.tasks-count {
+  font-family: var(--font-monospace-theme);
+  color: var(--gr-text-faint);
+}
+
+.kanban-plugin__lane,
+.kanban-plugin__item {
+  border-radius: var(--radius-m) !important;
+  border-color: var(--gr-line) !important;
+}
+
+.kanban-plugin__lane-title {
+  color: var(--gr-gold);
+  text-transform: uppercase;
+  letter-spacing: var(--gr-tracking-ui);
+}
+
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+   Add these to a note's cssclasses property, or to the body via a snippet.
+   ========================================================================== */
+
+/* cssclasses: gr-candlelight  ::  a warm pool of light over the note, corners
+   pulled into shadow. Static, no animation, safe for long reading. */
+.gr-candlelight .markdown-preview-view::before,
+.gr-candlelight .markdown-source-view::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(
+      70% 55% at 50% 12%,
+      rgba(var(--gr-gold-rgb), 0.09) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      130% 110% at 50% 100%,
+      var(--gr-vignette) 0%,
+      transparent 55%
+    );
+}
+
+/* cssclasses: gr-illuminated  ::  illuminated manuscript opening. Gilt drop
+   cap on the first paragraph, reading view only. */
+.gr-illuminated .markdown-rendered > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-interface-theme);
+  font-size: 3.6em;
+  line-height: 0.78;
+  margin: 0.06em 0.1em 0 0;
+  color: var(--gr-gold);
+  text-shadow: var(--gr-glow-gold);
+}
+
+.gr-illuminated .markdown-rendered h1,
+.gr-illuminated .inline-title {
+  text-align: center;
+  border-bottom-style: double;
+  border-bottom-width: 4px;
+}
+
+/* cssclasses: gr-scriptorium ::  the whole note as a hand copied page:
+   monospace, sepia ink, wider leading */
+.gr-scriptorium .markdown-preview-view,
+.gr-scriptorium .markdown-source-view {
+  font-family: var(--font-monospace-theme);
+  color: var(--gr-text-dim);
+  line-height: 1.85;
+}
+
+/* cssclasses: gr-wide        ::  full-width note, ignores readable line length */
+.gr-wide .markdown-preview-sizer,
+.gr-wide .cm-sizer,
+.gr-wide .cm-contentContainer {
+  max-width: none !important;
+}
+
+/* body class gr-sharp        ::  squares every corner in the interface */
+body.gr-sharp {
+  --gr-round: 0;
+}
+
+/* cssclasses: gr-flat        ::  kills every glow, for long editing sessions */
+.gr-flat,
+body.gr-flat {
+  --gr-glow-strength: 0;
+}
+
+.gr-flat * {
+  text-shadow: none !important;
+}
+
+/* body class gr-no-texture   ::  removes the candlelight wash and vignette */
+body.gr-no-texture .app-container {
+  background-image: none;
+}
+
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+   ========================================================================== */
+
+:focus-visible {
+  outline: 1px solid var(--gr-gold);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  body {
+    --gr-glow-strength: 0;
+  }
+
+  .markdown-preview-view {
+    color: #000000;
+    background: #FFFFFF;
+  }
+
+  .markdown-rendered h1,
+  .markdown-rendered h2 {
+    color: #000000;
+    border-bottom-color: #000000;
+  }
+}
+
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+   Leaf gold is a fill and a rule, not a text color. On parchment it is swapped
+   for tarnished gold or sepia ink anywhere it would otherwise be set as type.
+   Placed last so class specificity wins over the shared body block.
+   ========================================================================== */
+
+.theme-light {
+  --h1-color: #2B2318;
+  --h2-color: var(--gr-moon-deep);
+  --h3-color: var(--gr-text);
+  --h4-color: var(--gr-crimson);
+  --h5-color: var(--gr-heather);
+  --h6-color: var(--gr-text-dim);
+
+  --inline-title-color: #2B2318;
+  --bold-color: var(--gr-gold-deep);
+  --italic-color: var(--gr-moon-deep);
+
+  --list-marker-color: var(--gr-gold-deep);
+  --list-marker-color-hover: #2B2318;
+
+  --nav-item-color-active: #2B2318;
+  --nav-item-color-selected: #2B2318;
+  --nav-item-background-active: rgba(var(--gr-gold-rgb), 0.45);
+  --nav-item-background-selected: rgba(var(--gr-gold-rgb), 0.45);
+
+  --tab-text-color-focused-active: #2B2318;
+  --tab-text-color-focused-active-current: #2B2318;
+  --titlebar-text-color-focused: #2B2318;
+
+  --table-header-color: var(--gr-gold-deep);
+  --tag-color: var(--gr-moon-deep);
+  --tag-color-hover: #FFFFFF;
+  --tag-background: rgba(var(--gr-moon-rgb), 0.12);
+
+  --code-function: var(--gr-gold-deep);
+  --code-string: var(--gr-moss);
+  --code-keyword: var(--gr-crimson);
+
+  --callout-tip: 107, 80, 0;
+  --callout-important: 107, 80, 0;
+  --callout-default: var(--gr-moon-rgb);
+
+  --icon-color-hover: #2B2318;
+  --icon-color-active: #2B2318;
+
+  /* Gilt is never type here. It fills, it rules, it marks. */
+  --link-color-hover: var(--gr-gold-deep);
+  --text-accent: var(--gr-gold-deep);
+  --nav-heading-color-hover: var(--gr-moon);
+  --nav-collapse-icon-color-collapsed: var(--gr-moon);
+  --list-marker-color: var(--gr-gold-rule);
+  --list-marker-color-collapsed: var(--gr-crimson);
+  --scrollbar-thumb-bg: rgba(16, 19, 25, 0.18);
+  --scrollbar-active-thumb-bg: rgba(16, 19, 25, 0.38);
+  --graph-node: var(--gr-text);
+  --graph-node-focused: var(--gr-gold-deep);
+  --graph-line: rgba(16, 19, 25, 0.22);
+  --code-value: var(--gr-ember);
+  --code-comment: var(--gr-text-faint);
+  --titlebar-text-color-highlighted: #2B2318;
+  --status-bar-text-color: var(--gr-text-dim);
+}
+
+/* Every remaining place the dark scheme paints gilt as type or as a thin
+   line. Fills keep the leaf gold, lines drop to the rule gold, type drops to
+   tarnished gold or to sepia ink. */
+.theme-light .titlebar-button:hover,
+.theme-light .tag-pane-tag.is-active .tag-pane-tag-text,
+.theme-light .bookmark .tree-item-self.is-active,
+.theme-light .metadata-property:hover .metadata-property-key-input,
+.theme-light .workspace-sidedock-vault-profile:hover,
+.theme-light .workspace-drawer-vault-switcher:hover,
+.theme-light .workspace-drawer-active-tab-header:hover {
+  color: #2B2318;
+}
+
+.theme-light .tag-pane-tag-count,
+.theme-light .dataview.inline-field-value {
+  color: var(--gr-gold-deep);
+}
+
+.theme-light .dataview.inline-field-value {
+  background-color: rgba(var(--gr-gold-rgb), 0.3);
+}
+
+.theme-light .markdown-rendered h1,
+.theme-light .markdown-source-view.mod-cm6 .HyperMD-header-1,
+.theme-light .markdown-rendered th,
+.theme-light .block-language-dataview th,
+.theme-light table.dataview th {
+  border-bottom-color: var(--gr-gold-rule);
+}
+
+.theme-light .markdown-rendered pre,
+.theme-light .markdown-source-view.mod-cm6 .HyperMD-codeblock,
+.theme-light .block-language-chart,
+.theme-light .block-language-chartsview {
+  border-left-color: var(--gr-gold-rule);
+}
+
+.theme-light .notice {
+  border-color: var(--gr-gold-rule);
+}
+
+.theme-light .nav-file-title.is-active::before,
+.theme-light .tree-item-self.is-selected::before,
+.theme-light .workspace .mod-root .workspace-tab-header.is-active::after,
+.theme-light .side-dock-ribbon-action.is-active::after,
+.theme-light .cm-editor .cm-cursor,
+.theme-light .cm-editor .cm-dropCursor {
+  background: var(--gr-gold-rule);
+  border-left-color: var(--gr-gold-rule);
+}
+
+.theme-light .markdown-rendered hr,
+.theme-light .cm-hr {
+  background: linear-gradient(
+    to right,
+    var(--gr-gold-rule),
+    var(--gr-crimson) 45%,
+    transparent
+  );
+}
+
+.theme-light .markdown-rendered h3::before {
+  background: var(--gr-crimson);
+}
+
+.theme-light .list-bullet,
+.theme-light .HyperMD-list-line .cm-formatting-list {
+  color: var(--gr-gold-rule);
+}
+
+.theme-light .markdown-rendered h1,
+.theme-light .inline-title,
+.theme-light .markdown-rendered a.internal-link:hover {
+  text-shadow: none;
+}
+
+.theme-light .markdown-rendered code,
+.theme-light .cm-inline-code {
+  color: var(--gr-moon-deep);
+}
+
+.theme-light .modal-title,
+.theme-light .setting-item-heading .setting-item-name,
+.theme-light .view-header-title,
+.theme-light .nav-folder.mod-root > .nav-folder-title,
+.theme-light .canvas-node-label,
+.theme-light .kanban-plugin__lane-title,
+.theme-light .block-language-dataview th,
+.theme-light table.dataview th,
+.theme-light .markdown-rendered th {
+  color: #2B2318;
+}
+
+.theme-light .suggestion-item.is-selected,
+.theme-light .vertical-tab-nav-item.is-active,
+.theme-light .menu-item:hover,
+.theme-light .menu-item.selected,
+.theme-light .clickable-icon:hover,
+.theme-light .side-dock-ribbon-action:hover {
+  color: #2B2318;
+  background-color: rgba(var(--gr-gold-rgb), 0.4);
+}
+
+.theme-light .nav-file-title.is-active .nav-file-title-content,
+.theme-light .workspace .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner-title,
+.theme-light .status-bar-item.mod-clickable:hover,
+.theme-light .search-result-file-title:hover,
+.theme-light .outline .tree-item-self:hover,
+.theme-light .external-link:hover,
+.theme-light .markdown-embed-link:hover {
+  color: #2B2318;
+}
+
+.theme-light .mermaid .node rect,
+.theme-light .mermaid .node circle,
+.theme-light .mermaid .node ellipse,
+.theme-light .mermaid .node polygon,
+.theme-light .mermaid .node path {
+  fill: #F6EEDC !important;
+  stroke: #2B2318 !important;
+}
+
+.theme-light .mermaid .edgePath .path,
+.theme-light .mermaid .flowchart-link {
+  stroke: var(--gr-moon-deep) !important;
+}
+
+/* The candlelight overlay needs a positioned ancestor in both schemes */
+.gr-candlelight .markdown-preview-view,
+.gr-candlelight .markdown-source-view {
+  position: relative;
+}
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 4px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 4px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* ---- end: the tab bar and the window buttons ---- */

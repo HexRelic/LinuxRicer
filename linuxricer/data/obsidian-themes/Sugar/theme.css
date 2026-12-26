@@ -1,0 +1,1028 @@
+/* ==========================================================================
+   Sugar  ::  a walk through a candy store
+   A confectioner's shopfront. Dark scheme is a chocolate night: deep brown
+   voids, cream type, glossy candy accents. Light scheme is a vanilla shop:
+   cream surfaces, chocolate ink, the same candy in the light. Chrome: a
+   sprinkle-and-vignette backdrop, a candy-stripe titlebar, a strawberry
+   focus rail, glossy-candy headings, and a horizontal rule that renders as
+   a row of wrapped candies strung across the page.
+   --------------------------------------------------------------------------
+   Structure
+     01  Fonts and global non-color tokens
+     02  Candy palette (scheme-independent)
+     03  Raw palette (dark)  ::  CHOCOLATE NIGHT
+     04  Raw palette (light) ::  VANILLA SHOP
+     05  Window chrome: titlebar, ribbon, status bar, splits, scrollbars
+     06  Backdrop: sprinkles and vignette
+     07  Tabs and workspace
+     08  Navigation
+     09  Search and quick switcher
+     10  Editor typography: headings, inline title, text formatting
+     11  Links, tags, footnotes
+     12  Lists, blockquotes, rules (candy row), tables
+     13  Code
+     14  Callouts
+     15  Properties / frontmatter, embeds, file header
+     16  Modals, menus, suggestions, settings, notices, tooltips
+     17  Form controls
+     18  Core plugins: graph, canvas, bookmarks
+     19  Community plugins: Dataview, Mermaid, charts, Kanban, Tasks
+     20  Opt-in cssclasses
+     21  Motion, focus, print
+     22  Light mode legibility overrides
+
+   No remote assets are loaded. Fonts resolve from the local system.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+   Scheme-independent only. Anything with a color goes in 03 or 04.
+   ========================================================================== */
+
+body {
+  --font-interface-theme: -apple-system, "Segoe UI", "Roboto", "Helvetica Neue",
+    "Noto Sans", sans-serif;
+  --font-text-theme: "Iowan Old Style", "Palatino Linotype", Palatino,
+    "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-monospace-theme: ui-monospace, "Cascadia Code", "SF Mono", Menlo,
+    Consolas, "Liberation Mono", monospace;
+
+  --font-text-size: 16.5px;
+  --line-height-normal: 1.62;
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12.5px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 17px;
+  --bold-weight: 700;
+
+  /* One multiplier drives every radius, so you can retune it in a snippet */
+  --sg-round: 1;
+  --radius-s: calc(5px * var(--sg-round));
+  --radius-m: calc(8px * var(--sg-round));
+  --radius-l: calc(12px * var(--sg-round));
+  --radius-xl: calc(16px * var(--sg-round));
+  --sg-radius-pill: calc(999px * var(--sg-round));
+
+  /* Architecture primitives: one rail, one stripe, one candy row */
+  --sg-hair: 1px;
+  --sg-rail: 3px;
+  --sg-stripe: 3px;
+  --sg-pane-radius: var(--radius-l);
+  --sg-pane-gap: 6px;
+
+  --input-radius: var(--radius-m);
+  --button-radius: var(--radius-m);
+  --modal-radius: var(--radius-xl);
+  --tag-radius: var(--sg-radius-pill);
+  --pill-radius: var(--sg-radius-pill);
+  --checkbox-radius: var(--radius-s);
+  --toggle-radius: var(--sg-radius-pill);
+  --code-radius: var(--radius-m);
+  --callout-radius: var(--radius-m);
+  --tab-radius: var(--radius-m);
+  --tab-radius-active: var(--radius-m);
+
+  --divider-width: 1px;
+  --divider-width-hover: 2px;
+  --file-line-width: 740px;
+  --file-margins: 32px 30px 44px 30px;
+
+  --nav-item-padding: 5px 10px 5px 14px;
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-weight-active: 700;
+
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 600;
+
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.6;
+  --callout-title-weight: 700;
+
+  --blockquote-border-thickness: 3px;
+  --hr-thickness: 2px;
+  --footnote-size: 0.85em;
+
+  /* Theme-private knobs */
+  --sg-glow-strength: 0.5;
+  --sg-tracking-ui: 0.04em;
+  --sg-tracking-display: 0.08em;
+  --sg-sprinkle-opacity: 0.5;
+  --sg-candy-row-h: 30px;
+}
+
+
+/* ==========================================================================
+   02  CANDY PALETTE (SCHEME-INDEPENDENT)
+   The six candy colors used across both schemes. Each has a fill, a deep
+   shade for text and lines, and a pale shade for washes and wrappers.
+   ========================================================================== */
+
+:root {
+  --cd-straw:      #ff5c8a;  --cd-straw-deep:  #d63d6f;  --cd-straw-pale:  #ffb3cd;
+  --cd-mint:       #4fd9a8;  --cd-mint-deep:   #2bb98a;  --cd-mint-pale:   #b3f0dc;
+  --cd-lemon:      #ffd23f;  --cd-lemon-deep:  #c99500;  --cd-lemon-pale:  #fff0b3;
+  --cd-sky:        #5cb8ff;  --cd-sky-deep:    #2f8fe0;  --cd-sky-pale:    #b3e0ff;
+  --cd-grape:      #b578f0;  --cd-grape-deep:  #8a4fd0;  --cd-grape-pale:  #dcc2f7;
+  --cd-tang:       #ff9a4d;  --cd-tang-deep:   #e07d2c;  --cd-tang-pale:   #ffd9b3;
+
+  --cd-cream:      #fff6e8;  /* vanilla cream, the light surface */
+  --cd-choc:       #2a1a12;  /* deep chocolate, the dark surface */
+  --cd-choc-rgb:   42, 26, 18;
+
+  /* The candy-stripe used on the titlebar and heading underlines */
+  --cd-stripe: repeating-linear-gradient(45deg,
+      var(--cd-straw) 0 10px,
+      var(--cd-cream) 10px 20px,
+      var(--cd-mint) 20px 30px);
+}
+
+
+/* ==========================================================================
+   03  RAW PALETTE (DARK)  ::  CHOCOLATE NIGHT
+   Dark scheme. Cream type on deep chocolate, glossy candy accents, dried
+   chocolate-brown lines. The accent is strawberry; the rest are surfaces.
+   ========================================================================== */
+
+body {
+  --background-primary: var(--cd-choc);
+  --background-primary-alt: #221408;
+  --background-secondary: #221408;
+  --background-secondary-alt: #1c100a;
+  --background-modifier-hover: rgba(255, 92, 138, 0.10);
+  --background-modifier-active: rgba(255, 92, 138, 0.16);
+  --background-modifier-active-hover: rgba(255, 92, 138, 0.22);
+  --background-modifier-selected: rgba(255, 92, 138, 0.18);
+  --background-modifier-border: #4a3020;
+  --background-modifier-cover: rgba(42, 26, 18, 0.92);
+
+  --text-normal: #f3e2c8;
+  --text-muted: #c9a982;
+  --text-faint: #9a7c5c;
+  --text-on-accent: #2a1a12;
+  --text-accent: var(--cd-straw);
+  --text-select: rgba(255, 92, 138, 0.42);
+  --text-selection: var(--text-select);
+  --text-highlight: rgba(255, 210, 63, 0.30);
+  --text-error: var(--cd-straw);
+  --text-success: var(--cd-mint);
+  --text-warning: var(--cd-lemon);
+  --text-info: var(--cd-sky);
+  --text-deleted: #9a7c5c;
+  --text-title: #f3e2c8;
+  --text-code: #f3e2c8;
+
+  --interactive-accent: var(--cd-straw);
+  --interactive-accent-hover: #ff7aa2;
+  --interactive-normal: var(--cd-straw);
+  --interactive-hover: #ff7aa2;
+  --interactive-bg: rgba(255, 92, 138, 0.12);
+  --interactive-bg-hover: rgba(255, 92, 138, 0.20);
+  --interactive-bg-active: rgba(255, 92, 138, 0.28);
+
+  --indicator-active: var(--cd-straw);
+  --indicator-inactive: #4a3020;
+
+  --link-color: var(--cd-straw);
+  --link-color-hover: #ff7aa2;
+  --link-external-color: var(--cd-sky);
+  --link-external-hover: #8fd0ff;
+  --link-visited-color: var(--cd-grape);
+  --internal-link-color: var(--cd-straw);
+  --internal-link-color-hover: #ff7aa2;
+  --link-underline: 1px;
+
+  --hr-color: #4a3020;
+  --hr-thickness: 2px;
+
+  --divider-color: #4a3020;
+  --border-color: #4a3020;
+  --border-color-hover: #6b4a30;
+  --border-width: 1px;
+  --border-radius: var(--radius-m);
+
+  --shadow-s: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-m: 0 4px 12px rgba(0, 0, 0, 0.34);
+  --shadow-l: 0 12px 32px rgba(0, 0, 0, 0.42);
+
+  --scrollbar-thumb-bg: #4a3020;
+  --scrollbar-thumb-bg-active: #6b4a30;
+  --scrollbar-thumb-bg-hover: #6b4a30;
+  --scrollbar-active-thumb-bg: #6b4a30;
+  --scrollbar-bg: transparent;
+
+  --font-family: var(--font-interface-theme);
+  --font-interface: var(--font-interface-theme);
+  --font-text: var(--font-text-theme);
+  --font-monospace: var(--font-monospace-theme);
+  --font-title: var(--font-text-theme);
+  --font-title-size: 1.6em;
+  --font-monospace-size: 0.9em;
+  --heading-scale: 1.3;
+  --line-height: 1.62;
+
+  --motion-duration: 0.12s;
+  --motion-ease: ease-in-out;
+
+  /* scheme-local candy tokens (text/line tones for the dark room) */
+  --cd-ink: #f3e2c8;
+  --cd-ink-muted: #c9a982;
+  --cd-ink-faint: #9a7c5c;
+  --cd-line: #4a3020;
+  --cd-line-hover: #6b4a30;
+  --cd-shadow: rgba(0, 0, 0, 0.42);
+  --cd-shadow-soft: rgba(107, 66, 38, 0.20);
+  --cd-accent: var(--cd-straw);
+  --cd-accent-hot: #ff7aa2;
+  --cd-accent-deep: var(--cd-straw-deep);
+  --cd-accent-rgb: 255, 92, 138;
+
+  /* Code block: a wrapped toffee on the counter */
+  --sg-code-bg: var(--background-secondary-alt);
+  --sg-code-sheen: rgba(255, 255, 255, 0.16);
+  --sg-code-sheen-2: rgba(255, 255, 255, 0.04);
+  --sg-code-frame: rgba(255, 255, 255, 0.10);
+  --sg-code-shadow: rgba(0, 0, 0, 0.42);
+  --sg-code-inner: rgba(0, 0, 0, 0.18);
+
+  /* Muted code-token ramp (dark room): the candy hue is reserved for the
+     block's perimeter stripe; the code body reads in a warm monochrome so
+     only the frame carries colour. Tune the whole ramp from here. */
+  --cd-code-keyword:  #f2d79a;
+  --cd-code-string:   #dcc49a;
+  --cd-code-function: #e6cfa8;
+  --cd-code-number:   #d4ba8c;
+  --cd-code-operator: #c0a684;
+  --cd-code-property: #d4ba8c;
+  --cd-code-constant: #d4ba8c;
+  --cd-code-tag:      #e2c9a0;
+  --cd-code-error:    #cf6b7a;
+}
+
+
+/* ==========================================================================
+   04  RAW PALETTE (LIGHT)  ::  VANILLA SHOP
+   Light scheme. Chocolate ink on vanilla cream, the same candies in the
+   light, dried-caramel lines. Placed last so .theme-light wins.
+   ========================================================================== */
+
+.theme-light {
+  --background-primary: var(--cd-cream);
+  --background-primary-alt: #fbeadb;
+  --background-secondary: #fbeadb;
+  --background-secondary-alt: #f6e2c8;
+  --background-modifier-hover: rgba(255, 92, 138, 0.10);
+  --background-modifier-active: rgba(255, 92, 138, 0.16);
+  --background-modifier-active-hover: rgba(255, 92, 138, 0.22);
+  --background-modifier-selected: rgba(255, 92, 138, 0.18);
+  --background-modifier-border: #e8cfa8;
+  --background-modifier-cover: rgba(255, 246, 232, 0.92);
+
+  --text-normal: #4a2c1a;
+  --text-muted: #8a6a4f;
+  --text-faint: #b39a82;
+  --text-on-accent: #fff6e8;
+  --text-accent: var(--cd-straw-deep);
+  --text-select: rgba(255, 92, 138, 0.30);
+  --text-selection: var(--text-select);
+  --text-highlight: rgba(255, 210, 63, 0.40);
+  --text-error: var(--cd-straw-deep);
+  --text-success: var(--cd-mint-deep);
+  --text-warning: var(--cd-lemon-deep);
+  --text-info: var(--cd-sky-deep);
+  --text-deleted: #b39a82;
+  --text-title: #4a2c1a;
+  --text-code: #4a2c1a;
+
+  --interactive-accent: var(--cd-straw);
+  --interactive-accent-hover: #ff7aa2;
+  --interactive-normal: var(--cd-straw);
+  --interactive-hover: #ff7aa2;
+  --interactive-bg: rgba(255, 92, 138, 0.12);
+  --interactive-bg-hover: rgba(255, 92, 138, 0.20);
+  --interactive-bg-active: rgba(255, 92, 138, 0.28);
+
+  --indicator-active: var(--cd-straw);
+  --indicator-inactive: #e8cfa8;
+
+  --link-color: var(--cd-straw-deep);
+  --link-color-hover: var(--cd-straw);
+  --link-external-color: var(--cd-sky-deep);
+  --link-external-hover: var(--cd-sky);
+  --link-visited-color: var(--cd-grape-deep);
+  --internal-link-color: var(--cd-straw-deep);
+  --internal-link-color-hover: var(--cd-straw);
+
+  --hr-color: #e8cfa8;
+
+  --divider-color: #e8cfa8;
+  --border-color: #e8cfa8;
+  --border-color-hover: #d8b98a;
+
+  --shadow-s: 0 1px 2px rgba(107, 66, 38, 0.10);
+  --shadow-m: 0 4px 12px rgba(107, 66, 38, 0.12);
+  --shadow-l: 0 12px 32px rgba(107, 66, 38, 0.16);
+
+  --scrollbar-thumb-bg: #d8b98a;
+  --scrollbar-thumb-bg-active: #c9a982;
+  --scrollbar-thumb-bg-hover: #c9a982;
+  --scrollbar-active-thumb-bg: #c9a982;
+
+  /* scheme-local candy tokens (text/line tones for the light room) */
+  --cd-ink: #4a2c1a;
+  --cd-ink-muted: #8a6a4f;
+  --cd-ink-faint: #b39a82;
+  --cd-line: #e8cfa8;
+  --cd-line-hover: #d8b98a;
+  --cd-shadow: rgba(107, 66, 38, 0.16);
+  --cd-shadow-soft: rgba(107, 66, 38, 0.18);
+  --cd-accent: var(--cd-straw);
+  --cd-accent-hot: var(--cd-straw);
+  --cd-accent-deep: var(--cd-straw-deep);
+  --cd-accent-rgb: 255, 92, 138;
+
+  /* Code block: a wrapped toffee on the counter */
+  --sg-code-bg: var(--background-secondary-alt);
+  --sg-code-sheen: rgba(255, 255, 255, 0.50);
+  --sg-code-sheen-2: rgba(255, 255, 255, 0.12);
+  --sg-code-frame: rgba(107, 66, 38, 0.16);
+  --sg-code-shadow: rgba(107, 66, 38, 0.20);
+  --sg-code-inner: rgba(107, 66, 38, 0.10);
+
+  /* Muted code-token ramp (light room): warm monochrome on the cream counter. */
+  --cd-code-keyword:  #9c4a1a;
+  --cd-code-string:   #7a6a3a;
+  --cd-code-function: #8a5a2a;
+  --cd-code-number:   #8a6a3a;
+  --cd-code-operator: #7a6a5a;
+  --cd-code-property: #8a6a3a;
+  --cd-code-constant: #8a6a3a;
+  --cd-code-tag:      #8a5a2a;
+  --cd-code-error:    #b03a2a;
+}
+
+
+/* ==========================================================================
+   05  WINDOW CHROME
+   A shopfront: a candy-stripe line under the titlebar, a strawberry focus
+   rail on the active pane, dimmed edgeless sidebars.
+   ========================================================================== */
+
+.app-container {
+  background-color: var(--background-primary);
+  background-image:
+    radial-gradient(ellipse 60% 40% at 12% 8%, rgba(var(--cd-accent-rgb), 0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 35% at 88% 92%, rgba(79, 217, 168, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 30% 20% at 50% 50%, rgba(255, 210, 63, 0.05) 0%, transparent 70%);
+  background-attachment: fixed;
+}
+
+/* Titlebar: a thin candy-stripe line along its bottom edge */
+.titlebar {
+  background-color: var(--background-primary-alt);
+  background-image: var(--cd-stripe);
+  background-size: 100% var(--sg-stripe);
+  background-position: bottom;
+  background-repeat: no-repeat;
+  border-bottom: var(--sg-hair) solid var(--cd-line);
+}
+.titlebar-inner { color: var(--text-muted); }
+.titlebar-inner.is-focused { color: var(--text-normal); }
+
+/* Ribbon */
+.side-bar .ribbon { background-color: var(--background-primary-alt); }
+.ribbon .clickable-icon { color: var(--text-muted); }
+.ribbon .clickable-icon:hover { color: var(--text-normal); }
+.ribbon .clickable-icon.is-active {
+  color: var(--cd-accent);
+  filter: drop-shadow(0 0 4px rgba(var(--cd-accent-rgb), calc(0.5 * var(--sg-glow-strength))));
+}
+
+/* Status bar */
+.status-bar {
+  background-color: var(--background-primary-alt);
+  border-top: var(--sg-hair) solid var(--cd-line);
+  color: var(--text-muted);
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  letter-spacing: var(--sg-tracking-ui);
+}
+
+/* Splits: recessed shelves. Sidebars dimmed, note pane the lit surface */
+.workspace-split.mod-root { padding: 0 var(--sg-pane-gap) var(--sg-pane-gap) 0; }
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+  background-color: var(--background-primary-alt);
+  border-right: var(--divider-width) solid var(--divider-color);
+}
+.workspace-split.mod-right-split { border-right: none; border-left: var(--divider-width) solid var(--divider-color); }
+.workspace-leaf-content[data-type="markdown"] { background-color: var(--background-primary); }
+
+/* Focus: a 3px strawberry rail on the left edge of the active pane */
+.workspace-leaf.mod-active > .workspace-leaf-content { border-left: var(--sg-rail) solid var(--cd-accent); }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-bg); }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb-bg); border-radius: var(--radius-s); }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-active-thumb-bg); }
+.workspace-tab-header-container { border-color: var(--divider-color); }
+
+
+/* ==========================================================================
+   06  BACKDROP: SPRINKLES AND VIGNETTE
+   A light dusting of candy sprinkles behind everything, plus a soft vignette
+   so the note pane reads as the lit counter. Fixed, so it does not scroll.
+   ========================================================================== */
+
+.app-container::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle 2px at 12% 18%, var(--cd-straw) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 30% 72%, var(--cd-mint) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 48% 28%, var(--cd-lemon) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 66% 82%, var(--cd-sky) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 82% 22%, var(--cd-grape) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 90% 62%, var(--cd-tang) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 22% 90%, var(--cd-sky) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 58% 92%, var(--cd-straw) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 8% 58%, var(--cd-grape) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 74% 44%, var(--cd-mint) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 40% 60%, var(--cd-tang) 0%, transparent 1.6px),
+    radial-gradient(circle 2px at 92% 88%, var(--cd-lemon) 0%, transparent 1.6px);
+  opacity: var(--sg-sprinkle-opacity);
+}
+
+.app-container::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 52%, var(--cd-shadow) 100%);
+}
+.theme-light .app-container::after {
+  background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 52%, rgba(107, 66, 38, 0.14) 100%);
+}
+
+
+/* ==========================================================================
+   07  TABS AND WORKSPACE
+   Active tab: a strawberry rail on top, lit background.
+   ========================================================================== */
+
+.workspace-tab-header-active { color: var(--text-normal); }
+.tab-tab .tab-title { color: var(--text-muted); }
+.tab-tab .tab-title.is-active { color: var(--text-normal); }
+.workspace-tab-header-active {
+  background-color: var(--background-primary);
+  box-shadow: inset 0 var(--sg-rail) 0 var(--cd-accent);
+}
+.tab-header-nav { display: none; }
+
+
+/* ==========================================================================
+   08  NAVIGATION
+   File explorer, folders, tags, outline, backlinks. Active item: a
+   strawberry rail and a candy wash.
+   ========================================================================== */
+
+.nav-header { color: var(--text-faint); letter-spacing: var(--sg-tracking-ui); }
+.nav-item { color: var(--text-muted); padding: var(--nav-item-padding); border-radius: var(--radius-s); }
+.nav-item:hover { color: var(--text-normal); background-color: var(--background-modifier-hover); }
+.nav-item.is-active { color: var(--text-normal); background-color: var(--background-modifier-selected); }
+.nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: var(--sg-rail);
+  border-radius: var(--sg-radius-pill);
+  background: var(--cd-accent);
+}
+.nav-item.is-active > .nav-item-title { font-weight: var(--nav-item-weight-active); }
+.nav-file-title { color: var(--text-normal); }
+.nav-folder-title { color: var(--text-muted); }
+.tag-pane-item-count, .nav-link-title { color: var(--text-muted); }
+
+
+/* ==========================================================================
+   09  SEARCH AND QUICK SWITCHER
+   ========================================================================== */
+
+.modal, .modal-bg, .suggestion-container { background-color: var(--background-secondary); }
+.modal { border-radius: var(--modal-radius); box-shadow: var(--shadow-l); }
+.modal-title { font-family: var(--font-text-theme); color: var(--text-normal); }
+.modal-close-button { color: var(--text-muted); }
+.modal-close-button:hover { color: var(--text-normal); }
+.modal-button { background-color: var(--background-secondary-alt); color: var(--text-normal); border: var(--sg-hair) solid var(--cd-line); border-radius: var(--button-radius); }
+.modal-button:hover { background-color: var(--background-modifier-hover); }
+.modal-button-default { background-color: var(--cd-accent); color: var(--text-on-accent); border-color: transparent; }
+.modal-button-default:hover { background-color: var(--cd-accent-hot); }
+
+.query-container .query-input { background-color: var(--background-primary); color: var(--text-normal); border: var(--sg-hair) solid var(--cd-line); border-radius: var(--input-radius); }
+.suggestion-item { color: var(--text-muted); }
+.suggestion-item.is-selected { background-color: var(--background-modifier-selected); color: var(--text-normal); }
+.suggestion-item.is-highlighted { color: var(--cd-accent); }
+
+
+/* ==========================================================================
+   10  EDITOR TYPOGRAPHY
+   Serif manuscript face, small caps, tracked out. A candy-stripe bar under
+   H1 and H2, fading at the ends like a shop awning.
+   ========================================================================== */
+
+.markdown-preview-view, .cm-editor {
+  font-family: var(--font-text-theme);
+  font-size: var(--font-text-size);
+  line-height: var(--line-height-normal);
+  color: var(--text-normal);
+}
+
+.inline-title {
+  color: var(--text-title);
+  font-family: var(--font-text-theme);
+  font-size: var(--font-title-size);
+  font-weight: var(--bold-weight);
+  font-variant: small-caps;
+  letter-spacing: var(--sg-tracking-display);
+}
+
+.markdown-preview-view h1, .markdown-preview-view h2, .markdown-preview-view h3,
+.markdown-preview-view h4, .markdown-preview-view h5, .markdown-preview-view h6 {
+  font-family: var(--font-text-theme);
+  font-variant: small-caps;
+  letter-spacing: var(--sg-tracking-display);
+  color: var(--cd-ink);
+  font-weight: var(--bold-weight);
+}
+.markdown-preview-view h1 { color: var(--cd-accent-deep); }
+.markdown-preview-view h2 { color: var(--cd-ink); }
+
+/* Candy-stripe bar under H1 and H2, fading at the ends. Pseudo-element, so it
+   does not move the text cursor. */
+.markdown-preview-view h1::after, .markdown-preview-view h2::after {
+  content: "";
+  display: block;
+  width: 140px;
+  height: 6px;
+  margin: 6px auto 0;
+  background: var(--cd-stripe);
+  border-radius: var(--sg-radius-pill);
+  -webkit-mask: linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask: linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+.cm-header-1, .cm-header-2, .cm-header-3, .cm-header-4, .cm-header-5, .cm-header-6 {
+  font-family: var(--font-text-theme);
+  font-variant: small-caps;
+  letter-spacing: var(--sg-tracking-display);
+  font-weight: var(--bold-weight);
+  color: var(--cd-ink);
+}
+.cm-header-1 { color: var(--cd-accent-deep); }
+.cm-header-1::after, .cm-header-2::after {
+  content: "";
+  display: block;
+  width: 140px;
+  height: 6px;
+  margin: 6px auto 0;
+  background: var(--cd-stripe);
+  border-radius: var(--sg-radius-pill);
+  -webkit-mask: linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask: linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+.markdown-preview-view strong, .cm-strong { color: var(--cd-ink); font-weight: var(--bold-weight); }
+.markdown-preview-view em, .cm-emphasis { color: var(--cd-ink-muted); font-style: italic; }
+.markdown-preview-view s, .cm-strikethrough { color: var(--cd-ink-faint); text-decoration: line-through; text-decoration-color: var(--cd-line-hover); }
+.markdown-preview-view mark, .cm-highlight { background-color: var(--text-highlight); color: var(--cd-ink); border-radius: 2px; padding: 0 2px; }
+
+/* Caret and selection: candy */
+.cm-cursor, .cm-dropCursor { border-left-color: var(--cd-accent); }
+::selection { background-color: var(--text-selection); }
+.cm-editor ::selection, .markdown-preview-view ::selection { background-color: var(--text-selection); }
+
+
+/* ==========================================================================
+   11  LINKS, TAGS, FOOTNOTES
+   ========================================================================== */
+
+.markdown-preview-view a.internal-link { color: var(--internal-link-color); }
+.markdown-preview-view a.internal-link:hover { color: var(--internal-link-color-hover); text-decoration: underline; }
+.markdown-preview-view a.external-link { color: var(--link-external-color); }
+.markdown-preview-view a.external-link:hover { color: var(--link-external-hover); text-decoration: underline; }
+.cm-link, .cm-formatting-link { color: var(--internal-link-color); }
+
+.tag { color: var(--cd-grape); background-color: rgba(181, 120, 240, 0.14); border-radius: var(--tag-radius); padding: 1px 7px; }
+.tag:hover { color: var(--cd-grape-deep); background-color: rgba(181, 120, 240, 0.24); }
+.cm-tag { color: var(--cd-code-tag); }
+
+.footnote-ref { color: var(--cd-accent); }
+.footnotes { font-size: var(--footnote-size); color: var(--text-muted); }
+
+
+/* ==========================================================================
+   12  LISTS, BLOCKQUOTES, RULES (CANDY ROW), TABLES
+   ========================================================================== */
+
+.markdown-preview-view ul, .markdown-preview-view ol, .cm-list { padding-left: 1.4em; }
+.markdown-preview-view li > p { margin: 0.2em 0; }
+.markdown-preview-view ul ul, .markdown-preview-view ol ol, .markdown-preview-view ul ol, .markdown-preview-view ol ul { margin: 0.2em 0; }
+.markdown-preview-view .list-bullet { color: var(--cd-accent); }
+.markdown-preview-view .list-bullet::before { content: "\25CF"; color: var(--cd-accent); }
+.markdown-preview-view .task-list-item > .task-list-marker::before { content: "\25CB"; color: var(--cd-ink-faint); }
+.markdown-preview-view .task-list-item.is-checked > .task-list-marker::before, .markdown-preview-view .task-list-item.is-completed > .task-list-marker::before { content: "\2713"; color: var(--cd-mint-deep); }
+
+.markdown-preview-view blockquote, .cm-quote {
+  border-left: var(--blockquote-border-thickness) solid var(--cd-line-hover);
+  background-color: rgba(var(--cd-accent-rgb), 0.06);
+  color: var(--cd-ink-muted);
+  font-style: italic;
+  padding: 4px 12px;
+  margin: 8px 0;
+}
+
+/* Rules: a centered string of five glossy wrapped candies. Each candy is a
+   fixed-size cluster of radial gradients (a soft shadow, the crimped wrapper
+   that peeks past the body, two twist knots at the ends, the glossy body, and
+   a white gleam) so it keeps the same proportion at any note width. The five
+   candies sit on slightly different baselines so the row reads as a hand-
+   strung string of sweets, not a stamp. Positions are calc() off 50% so the
+   knots stay glued to each wrapper's ends; every radius is a fixed px, never
+   a % of the rule width, so nothing stretches. Pure CSS, no assets; the wet
+   glow is a drop-shadow of the candies' own alpha. Reading view renders the
+   <hr> inside .markdown-rendered and live preview nests it in .cm-line.hr,
+   so both DOM paths are targeted (the flat default line is killed with
+   border: 0). */
+.markdown-preview-view .markdown-rendered hr, .markdown-rendered hr, .cm-line.hr hr, .cm-hr {
+  border: 0;
+  height: var(--sg-candy-row-h);
+  margin: 18px 0;
+  filter: drop-shadow(0 1px 2px rgba(107, 66, 38, 0.28));
+  background:
+    /* strawberry (left) */
+    radial-gradient(ellipse 4px 2px at calc(50% - 84px) 12px, rgba(255, 255, 255, 0.85) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 13px 6px at calc(50% - 80px) 14px, var(--cd-straw-pale) 0%, var(--cd-straw) 45%, var(--cd-straw-deep) 80%, transparent 82%) no-repeat,
+    radial-gradient(ellipse 3px 2px at calc(50% - 97px) 14px, var(--cd-straw-deep) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 3px 2px at calc(50% - 63px) 14px, var(--cd-straw-deep) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 18px 4px at calc(50% - 80px) 14px, var(--cd-straw-pale) 0%, var(--cd-straw-pale) 55%, transparent 72%) no-repeat,
+    radial-gradient(ellipse 15px 2.5px at calc(50% - 80px) 20px, var(--cd-shadow-soft) 0%, transparent 70%) no-repeat,
+    /* mint */
+    radial-gradient(ellipse 4px 2px at calc(50% - 44px) 15px, rgba(255, 255, 255, 0.85) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 13px 6px at calc(50% - 40px) 17px, var(--cd-mint-pale) 0%, var(--cd-mint) 45%, var(--cd-mint-deep) 80%, transparent 82%) no-repeat,
+    radial-gradient(ellipse 3px 2px at calc(50% - 57px) 17px, var(--cd-mint-deep) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 3px 2px at calc(50% - 23px) 17px, var(--cd-mint-deep) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 18px 4px at calc(50% - 40px) 17px, var(--cd-mint-pale) 0%, var(--cd-mint-pale) 55%, transparent 72%) no-repeat,
+    radial-gradient(ellipse 15px 2.5px at calc(50% - 40px) 23px, var(--cd-shadow-soft) 0%, transparent 70%) no-repeat,
+    /* lemon (center) */
+    radial-gradient(ellipse 4px 2px at calc(50% - 4px) 11px, rgba(255, 255, 255, 0.85) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 13px 6px at 50% 13px, var(--cd-lemon-pale) 0%, var(--cd-lemon) 45%, var(--cd-lemon-deep) 80%, transparent 82%) no-repeat,
+    radial-gradient(ellipse 3px 2px at calc(50% - 17px) 13px, var(--cd-lemon-deep) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 3px 2px at calc(50% + 17px) 13px, var(--cd-lemon-deep) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 18px 4px at 50% 13px, var(--cd-lemon-pale) 0%, var(--cd-lemon-pale) 55%, transparent 72%) no-repeat,
+    radial-gradient(ellipse 15px 2.5px at 50% 19px, var(--cd-shadow-soft) 0%, transparent 70%) no-repeat,
+    /* sky */
+    radial-gradient(ellipse 4px 2px at calc(50% + 36px) 15px, rgba(255, 255, 255, 0.85) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 13px 6px at calc(50% + 40px) 17px, var(--cd-sky-pale) 0%, var(--cd-sky) 45%, var(--cd-sky-deep) 80%, transparent 82%) no-repeat,
+    radial-gradient(ellipse 3px 2px at calc(50% + 23px) 17px, var(--cd-sky-deep) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 3px 2px at calc(50% + 57px) 17px, var(--cd-sky-deep) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 18px 4px at calc(50% + 40px) 17px, var(--cd-sky-pale) 0%, var(--cd-sky-pale) 55%, transparent 72%) no-repeat,
+    radial-gradient(ellipse 15px 2.5px at calc(50% + 40px) 23px, var(--cd-shadow-soft) 0%, transparent 70%) no-repeat,
+    /* grape (right) */
+    radial-gradient(ellipse 4px 2px at calc(50% + 76px) 13px, rgba(255, 255, 255, 0.85) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 13px 6px at calc(50% + 80px) 15px, var(--cd-grape-pale) 0%, var(--cd-grape) 45%, var(--cd-grape-deep) 80%, transparent 82%) no-repeat,
+    radial-gradient(ellipse 3px 2px at calc(50% + 63px) 15px, var(--cd-grape-deep) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 3px 2px at calc(50% + 97px) 15px, var(--cd-grape-deep) 0%, transparent 70%) no-repeat,
+    radial-gradient(ellipse 18px 4px at calc(50% + 80px) 15px, var(--cd-grape-pale) 0%, var(--cd-grape-pale) 55%, transparent 72%) no-repeat,
+    radial-gradient(ellipse 15px 2.5px at calc(50% + 80px) 21px, var(--cd-shadow-soft) 0%, transparent 70%) no-repeat;
+}
+
+/* Tables */
+.markdown-preview-view table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.95em; }
+.markdown-preview-view th { background-color: var(--background-secondary-alt); color: var(--cd-ink); font-weight: var(--bold-weight); text-align: left; padding: 8px 12px; border: var(--sg-hair) solid var(--cd-line); }
+.markdown-preview-view td { padding: 6px 12px; border: var(--sg-hair) solid var(--cd-line); }
+.markdown-preview-view tr:nth-child(even) td { background-color: rgba(var(--cd-accent-rgb), 0.05); }
+.markdown-preview-view tr:hover td { background-color: var(--background-modifier-hover); }
+
+
+/* ==========================================================================
+   13  CODE: INLINE, BLOCKS, SYNTAX
+   Inline code: a glossy candy pill. Blocks: a wrapped toffee -- a solid,
+   glossy body the code always reads on, wrapped in the theme's candy stripe,
+   with a wet sheen and a soft shadow so the sweet sits on the counter. The
+   candy wears on the wrapper and the gloss, never under a glyph, so code
+   stays crisp in both schemes. Pure CSS, no assets.
+   ========================================================================== */
+
+/* Inline code: a little glossy candy pill. Scoped to :not(pre) so the <code>
+   inside a block keeps the panel's own background. */
+.markdown-preview-view :not(pre) > code, .cm-inline-code {
+  font-family: var(--font-monospace-theme);
+  font-size: 0.88em;
+  background-color: rgba(var(--cd-accent-rgb), 0.12);
+  color: var(--cd-ink);
+  border: 1px solid rgba(var(--cd-accent-rgb), 0.28);
+  border-radius: 6px;
+  padding: 1px 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Reset the <code> that lives inside a block so it doesn't double the pill */
+.markdown-preview-view pre > code {
+  background: none; border: 0; padding: 0; margin: 0; box-shadow: none;
+  font-size: inherit; color: var(--cd-ink);
+}
+
+/* The wrapped toffee: ONE solid, glossy body the code can always be read on.
+   A wet sheen runs down the top (a monochrome highlight, never a multicolour
+   wash), the theme's candy stripe wears as a thin ring hugging the rounded
+   corners, and a soft shadow sets the sweet on the counter. Nothing
+   multicolour sits behind a glyph, so code stays crisp. */
+.markdown-preview-view pre, .cm-editor .HyperMD-codeblock {
+  position: relative;
+  /* Marzipan code card: pale almond surface with dark chocolate ink and a
+     warm-dark token ramp. Scoped here so the rest of the theme keeps its
+     own inks; the candy stripe is gone, this is the whole story now. */
+  --cd-marzipan: #f1e5c9;
+  --cd-ink: #3a2418;
+  --cd-ink-muted: #6a5540;
+  --cd-ink-faint: #8a7358;
+  --sg-code-frame: rgba(74, 44, 26, 0.28);
+  --cd-code-keyword:  #8a4a1a;
+  --cd-code-string:   #5a4a20;
+  --cd-code-function: #3a2418;
+  --cd-code-number:   #6a4a2a;
+  --cd-code-operator: #5a4a3a;
+  --cd-code-property: #4a3a28;
+  --cd-code-constant: #5a3a20;
+  --cd-code-tag:      #7a3a2a;
+  --cd-code-error:    #c03030;
+  background-color: var(--cd-marzipan);
+  background-image: linear-gradient(180deg, var(--sg-code-sheen) 0%, var(--sg-code-sheen-2) 16%, transparent 38%);
+  border-radius: var(--radius-l);
+  padding: 16px 18px;
+  margin: 16px 0;
+  font-family: var(--font-monospace-theme);
+  font-size: 0.9em;
+  line-height: 1.55;
+  overflow-x: auto;
+  border: 1px solid var(--sg-code-frame);
+  box-shadow:
+    0 6px 18px var(--sg-code-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -3px 8px var(--sg-code-inner);
+}
+
+/* Copy button (when present) as a little candy tag */
+.markdown-preview-view .copy-code-button, .cm-editor .copy-code-button {
+  background-color: rgba(var(--cd-accent-rgb), 0.14);
+  color: var(--cd-ink);
+  border: 1px solid rgba(var(--cd-accent-rgb), 0.30);
+  border-radius: 6px;
+}
+
+/* --- Syntax tokens: editor (CodeMirror) --- */
+.cm-keyword, .cm-keyword-1 { color: var(--cd-code-keyword); }
+.cm-string, .cm-string-2 { color: var(--cd-code-string); }
+.cm-comment { color: var(--cd-ink-faint); font-style: italic; }
+.cm-function, .cm-qualifier { color: var(--cd-code-function); }
+.cm-number, .cm-numeric-literal { color: var(--cd-code-number); }
+.cm-operator { color: var(--cd-code-operator); }
+.cm-property, .cm-attribute { color: var(--cd-code-property); }
+.cm-constant, .cm-bool { color: var(--cd-code-constant); }
+.cm-variable { color: var(--cd-ink); }
+.cm-tag { color: var(--cd-code-tag); }
+.cm-error { color: var(--cd-code-error); }
+
+/* --- Syntax tokens: reading view (Prism) --- */
+.token { color: var(--cd-ink); }
+.token.keyword, .token.important { color: var(--cd-code-keyword); }
+.token.string, .token.char { color: var(--cd-code-string); }
+.token.comment, .token.prolog, .token.doctype, .token.cdata {
+  color: var(--cd-ink-faint); font-style: italic;
+}
+.token.function, .token.builtin, .token.class-name { color: var(--cd-code-function); }
+.token.number, .token.constant, .token.boolean, .token.symbol { color: var(--cd-code-number); }
+.token.operator, .token.entity { color: var(--cd-code-operator); }
+.token.property, .token.attr-name, .token.attr-value, .token.unit { color: var(--cd-code-property); }
+.token.tag, .token.selector, .token.namespace { color: var(--cd-code-tag); }
+.token.punctuation { color: var(--cd-ink-muted); }
+.token.error, .token.invalid { color: var(--cd-code-error); }
+
+
+/* ==========================================================================
+   14  PROPERTIES / FRONTMATTER, EMBEDS, FILE HEADER
+   ========================================================================== */
+
+.metadata-container { border-bottom: var(--sg-hair) solid var(--cd-line); margin-bottom: 16px; }
+.metadata-container.is-rendered { background-color: var(--background-secondary-alt); border-radius: var(--code-radius); padding: 10px 12px; }
+.property-item { color: var(--text-muted); }
+.property-item-key { color: var(--cd-grape); }
+.property-item-value { color: var(--cd-ink); }
+
+.file-header { border-bottom: var(--sg-hair) solid var(--cd-line); margin-bottom: 16px; }
+.file-header-attachment { color: var(--text-muted); }
+
+.markdown-embed, .file-embed, .internal-embed { border-radius: var(--code-radius); border: var(--sg-hair) solid var(--cd-line); margin: 12px 0; }
+.markdown-embed { background-color: rgba(var(--cd-accent-rgb), 0.04); border-left: 3px solid var(--cd-accent); }
+.markdown-embed-title { color: var(--cd-accent-deep); font-weight: var(--bold-weight); }
+
+
+/* ==========================================================================
+   15  MODALS, MENUS, SUGGESTIONS, SETTINGS, NOTICES, TOOLTIPS
+   ========================================================================== */
+
+.menu, .menu-container { background-color: var(--background-secondary); border: var(--sg-hair) solid var(--cd-line); border-radius: var(--code-radius); box-shadow: var(--shadow-m); }
+.menu-item { color: var(--text-muted); }
+.menu-item:hover { background-color: var(--background-modifier-hover); color: var(--text-normal); }
+.menu-item.is-active { background-color: var(--background-modifier-selected); color: var(--text-normal); }
+.menu-item.is-highlighted { color: var(--cd-accent); }
+
+.settings-item { border-bottom: var(--sg-hair) solid var(--cd-line); }
+.settings-item-title { font-family: var(--font-text-theme); color: var(--cd-ink); font-weight: var(--bold-weight); }
+
+.modal, .modal-bg { z-index: 100; }
+.modal { width: min(720px, 90vw); }
+
+.popover { background-color: var(--background-secondary); border: var(--sg-hair) solid var(--cd-line); border-radius: var(--code-radius); box-shadow: var(--shadow-m); }
+.tooltip { background-color: var(--background-secondary-alt); color: var(--cd-ink); border: var(--sg-hair) solid var(--cd-line); border-radius: var(--radius-s); }
+
+.notice { background-color: var(--background-secondary-alt); color: var(--cd-ink); border: var(--sg-hair) solid var(--cd-line); border-radius: var(--code-radius); box-shadow: var(--shadow-m); }
+
+.checkbox-container { color: var(--cd-mint-deep); }
+
+
+/* ==========================================================================
+   16  FORM CONTROLS: BUTTONS, INPUTS, TOGGLES, SLIDERS, CHECKBOXES
+   ========================================================================== */
+
+.text-input, .text-area, input[type="text"], input[type="search"], textarea {
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  border: var(--sg-hair) solid var(--cd-line);
+  border-radius: var(--input-radius);
+}
+.text-input:focus, .text-area:focus, input[type="text"]:focus, input[type="search"]:focus, textarea:focus {
+  border-color: var(--cd-accent);
+  box-shadow: 0 0 0 2px rgba(var(--cd-accent-rgb), 0.2);
+}
+
+.button, .button-primary, .mod-button {
+  background-color: var(--background-secondary-alt);
+  color: var(--text-normal);
+  border: var(--sg-hair) solid var(--cd-line);
+  border-radius: var(--button-radius);
+}
+.button:hover, .mod-button:hover { background-color: var(--background-modifier-hover); }
+.button-primary, .button-normal.mod-default { background-color: var(--cd-accent); color: var(--text-on-accent); border-color: transparent; }
+.button-primary:hover, .button-normal.mod-default:hover { background-color: var(--cd-accent-hot); }
+
+.toggle { position: relative; width: 40px; height: 22px; border-radius: var(--toggle-radius); background-color: var(--cd-line); }
+.toggle::before { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--background-primary); box-shadow: var(--shadow-s); transition: left 0.12s; }
+.toggle.is-on { background-color: var(--cd-mint); }
+.toggle.is-on::before { left: 20px; background: var(--text-on-accent); }
+
+.checkbox { accent-color: var(--cd-accent); }
+
+input[type="range"] { accent-color: var(--cd-accent); }
+
+.dropdown, .dropdown input { background-color: var(--background-primary); color: var(--text-normal); border: var(--sg-hair) solid var(--cd-line); border-radius: var(--button-radius); }
+
+
+/* ==========================================================================
+   17  CORE PLUGINS: GRAPH, CANVAS, BOOKMARKS
+   ========================================================================== */
+
+.graph-view .canvas-container { background-color: var(--background-primary); }
+.graph-view .graph-node { color: var(--cd-ink); }
+.graph-view .graph-node text { fill: var(--cd-ink); }
+.graph-view .graph-node.is-focused { color: var(--cd-accent); }
+.graph-view .graph-node.is-focused text { fill: var(--cd-accent); }
+.graph-view .graph-edge { stroke: var(--cd-line); }
+.graph-view .graph-arrow { fill: var(--cd-line-hover); }
+.graph-controls .graph-controls-button { background-color: var(--background-secondary-alt); color: var(--text-muted); border: var(--sg-hair) solid var(--cd-line); border-radius: var(--radius-s); }
+
+.canvas { background-color: var(--background-primary); }
+.canvas-group { background-color: var(--background-secondary-alt); border-radius: var(--radius-l); }
+.canvas-file, .canvas-group, .canvas-node { border: var(--sg-hair) solid var(--cd-line); }
+
+.bookmark-card { background-color: var(--background-secondary-alt); border: var(--sg-hair) solid var(--cd-line); border-radius: var(--code-radius); }
+.bookmark-title { color: var(--cd-ink); }
+
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS: Dataview, Mermaid, charts, Kanban, Tasks
+   ========================================================================== */
+
+.dataview { color: var(--text-muted); }
+.dataview-table-view { color: var(--cd-ink); }
+.dataview-table-view th { color: var(--cd-ink); }
+.dataview-task { color: var(--cd-ink); }
+.dataview-field-underline { color: var(--cd-accent); }
+
+.kanban-item { background-color: var(--background-secondary-alt); border: var(--sg-hair) solid var(--cd-line); border-radius: var(--code-radius); }
+.kanban-item.is-active { border-color: var(--cd-accent); }
+
+.mermaid { color: var(--cd-ink); }
+
+.tasks { color: var(--cd-ink); }
+.tasks-complete { color: var(--cd-mint-deep); }
+
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+   Escape hatches plus thematic ones. Add to the page frontmatter as a cssclass.
+   ========================================================================== */
+
+/* Radius multipliers */
+body.sg-sharp { --sg-round: 0; }
+body.sg-soft { --sg-round: 2; }
+
+/* Flat: remove glow and the wet drop-shadow */
+.sg-flat, body.sg-flat { --sg-glow-strength: 0; }
+.sg-flat .markdown-preview-view .markdown-rendered hr, .sg-flat .cm-hr { filter: none; }
+
+/* No texture: remove the sprinkle backdrop and vignette */
+body.sg-no-texture .app-container { background-image: none; }
+body.sg-no-texture .app-container::before { content: none; }
+body.sg-no-texture .app-container::after { content: none; }
+
+/* Wide note */
+.sg-wide .markdown-preview-sizer, .sg-wide .cm-sizer, .sg-wide .cm-contentContainer { max-width: none !important; }
+
+/* No candy: remove the heading stripe and revert the hr to a plain line */
+body.sg-no-candy .markdown-preview-view h1::after, body.sg-no-candy .markdown-preview-view h2::after,
+body.sg-no-candy .cm-header-1::after, body.sg-no-candy .cm-header-2::after { content: none; }
+body.sg-no-candy .markdown-preview-view hr, body.sg-no-candy .markdown-rendered hr,
+body.sg-no-candy .cm-line.hr hr, body.sg-no-candy .cm-hr {
+  height: 2px;
+  margin: 20px 0;
+  filter: none;
+  background: linear-gradient(to right, transparent 0%, var(--cd-line-hover) 20%, var(--cd-line-hover) 80%, transparent 100%);
+}
+
+/* Rainbow: a denser sprinkle field */
+body.sg-rainbow .app-container::before { opacity: calc(var(--sg-sprinkle-opacity) * 1.6); }
+
+/* Sour: shift the accent toward green (a mint-forward shop) */
+body.sg-sour { --cd-accent: var(--cd-mint); --cd-accent-hot: var(--cd-mint); --cd-accent-deep: var(--cd-mint-deep); --cd-accent-rgb: 79, 217, 168; }
+/* Berry: shift the accent toward grape */
+body.sg-berry { --cd-accent: var(--cd-grape); --cd-accent-hot: var(--cd-grape); --cd-accent-deep: var(--cd-grape-deep); --cd-accent-rgb: 181, 120, 240; }
+
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+   ========================================================================== */
+
+:focus-visible { outline: 1px solid var(--cd-accent); outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+@media print {
+  body { --sg-glow-strength: 0; }
+  .markdown-preview-view { color: #000000; background: #FFFFFF; }
+  .app-container::before, .app-container::after { content: none; }
+  .markdown-preview-view hr, .cm-hr { filter: none; }
+}
+
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+   Placed last so .theme-light specificity wins over the shared body block.
+   Every remaining place the dark scheme paints the accent as type or as a
+   thin line: fills keep the accent, lines drop to the rule tone, type drops
+   to the deep tone or to ink.
+   ========================================================================== */
+
+.theme-light {
+  --link-color: var(--cd-straw-deep);
+  --link-color-hover: var(--cd-straw);
+  --internal-link-color: var(--cd-straw-deep);
+  --internal-link-color-hover: var(--cd-straw);
+  --cm-underline: var(--cd-line-hover);
+  --text-selection: rgba(var(--cd-accent-rgb), 0.28);
+  --hr-color: var(--cd-line-hover);
+}
+
+/* In the light room the sprinkle field is a touch fainter so it reads as
+   sugar on cream, not confetti on a void. */
+.theme-light .app-container::before { opacity: calc(var(--sg-sprinkle-opacity) * 0.7); }
+
+/* No light-room token overrides needed: the base .cm-* / .token rules above
+   read the per-theme --cd-code-* ramp, so the code body stays in the same
+   warm monochrome in either mode and the candy hue remains on the perimeter. */
+
+/* ---- The tab bar and the window buttons ---- */
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* ---- end: the tab bar and the window buttons ---- */

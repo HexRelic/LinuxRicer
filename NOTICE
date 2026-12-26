@@ -1,0 +1,24 @@
+LinuxRicer
+Copyright 2026 HexRelic
+https://github.com/HexRelic/LinuxRicer
+
+LinuxRicer is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option)
+any later version.
+
+LinuxRicer is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+more details. The full text is in the LICENSE file, or see
+https://www.gnu.org/licenses/gpl-3.0.html.
+
+The name "LinuxRicer" and the LinuxRicer logo are not covered by the
+license. See TRADEMARKS.md.
+
+LinuxRicer ships themes and a font made by other people, each under its own
+license: icon and GTK themes, four Obsidian themes, official colour-scheme
+ports for terminals and editors, and JetBrains Mono Nerd Font. They are
+listed with their authors and licenses in THIRD_PARTY_LICENSES.md, together
+with the colour schemes and designs by others that its palettes and layouts
+follow.

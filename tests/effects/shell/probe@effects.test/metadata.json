@@ -1,0 +1,1 @@
+{"uuid": "probe@effects.test", "name": "Probe", "description": "Test helper, never shipped", "shell-version": ["50"], "session-modes": ["user", "gdm"], "version": 1}

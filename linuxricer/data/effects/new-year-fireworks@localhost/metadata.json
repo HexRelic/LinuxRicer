@@ -1,0 +1,9 @@
+{
+  "uuid": "new-year-fireworks@localhost",
+  "name": "New Year Fireworks",
+  "description": "Fireworks over the desktop, a box with a burning fuse in the corner, and the countdown on New Year's Eve. Fully offline: no network access, no telemetry.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.new-year-fireworks",
+  "version-name": "1.1.0",
+  "version": 1
+}

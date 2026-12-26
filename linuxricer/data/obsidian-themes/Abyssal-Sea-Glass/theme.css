@@ -1,0 +1,710 @@
+/* ==========================================================================
+Abyssal & Sea Glass  ::  Bioluminescent depths meets crisp shallow reefs
+Dark mode dives into the rich navy and cyan glow of the deep ocean.
+Light mode surfaces in cool, crisp sea-glass greens and aqua tones.
+Architecture: Seated Cards with soft, generous rounding (smooth edges).
+========================================================================== */
+
+/* ==========================================================================
+01  FONTS AND GLOBAL NON-COLOR TOKENS
+========================================================================== */
+body {
+    --font-interface-theme: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-text-theme: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-monospace-theme: 'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace;
+    --font-text-size: 16px;
+    --line-height-normal: 1.65;
+    --font-ui-smaller: 11px;
+    --font-ui-small: 13px;
+    --font-ui-medium: 14px;
+    --font-ui-large: 17px;
+    --bold-weight: 600;
+
+    /* High multiplier for very smooth, soft edges */
+    --xx-round: 1.5; 
+    --radius-s: calc(6px * var(--xx-round));
+    --radius-m: calc(10px * var(--xx-round));
+    --radius-l: calc(16px * var(--xx-round));
+    --radius-xl: calc(24px * var(--xx-round));
+    --xx-radius-pill: calc(999px * var(--xx-round));
+
+    --xx-hair: 1px;
+    --xx-rail: 3px;
+    --xx-pane-radius: var(--radius-l);
+    --xx-pane-gap: 10px;
+    
+    --input-radius: var(--radius-m);
+    --button-radius: var(--xx-radius-pill); /* Very smooth pill buttons */
+    --modal-radius: var(--radius-xl);
+    --tag-radius: var(--xx-radius-pill);
+    --pill-radius: var(--xx-radius-pill);
+    --checkbox-radius: calc(4px * var(--xx-round));
+    --toggle-radius: var(--xx-radius-pill);
+    --code-radius: var(--radius-m);
+    --callout-radius: var(--radius-l);
+    --tab-radius: var(--radius-m);
+    --tab-radius-active: var(--radius-m);
+    
+    --divider-width: 1px;
+    --divider-width-hover: 2px;
+    --file-line-width: 780px;
+    --file-margins: 32px 40px 48px 40px;
+    
+    --nav-item-padding: 6px 12px 6px 18px;
+    --nav-item-size: var(--font-ui-small);
+    --nav-item-weight-active: 600;
+    
+    --tab-font-size: var(--font-ui-small);
+    --tab-font-weight: 500;
+    
+    --callout-border-width: 0px;
+    --callout-border-opacity: 1;
+    --callout-title-weight: 600;
+    --blockquote-border-thickness: 4px;
+    --hr-thickness: 2px;
+    --footnote-size: 0.85em;
+
+    --xx-glow-strength: 0.6;
+    --xx-tracking-ui: 0.02em;
+    --xx-tracking-display: 0.05em;
+}
+
+/* ==========================================================================
+02  RAW PALETTE (DARK)  ::  ABYSSAL
+Deep oceanic navy with bioluminescent cyan and teal accents.
+========================================================================== */
+.theme-dark {
+    --xx-void: #020611;
+    --xx-night: #081426;
+    --xx-panel: #0D1F38;
+    --xx-panel-alt: #132B4D;
+    --xx-elevated: #1A3861;
+    --xx-line: #1E3E62;
+    --xx-line-hot: #2D5A8C;
+    
+    --xx-accent: #00D2FF;       /* Bioluminescent Cyan fill */
+    --xx-accent-hot: #00E5FF;
+    --xx-accent-deep: #88EEFF;  /* High contrast text on dark */
+    --xx-accent-rgb: 0, 210, 255;
+    
+    --xx-text: #E0F2F7;
+    --xx-text-dim: #9CBED4;
+    --xx-text-faint: #5A829E;
+
+    color-scheme: dark;
+
+    --color-base-00: var(--xx-void);
+    --color-base-05: var(--xx-night);
+    --color-base-10: var(--xx-panel);
+    --color-base-20: var(--xx-panel-alt);
+    --color-base-25: var(--xx-elevated);
+    --color-base-30: var(--xx-line);
+    --color-base-35: var(--xx-line-hot);
+    --color-base-40: #3A6E9E;
+    --color-base-50: var(--xx-text-faint);
+    --color-base-60: #729BB5;
+    --color-base-70: var(--xx-text-dim);
+    --color-base-100: var(--xx-text);
+
+    --mono-rgb-0: 2, 6, 17;
+    --mono-rgb-100: 224, 242, 247;
+
+    --accent-h: 191;
+    --accent-s: 100%;
+    --accent-l: 50%;
+
+    --background-primary: var(--xx-void);
+    --background-primary-alt: var(--xx-night);
+    --background-secondary: var(--xx-night);
+    --background-secondary-alt: var(--xx-panel);
+
+    --background-modifier-hover: rgba(0, 210, 255, 0.08);
+    --background-modifier-active-hover: rgba(0, 210, 255, 0.15);
+    --background-modifier-border: var(--xx-line);
+    --background-modifier-border-hover: var(--xx-line-hot);
+    --background-modifier-border-focus: var(--xx-accent);
+    --background-modifier-error: #FF4D6D;
+    --background-modifier-success: #00E676;
+    --background-modifier-message: var(--xx-panel-alt);
+    --background-modifier-form-field: var(--xx-panel);
+    --background-modifier-box-shadow: rgba(0, 0, 0, 0.4);
+    --background-modifier-cover: rgba(2, 6, 17, 0.85);
+
+    --text-normal: var(--xx-text);
+    --text-muted: var(--xx-text-dim);
+    --text-faint: var(--xx-text-faint);
+    --text-on-accent: #020611;
+    --text-error: #FF4D6D;
+    --text-warning: #FFB703;
+    --text-success: #00E676;
+    --text-accent: var(--xx-accent-deep);
+    --text-accent-hover: var(--xx-accent-hot);
+    --text-selection: rgba(0, 210, 255, 0.3);
+    --text-highlight-bg: rgba(0, 210, 255, 0.25);
+    --text-blockquote: var(--xx-text-dim);
+
+    --interactive-normal: var(--xx-panel-alt);
+    --interactive-hover: var(--xx-elevated);
+    --interactive-accent: var(--xx-accent);
+    --interactive-accent-hover: var(--xx-accent-hot);
+
+    --xx-glow: 0 0 calc(16px * var(--xx-glow-strength)) rgba(var(--xx-accent-rgb), 0.4);
+}
+
+/* ==========================================================================
+03  RAW PALETTE (LIGHT)  ::  SEA GLASS
+Crisp, cool shallow reef waters. NO coffee/sand tones.
+========================================================================== */
+.theme-light {
+    --xx-void: #F0F7F7;
+    --xx-night: #E4F1F1;
+    --xx-panel: #FFFFFF;
+    --xx-panel-alt: #F4FAFA;
+    --xx-elevated: #FFFFFF;
+    --xx-line: #C1E1E2;
+    --xx-line-hot: #9EE4D9;
+    
+    --xx-accent: #008B99;       /* Deep teal fill */
+    --xx-accent-rule: #00A8B5;  /* Rails and markers */
+    --xx-accent-deep: #005F6B;  /* Type on light - high contrast */
+    --xx-accent-rgb: 0, 139, 153;
+    
+    --xx-text: #1A3636;
+    --xx-text-dim: #4A6B6C;
+    --xx-text-faint: #8DAEB0;
+
+    color-scheme: light;
+
+    --color-base-00: var(--xx-void);
+    --color-base-05: var(--xx-night);
+    --color-base-10: var(--xx-panel);
+    --color-base-20: var(--xx-panel-alt);
+    --color-base-25: var(--xx-elevated);
+    --color-base-30: var(--xx-line);
+    --color-base-35: var(--xx-line-hot);
+    --color-base-40: #A4C3C5;
+    --color-base-50: var(--xx-text-faint);
+    --color-base-60: #729597;
+    --color-base-70: var(--xx-text-dim);
+    --color-base-100: var(--xx-text);
+
+    --mono-rgb-0: 255, 255, 255;
+    --mono-rgb-100: 26, 54, 54;
+
+    --accent-h: 186;
+    --accent-s: 100%;
+    --accent-l: 30%;
+
+    --background-primary: var(--xx-void);
+    --background-primary-alt: var(--xx-night);
+    --background-secondary: var(--xx-night);
+    --background-secondary-alt: var(--xx-panel);
+
+    --background-modifier-hover: rgba(0, 139, 153, 0.08);
+    --background-modifier-active-hover: rgba(0, 139, 153, 0.15);
+    --background-modifier-border: var(--xx-line);
+    --background-modifier-border-hover: var(--xx-line-hot);
+    --background-modifier-border-focus: var(--xx-accent);
+    --background-modifier-error: #D90429;
+    --background-modifier-success: #00A859;
+    --background-modifier-message: var(--xx-panel-alt);
+    --background-modifier-form-field: var(--xx-panel);
+    --background-modifier-box-shadow: rgba(26, 54, 54, 0.08);
+    --background-modifier-cover: rgba(240, 247, 247, 0.85);
+
+    --text-normal: var(--xx-text);
+    --text-muted: var(--xx-text-dim);
+    --text-faint: var(--xx-text-faint);
+    --text-on-accent: #FFFFFF;
+    --text-error: #D90429;
+    --text-warning: #D97706;
+    --text-success: #00A859;
+    --text-accent: var(--xx-accent-deep);
+    --text-accent-hover: var(--xx-accent);
+    --text-selection: rgba(0, 168, 181, 0.2);
+    --text-highlight-bg: rgba(0, 168, 181, 0.15);
+    --text-blockquote: var(--xx-text-dim);
+
+    --interactive-normal: var(--xx-panel-alt);
+    --interactive-hover: var(--xx-line);
+    --interactive-accent: var(--xx-accent);
+    --interactive-accent-hover: var(--xx-accent-deep);
+
+    --xx-glow: 0 4px 12px rgba(26, 54, 54, 0.06);
+}
+
+/* ==========================================================================
+04  SEMANTIC MAPPING (SHARED)
+========================================================================== */
+body {
+    --divider-color: var(--xx-line);
+    --link-color: var(--xx-accent-deep);
+    --link-hover: var(--xx-accent);
+    --link-external-color: var(--xx-accent-deep);
+    --link-unresolved-color: var(--text-faint);
+    --link-unresolved-decoration-color: var(--text-faint);
+    
+    --bold-color: var(--text-normal);
+    --italic-color: var(--text-muted);
+    
+    --tag-color: var(--xx-accent-deep);
+    --tag-background: rgba(var(--xx-accent-rgb), 0.12);
+    --tag-border-color: transparent;
+    
+    --code-normal: var(--text-normal);
+    --code-background: var(--background-primary-alt);
+    
+    --graph-line: var(--xx-line);
+    --graph-node: var(--xx-accent);
+    --graph-node-focused: var(--xx-accent-hot);
+    --graph-text: var(--text-normal);
+    
+    --canvas-background: var(--background-primary);
+    --canvas-dot-pattern: var(--xx-line);
+}
+
+/* ==========================================================================
+05  WINDOW CHROME (Seated Cards Architecture + Smooth Edges)
+========================================================================== */
+.app-container {
+    background-color: var(--background-primary);
+    /* Subtle bioluminescent depth gradient */
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(var(--xx-accent-rgb), 0.03) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(var(--xx-accent-rgb), 0.02) 0%, transparent 50%);
+    background-attachment: fixed;
+}
+
+body {
+    --titlebar-background: var(--xx-night);
+    --titlebar-background-focused: var(--xx-panel);
+    --titlebar-text-color: var(--text-muted);
+    --titlebar-text-color-focused: var(--text-normal);
+    
+    --ribbon-background: var(--xx-night);
+    --ribbon-background-collapsed: var(--xx-void);
+    
+    --status-bar-background: var(--xx-night);
+    --status-bar-border-color: var(--xx-line);
+    --status-bar-text-color: var(--text-faint);
+}
+
+/* Seated Cards for main workspace */
+.workspace-split.mod-root { 
+    padding: 8px var(--xx-pane-gap) var(--xx-pane-gap) 0; 
+}
+.workspace-split.mod-root .workspace-tabs {
+    border-radius: var(--xx-pane-radius);
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--xx-line), 0 8px 24px rgba(var(--mono-rgb-0), 0.15);
+    background: var(--background-secondary-alt);
+}
+
+.workspace-leaf-content {
+    border-radius: var(--xx-pane-radius);
+}
+
+/* Smooth scrollbars */
+::-webkit-scrollbar-thumb {
+    background-color: var(--xx-line);
+    border-radius: var(--xx-radius-pill);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--xx-accent);
+}
+
+/* ==========================================================================
+06  TABS AND WORKSPACE
+========================================================================== */
+.workspace-tab-header-container {
+    background-color: transparent;
+    padding: 6px;
+}
+
+.workspace-tab-header {
+    border-radius: var(--tab-radius);
+    margin: 0 2px;
+    padding: 4px 12px;
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+}
+
+.workspace-tab-header.is-active {
+    background-color: var(--xx-panel);
+    color: var(--text-normal);
+    box-shadow: 0 2px 8px rgba(var(--mono-rgb-0), 0.1);
+    border: 1px solid var(--xx-line);
+}
+
+.workspace-tab-header:hover:not(.is-active) {
+    background-color: var(--background-modifier-hover);
+}
+
+/* ==========================================================================
+07  NAVIGATION (File Explorer, Tag Pane, Outline)
+========================================================================== */
+.nav-folder-title, .nav-file-title {
+    border-radius: var(--radius-m);
+    margin: 2px 8px;
+    padding: var(--nav-item-padding);
+    transition: background 0.2s ease;
+}
+
+.nav-file-title.is-active {
+    background-color: rgba(var(--xx-accent-rgb), 0.15);
+    color: var(--xx-accent-deep);
+    font-weight: var(--nav-item-weight-active);
+    box-shadow: inset 3px 0 0 var(--xx-accent);
+}
+
+.nav-folder-title:hover, .nav-file-title:hover {
+    background-color: var(--background-modifier-hover);
+}
+
+/* ==========================================================================
+08  SEARCH AND QUICK SWITCHER
+========================================================================== */
+.prompt {
+    border-radius: var(--modal-radius);
+    border: 1px solid var(--xx-line);
+    box-shadow: 0 16px 48px rgba(var(--mono-rgb-0), 0.25);
+    overflow: hidden;
+}
+
+.suggestion-item.is-selected {
+    background-color: rgba(var(--xx-accent-rgb), 0.12);
+    color: var(--xx-accent-deep);
+    border-radius: var(--radius-m);
+    margin: 0 8px;
+}
+
+/* ==========================================================================
+09  EDITOR TYPOGRAPHY
+========================================================================== */
+.markdown-rendered h1, .HyperMD-header-1 {
+    color: var(--xx-accent-deep);
+    font-size: 2em;
+    font-weight: 700;
+    letter-spacing: var(--xx-tracking-display);
+    border-bottom: 2px solid var(--xx-line);
+    padding-bottom: 8px;
+    margin-top: 2em;
+}
+
+.markdown-rendered h2, .HyperMD-header-2 {
+    color: var(--text-normal);
+    font-size: 1.6em;
+    font-weight: 600;
+    position: relative;
+    padding-left: 16px;
+}
+.markdown-rendered h2::before, .HyperMD-header-2::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 15%;
+    height: 70%;
+    width: var(--xx-rail);
+    background: var(--xx-accent);
+    border-radius: var(--xx-radius-pill);
+}
+
+.markdown-rendered h3, .HyperMD-header-3 {
+    color: var(--text-muted);
+    font-size: 1.3em;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--xx-tracking-ui);
+}
+
+.inline-title {
+    font-size: 2.2em;
+    font-weight: 700;
+    color: var(--xx-accent-deep);
+    margin-bottom: 24px;
+}
+
+/* ==========================================================================
+10  LINKS, TAGS, FOOTNOTES
+========================================================================== */
+a, .cm-link {
+    color: var(--link-color);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--xx-accent-rule);
+    transition: all 0.2s ease;
+}
+a:hover, .cm-link:hover {
+    color: var(--link-hover);
+    border-bottom: 1px solid var(--xx-accent);
+}
+
+.tag {
+    background-color: var(--tag-background);
+    color: var(--tag-color);
+    border: 1px solid rgba(var(--xx-accent-rgb), 0.3);
+    padding: 2px 10px;
+    font-size: 0.85em;
+    font-weight: 500;
+}
+
+/* ==========================================================================
+11  LISTS, BLOCKQUOTES, RULES, TABLES
+========================================================================== */
+ul, ol {
+    padding-left: 24px;
+}
+li::marker {
+    color: var(--xx-accent);
+    font-weight: bold;
+}
+
+blockquote {
+    border-left: var(--blockquote-border-thickness) solid var(--xx-accent);
+    background: rgba(var(--xx-accent-rgb), 0.05);
+    padding: 12px 20px;
+    border-radius: 0 var(--radius-m) var(--radius-m) 0;
+    margin: 1.5em 0;
+}
+
+hr {
+    border: none;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--xx-accent-rule), transparent);
+    margin: 2.5em 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    border: 1px solid var(--xx-line);
+}
+th {
+    background-color: var(--background-primary-alt);
+    color: var(--xx-accent-deep);
+    font-weight: 600;
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--xx-line);
+}
+td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--xx-line);
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background-color: var(--background-modifier-hover); }
+
+/* ==========================================================================
+12  CODE: INLINE, BLOCKS, SYNTAX
+========================================================================== */
+code {
+    background: var(--code-background);
+    padding: 2px 6px;
+    border-radius: var(--code-radius);
+    font-family: var(--font-monospace-theme);
+    font-size: 0.9em;
+    color: var(--xx-accent-deep);
+    border: 1px solid var(--xx-line);
+}
+
+pre {
+    background: var(--xx-night);
+    border-radius: var(--code-radius);
+    padding: 20px;
+    border: 1px solid var(--xx-line);
+    overflow-x: auto;
+}
+pre code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--text-normal);
+}
+
+/* Syntax tokens */
+.token.keyword { color: #FF79C6; }
+.token.string { color: #F1FA8C; }
+.token.function { color: #50FA7B; }
+.token.number { color: #BD93F9; }
+.token.comment { color: var(--text-faint); font-style: italic; }
+
+/* ==========================================================================
+13  CALLOUTS
+========================================================================== */
+.callout {
+    border-radius: var(--callout-radius);
+    border: 1px solid var(--xx-line);
+    background: var(--background-secondary-alt);
+    box-shadow: 0 4px 12px rgba(var(--mono-rgb-0), 0.05);
+    overflow: hidden;
+}
+.callout-title {
+    background: rgba(var(--xx-accent-rgb), 0.1);
+    padding: 12px 16px;
+    font-weight: var(--callout-title-weight);
+    color: var(--xx-accent-deep);
+}
+.callout-content {
+    padding: 16px;
+}
+
+/* ==========================================================================
+14  PROPERTIES / FRONTMATTER, EMBEDS
+========================================================================== */
+.metadata-container {
+    background: var(--background-primary-alt);
+    border-radius: var(--radius-l);
+    padding: 16px;
+    border: 1px solid var(--xx-line);
+    margin-bottom: 24px;
+}
+
+/* ==========================================================================
+15  MODALS, MENUS, SETTINGS
+========================================================================== */
+.modal {
+    border-radius: var(--modal-radius);
+    border: 1px solid var(--xx-line);
+    box-shadow: 0 24px 64px rgba(var(--mono-rgb-0), 0.3);
+}
+
+.vertical-tab-header, .horizontal-tab-nav-item {
+    border-radius: var(--radius-m);
+}
+.vertical-tab-nav-item.is-active {
+    background: rgba(var(--xx-accent-rgb), 0.15);
+    color: var(--xx-accent-deep);
+}
+
+/* ==========================================================================
+16  FORM CONTROLS
+========================================================================== */
+button {
+    border-radius: var(--button-radius);
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+button.mod-cta {
+    background: var(--xx-accent);
+    color: var(--text-on-accent);
+    box-shadow: var(--xx-glow);
+}
+button.mod-cta:hover {
+    background: var(--xx-accent-hot);
+    transform: translateY(-1px);
+}
+
+input[type='text'], textarea, .search-input-container input {
+    border-radius: var(--input-radius);
+    border: 1px solid var(--xx-line);
+    background: var(--background-modifier-form-field);
+    padding: 8px 12px;
+}
+input[type='text']:focus, textarea:focus {
+    border-color: var(--xx-accent);
+    box-shadow: 0 0 0 3px rgba(var(--xx-accent-rgb), 0.2);
+}
+
+/* ==========================================================================
+17  CORE PLUGINS (Graph, Canvas)
+========================================================================== */
+.graph-view.color-fill { color: var(--xx-accent); }
+.graph-view.color-fill-focused { color: var(--xx-accent-hot); }
+.graph-view.color-line { color: var(--xx-line); }
+.graph-view.color-text { color: var(--text-normal); }
+
+/* ==========================================================================
+18  COMMUNITY PLUGINS
+========================================================================== */
+/* Dataview */
+table.dataview {
+    border-radius: var(--radius-l);
+    overflow: hidden;
+}
+
+/* ==========================================================================
+19  OPT-IN CSSCLASSES
+========================================================================== */
+body.xx-sharp { --xx-round: 0.2; }
+body.xx-soft { --xx-round: 2.5; }
+body.xx-flat { --xx-glow-strength: 0; }
+body.xx-flat * { text-shadow: none !important; box-shadow: none !important; }
+body.xx-no-texture .app-container { background-image: none; }
+
+/* ==========================================================================
+20  MOTION, FOCUS, PRINT
+========================================================================== */
+:focus-visible {
+    outline: 2px solid var(--xx-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+    }
+}
+
+/* ==========================================================================
+21  LIGHT MODE LEGIBILITY OVERRIDES
+Ensuring no muddy contrast and strict adherence to the Sea Glass palette.
+========================================================================== */
+.theme-light {
+    --text-accent: var(--xx-accent-deep);
+    --text-accent-hover: var(--xx-accent);
+    --interactive-accent: var(--xx-accent);
+    --interactive-accent-hover: var(--xx-accent-deep);
+}
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 6px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { padding-top: 6px; }
+/* ---- end: the tab bar and the window buttons ---- */

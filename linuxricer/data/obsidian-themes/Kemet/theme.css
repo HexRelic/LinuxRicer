@@ -1,0 +1,707 @@
+/* ==========================================================================
+KEMET  ::  Egyptian Tomb
+A palette of lapis lazuli, faience turquoise, pharaonic gold, sandstone 
+papyrus, and obsidian black. Chrome architecture: seated cards with generous, 
+smooth edges, evoking polished stone blocks and recessed tomb shelves.
+========================================================================== */
+
+/* ==========================================================================
+01  FONTS AND GLOBAL NON-COLOR TOKENS
+========================================================================== */
+body {
+    --font-interface-theme: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-text-theme: 'Georgia', 'Times New Roman', serif;
+    --font-monospace-theme: 'JetBrains Mono', 'Fira Code', monospace;
+    --font-text-size: 16px;
+    --line-height-normal: 1.65;
+    --font-ui-smaller: 11px;
+    --font-ui-small: 13px;
+    --font-ui-medium: 14px;
+    --font-ui-large: 16px;
+    --bold-weight: 700;
+
+    /* Smooth edges multiplier */
+    --xx-round: 1.5; 
+    --radius-s: calc(6px * var(--xx-round));
+    --radius-m: calc(10px * var(--xx-round));
+    --radius-l: calc(16px * var(--xx-round));
+    --radius-xl: calc(24px * var(--xx-round));
+    --xx-radius-pill: calc(999px * var(--xx-round));
+
+    --xx-hair: 1px;
+    --xx-rail: 3px;
+    --xx-pane-radius: var(--radius-xl);
+    --xx-pane-gap: 12px;
+    
+    --input-radius: var(--radius-m);
+    --button-radius: var(--radius-m);
+    --modal-radius: var(--radius-xl);
+    --tag-radius: var(--xx-radius-pill);
+    --pill-radius: var(--xx-radius-pill);
+    --checkbox-radius: var(--radius-s);
+    --toggle-radius: var(--xx-radius-pill);
+    --code-radius: var(--radius-l);
+    --callout-radius: var(--radius-l);
+    --tab-radius: var(--radius-m);
+    --tab-radius-active: var(--radius-m);
+    
+    --divider-width: 1px;
+    --divider-width-hover: 2px;
+    --file-line-width: 760px;
+    --file-margins: 40px 48px 60px 48px;
+    
+    --nav-item-padding: 6px 12px 6px 18px;
+    --nav-item-size: var(--font-ui-small);
+    --nav-item-weight-active: 600;
+    --tab-font-size: var(--font-ui-small);
+    --tab-font-weight: 600;
+    
+    --callout-border-width: 2px;
+    --callout-border-opacity: 0.8;
+    --callout-title-weight: 700;
+    --blockquote-border-thickness: 4px;
+    --hr-thickness: 2px;
+    --footnote-size: 0.85em;
+
+    --xx-glow-strength: 0.3;
+    --xx-tracking-ui: 0.02em;
+    --xx-tracking-display: 0.05em;
+}
+
+/* ==========================================================================
+02  RAW PALETTE (DARK)  ::  TOMB NIGHT
+Obsidian black, basalt shadows, lapis lazuli, faience turquoise, and gold.
+========================================================================== */
+.theme-dark {
+    --xx-void: #0B0C10;       /* Deepest tomb black */
+    --xx-night: #14161D;      /* Basalt shadows */
+    --xx-panel: #1C1F28;      /* Carved slate */
+    --xx-panel-alt: #242833;  /* Altar stone */
+    --xx-elevated: #2D3240;   /* Raised blocks */
+    --xx-line: #3A352D;       /* Faded gold mortar */
+    --xx-line-hot: #5C5240;
+    
+    --xx-accent: #48D1CC;     /* Faience Turquoise (Fill) */
+    --xx-accent-hot: #66cccc;
+    --xx-accent-deep: #88C9C2; /* Light Turquoise (Text on dark) */
+    --xx-accent-rgb: 72, 209, 204;
+    
+    --xx-lapis: #3A6EA5;      /* Lapis Lazuli */
+    --xx-gold: #D4AF37;       /* Pharaonic Gold */
+    --xx-carnelian: #C7432E;  /* Carnelian Red */
+    
+    --xx-text: #E8DCC4;       /* Sandstone text */
+    --xx-text-dim: #B8A992;   /* Faded hieroglyphs */
+    --xx-text-faint: #7A6F5D; /* Dust */
+
+    color-scheme: dark;
+    
+    --color-base-00: var(--xx-void);
+    --color-base-05: var(--xx-night);
+    --color-base-10: var(--xx-panel);
+    --color-base-20: var(--xx-panel-alt);
+    --color-base-25: var(--xx-elevated);
+    --color-base-30: var(--xx-line);
+    --color-base-35: var(--xx-line-hot);
+    --color-base-40: #3D362B;
+    --color-base-50: var(--xx-text-faint);
+    --color-base-60: #9C8D73;
+    --color-base-70: var(--xx-text-dim);
+    --color-base-100: var(--xx-text);
+    
+    --mono-rgb-0: 0, 0, 0;
+    --mono-rgb-100: 255, 255, 255;
+
+    --accent-h: 178; /* Turquoise */
+    --accent-s: 62%;
+    --accent-l: 55%;
+
+    --background-primary: var(--xx-void);
+    --background-primary-alt: var(--xx-night);
+    --background-secondary: var(--xx-night);
+    --background-secondary-alt: var(--xx-panel);
+    
+    --background-modifier-hover: rgba(72, 209, 204, 0.08);
+    --background-modifier-active-hover: rgba(72, 209, 204, 0.15);
+    --background-modifier-border: var(--xx-line);
+    --background-modifier-border-hover: var(--xx-line-hot);
+    --background-modifier-border-focus: var(--xx-accent);
+    --background-modifier-error: var(--xx-carnelian);
+    --background-modifier-success: #2E8B57;
+    --background-modifier-form-field: var(--xx-panel);
+    --background-modifier-box-shadow: rgba(0, 0, 0, 0.4);
+    --background-modifier-cover: rgba(11, 12, 16, 0.85);
+
+    --text-normal: var(--xx-text);
+    --text-muted: var(--xx-text-dim);
+    --text-faint: var(--xx-text-faint);
+    --text-on-accent: var(--xx-void);
+    --text-error: var(--xx-carnelian);
+    --text-success: #4CE07A;
+    --text-accent: var(--xx-accent-deep);
+    --text-accent-hover: var(--xx-accent-hot);
+    --text-selection: rgba(72, 209, 204, 0.3);
+    --text-highlight-bg: rgba(212, 175, 55, 0.35);
+    
+    --interactive-normal: var(--xx-panel);
+    --interactive-hover: var(--xx-panel-alt);
+    --interactive-accent: var(--xx-accent);
+    --interactive-accent-hover: var(--xx-accent-hot);
+
+    --xx-glow: 0 4px calc(24px * var(--xx-glow-strength)) rgba(var(--xx-accent-rgb), 0.25);
+}
+
+/* ==========================================================================
+03  RAW PALETTE (LIGHT)  ::  DESERT DAY (SANDSTONE PAPYRUS)
+Warm sandstone hues, never cool greys. 
+========================================================================== */
+.theme-light {
+    --xx-void: #F4EBD8;       /* Bright Sandstone */
+    --xx-night: #E8DCC4;      /* Papyrus */
+    --xx-panel: #DFD1B7;      /* Carved Sandstone */
+    --xx-panel-alt: #D4C4A8;  /* Shadowed Stone */
+    --xx-elevated: #C9B89A;   /* Deep Mortar */
+    --xx-line: #C2B296;       
+    --xx-line-hot: #A8977A;   
+    
+    --xx-accent: #D4AF37;     /* Pharaonic Gold (Fill) */
+    --xx-accent-rule: #A67C00; /* Dark Gold (Lines) */
+    --xx-accent-deep: #7A5C00; /* Deepest Ochre (Text) */
+    --xx-accent-rgb: 212, 175, 55;
+    
+    --xx-lapis: #1E3F66;      /* Lapis Lazuli */
+    --xx-turquoise: #0F7A7A;  /* Dark Faience */
+    --xx-carnelian: #A83220;  /* Dark Carnelian */
+    
+    --xx-text: #2C241B;       /* Dark Earth Ink */
+    --xx-text-dim: #5A4D3C;   /* Faded Ink */
+    --xx-text-faint: #8C7A61; /* Dust */
+
+    color-scheme: light;
+    
+    --color-base-00: var(--xx-void);
+    --color-base-05: var(--xx-night);
+    --color-base-10: var(--xx-panel);
+    --color-base-20: var(--xx-panel-alt);
+    --color-base-25: var(--xx-elevated);
+    --color-base-30: var(--xx-line);
+    --color-base-35: var(--xx-line-hot);
+    --color-base-40: #B8A58A;
+    --color-base-50: var(--xx-text-faint);
+    --color-base-60: #73634D;
+    --color-base-70: var(--xx-text-dim);
+    --color-base-100: var(--xx-text);
+    
+    --mono-rgb-0: 255, 255, 255;
+    --mono-rgb-100: 0, 0, 0;
+
+    --accent-h: 46; /* Gold */
+    --accent-s: 66%;
+    --accent-l: 52%;
+
+    --background-primary: var(--xx-void);
+    --background-primary-alt: var(--xx-night);
+    --background-secondary: var(--xx-night);
+    --background-secondary-alt: var(--xx-panel);
+    
+    --background-modifier-hover: rgba(212, 175, 55, 0.12);
+    --background-modifier-active-hover: rgba(212, 175, 55, 0.22);
+    --background-modifier-border: var(--xx-line);
+    --background-modifier-border-hover: var(--xx-line-hot);
+    --background-modifier-border-focus: var(--xx-accent-rule);
+    --background-modifier-error: var(--xx-carnelian);
+    --background-modifier-success: #2E8B57;
+    --background-modifier-form-field: var(--xx-panel);
+    --background-modifier-box-shadow: rgba(60, 45, 20, 0.15);
+    --background-modifier-cover: rgba(244, 235, 216, 0.85);
+
+    --text-normal: var(--xx-text);
+    --text-muted: var(--xx-text-dim);
+    --text-faint: var(--xx-text-faint);
+    --text-on-accent: #FFFFFF;
+    --text-error: var(--xx-carnelian);
+    --text-success: #246B43;
+    --text-accent: var(--xx-accent-deep);
+    --text-accent-hover: var(--xx-accent-rule);
+    --text-selection: rgba(212, 175, 55, 0.35);
+    --text-highlight-bg: rgba(72, 209, 204, 0.4);
+    
+    --interactive-normal: var(--xx-panel);
+    --interactive-hover: var(--xx-panel-alt);
+    --interactive-accent: var(--xx-accent);
+    --interactive-accent-hover: var(--xx-accent-rule);
+
+    --xx-glow: 0 4px calc(16px * var(--xx-glow-strength)) rgba(var(--xx-accent-rgb), 0.2);
+}
+
+/* ==========================================================================
+04  SEMANTIC MAPPING (SHARED)
+========================================================================== */
+body {
+    --divider-color: var(--xx-line);
+    
+    --link-color: var(--xx-lapis);
+    --link-color-hover: var(--xx-accent-deep);
+    --link-external-color: var(--xx-turquoise, var(--xx-accent-deep));
+    --link-unresolved-color: var(--xx-carnelian);
+    --link-unresolved-decoration-color: var(--xx-carnelian);
+    
+    --bold-color: var(--xx-gold);
+    --italic-color: var(--xx-text-dim);
+    
+    --h1-color: var(--xx-lapis);
+    --h2-color: var(--xx-gold);
+    --h3-color: var(--xx-accent-deep);
+    --h4-color: var(--xx-text);
+    --h5-color: var(--xx-text-dim);
+    --h6-color: var(--xx-text-faint);
+    
+    --h1-size: 2em;
+    --h2-size: 1.6em;
+    --h3-size: 1.35em;
+    --h4-size: 1.15em;
+    --h5-size: 1em;
+    --h6-size: 0.9em;
+    
+    --h1-weight: 800;
+    --h2-weight: 700;
+    --h3-weight: 700;
+    --h4-weight: 600;
+    
+    --inline-title-color: var(--xx-gold);
+    --inline-title-size: 2.4em;
+    --inline-title-weight: 800;
+    
+    --tag-color: var(--xx-accent-deep);
+    --tag-background: rgba(var(--xx-accent-rgb), 0.15);
+    --tag-border-color: transparent;
+    --tag-border-width: 0px;
+    --tag-padding-x: 10px;
+    --tag-padding-y: 4px;
+    --tag-weight: 600;
+    
+    --code-background: var(--xx-night);
+    --code-normal: var(--xx-text);
+    --code-comment: var(--xx-text-faint);
+    --code-function: var(--xx-accent-deep);
+    --code-important: var(--xx-carnelian);
+    --code-keyword: var(--xx-lapis);
+    --code-operator: var(--xx-text-dim);
+    --code-property: var(--xx-gold);
+    --code-punctuation: var(--xx-text-faint);
+    --code-string: #88C9C2; /* Turquoise */
+    --code-tag: var(--xx-lapis);
+    --code-value: var(--xx-gold);
+    
+    --list-marker-color: var(--xx-accent-deep);
+    --blockquote-border-color: var(--xx-gold);
+    --blockquote-color: var(--xx-text-dim);
+    --blockquote-background-color: rgba(var(--xx-accent-rgb), 0.05);
+    --hr-color: var(--xx-line-hot);
+    
+    --table-border-color: var(--xx-line);
+    --table-border-width: 1px;
+    --table-header-background: rgba(var(--xx-accent-rgb), 0.15);
+    --table-header-color: var(--xx-accent-deep);
+    --table-row-background-hover: rgba(var(--xx-accent-rgb), 0.08);
+    --table-row-alt-background: rgba(var(--xx-accent-rgb), 0.03);
+    
+    --embed-background: var(--xx-night);
+    --embed-border-left: 3px solid var(--xx-lapis);
+    
+    --graph-line: var(--xx-line);
+    --graph-node: var(--xx-accent);
+    --graph-node-focused: var(--xx-gold);
+    --graph-node-tag: var(--xx-lapis);
+    --graph-node-attachment: var(--xx-carnelian);
+}
+
+/* ==========================================================================
+05  WINDOW CHROME (Seated Cards & Smooth Edges)
+========================================================================== */
+.app-container {
+    background-color: var(--background-primary);
+    background-image: 
+        radial-gradient(circle at 15% 20%, rgba(var(--xx-accent-rgb), 0.03) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(212, 175, 55, 0.02) 0%, transparent 50%);
+    background-attachment: fixed;
+}
+
+.workspace-split.mod-root {
+    padding: var(--xx-pane-gap);
+    gap: var(--xx-pane-gap);
+}
+
+.workspace-split.mod-root .workspace-tabs {
+    border-radius: var(--xx-pane-radius);
+    overflow: hidden;
+    box-shadow: 
+        0 0 0 1px var(--xx-line),
+        0 16px 32px rgba(0, 0, 0, 0.25);
+    background-color: var(--background-primary);
+}
+
+.workspace-leaf-content {
+    border-radius: var(--xx-pane-radius);
+}
+
+/* Status bar */
+.status-bar {
+    background-color: var(--xx-night);
+    color: var(--xx-text-faint);
+    border: none;
+    border-top: 1px solid var(--xx-line);
+    border-radius: 0;
+    font-size: var(--font-ui-smaller);
+    letter-spacing: var(--xx-tracking-ui);
+    text-transform: uppercase;
+    padding: 4px 12px;
+}
+
+/* Titlebar */
+.titlebar {
+    background-color: var(--xx-void);
+    border-bottom: 1px solid var(--xx-line);
+}
+.titlebar-text {
+    color: var(--xx-text-faint);
+    letter-spacing: var(--xx-tracking-display);
+    text-transform: uppercase;
+    font-size: 11px;
+}
+
+/* Scrollbars - smooth and wide */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--xx-line);
+    border-radius: var(--xx-radius-pill);
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--xx-line-hot);
+    background-clip: content-box;
+}
+
+/* Selections */
+::selection {
+    background-color: var(--text-selection);
+    color: var(--text-normal);
+}
+
+/* ==========================================================================
+06  TABS AND WORKSPACE
+========================================================================== */
+.workspace-tab-header-container {
+    background-color: transparent;
+    padding: 8px 8px 0 8px;
+}
+
+.workspace-tab-header {
+    border-radius: var(--radius-m) var(--radius-m) 0 0;
+    padding: 6px 16px;
+    margin-right: 2px;
+    color: var(--xx-text-dim);
+}
+.workspace-tab-header.is-active {
+    background-color: var(--background-primary);
+    color: var(--xx-gold);
+    box-shadow: 0 -2px 0 var(--xx-gold) inset;
+}
+
+/* ==========================================================================
+07  NAVIGATION (File Explorer, Tags, etc.)
+========================================================================== */
+.nav-folder-title, .nav-file-title {
+    border-radius: var(--radius-m);
+    padding: 6px 12px;
+    margin: 2px 8px;
+    transition: all 0.2s ease;
+}
+.nav-folder-title:hover, .nav-file-title:hover {
+    background-color: var(--background-modifier-hover);
+    color: var(--xx-text);
+}
+.nav-file-title.is-active {
+    background-color: rgba(var(--xx-accent-rgb), 0.15);
+    color: var(--xx-accent-deep);
+    font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--xx-accent);
+}
+.nav-folder-collapse-indicator {
+    color: var(--xx-gold);
+}
+
+/* ==========================================================================
+08  SEARCH AND QUICK SWITCHER
+========================================================================== */
+.prompt {
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--xx-line);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+}
+.suggestion-item.is-selected {
+    background-color: rgba(var(--xx-accent-rgb), 0.15);
+    border-radius: var(--radius-m);
+}
+
+/* ==========================================================================
+09  EDITOR TYPOGRAPHY (Headings)
+========================================================================== */
+.markdown-rendered h1, .HyperMD-header-1, .cm-header-1 {
+    letter-spacing: var(--xx-tracking-display);
+    border-bottom: 2px solid var(--xx-line);
+    padding-bottom: 8px;
+    margin-top: 2em;
+}
+.markdown-rendered h2, .HyperMD-header-2, .cm-header-2 {
+    position: relative;
+    margin-top: 1.5em;
+}
+.markdown-rendered h2::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 3px;
+    background-color: var(--xx-gold);
+    border-radius: 2px;
+}
+
+/* ==========================================================================
+10  LINKS, TAGS, FOOTNOTES
+========================================================================== */
+a.internal-link, a.external-link {
+    text-decoration: none;
+    border-bottom: 1px dashed var(--xx-line-hot);
+    transition: border-color 0.2s;
+}
+a.internal-link:hover, a.external-link:hover {
+    border-bottom-style: solid;
+    border-bottom-color: var(--xx-accent-deep);
+}
+a.tag {
+    font-size: 0.85em;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--xx-line);
+    background: rgba(var(--xx-accent-rgb), 0.08);
+}
+a.tag:hover {
+    background: rgba(var(--xx-accent-rgb), 0.2);
+}
+
+/* ==========================================================================
+11  LISTS, BLOCKQUOTES, RULES, TABLES
+========================================================================== */
+ul > li::marker {
+    color: var(--xx-accent-deep);
+    font-size: 1.2em;
+}
+ol > li::marker {
+    color: var(--xx-gold);
+    font-weight: 700;
+}
+blockquote {
+    border-radius: var(--radius-m);
+    padding: 16px 24px;
+    font-style: italic;
+    position: relative;
+}
+hr {
+    border: none;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--xx-gold), transparent);
+    margin: 3em 0;
+}
+table {
+    border-radius: var(--radius-l);
+    overflow: hidden;
+    border: 1px solid var(--xx-line);
+}
+th {
+    text-transform: uppercase;
+    font-size: 0.85em;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid var(--xx-gold) !important;
+}
+
+/* ==========================================================================
+12  CODE
+========================================================================== */
+code {
+    font-family: var(--font-monospace-theme);
+    background: var(--xx-night);
+    padding: 2px 6px;
+    border-radius: var(--radius-s);
+    color: var(--xx-accent-deep);
+    border: 1px solid var(--xx-line);
+}
+pre {
+    background: var(--xx-night) !important;
+    border: 1px solid var(--xx-line);
+    border-radius: var(--radius-l);
+    padding: 24px;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* ==========================================================================
+13  CALLOUTS
+========================================================================== */
+.callout {
+    border-radius: var(--radius-l);
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--xx-night);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.callout-title {
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    padding: 12px 16px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-size: 0.9em;
+}
+.callout[data-callout="info"] { border-left: 4px solid var(--xx-lapis); }
+.callout[data-callout="tip"] { border-left: 4px solid var(--xx-accent); }
+.callout[data-callout="warning"] { border-left: 4px solid var(--xx-gold); }
+.callout[data-callout="error"] { border-left: 4px solid var(--xx-carnelian); }
+
+/* ==========================================================================
+14  PROPERTIES / FRONTMATTER
+========================================================================== */
+.metadata-container {
+    background: var(--xx-night);
+    border-radius: var(--radius-l);
+    padding: 16px;
+    border: 1px solid var(--xx-line);
+    margin-bottom: 24px;
+}
+.metadata-property-key {
+    color: var(--xx-text-faint);
+    text-transform: uppercase;
+    font-size: 0.8em;
+    letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+15  MODALS, MENUS, SETTINGS
+========================================================================== */
+.modal, .menu, .prompt {
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--xx-line);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+}
+.vertical-tab-header, .vertical-tab-nav {
+    border-radius: var(--radius-m);
+}
+.vertical-tab-header-item.is-active {
+    background-color: rgba(var(--xx-accent-rgb), 0.15);
+    color: var(--xx-accent-deep);
+}
+
+/* ==========================================================================
+16  FORM CONTROLS
+========================================================================== */
+button {
+    border-radius: var(--radius-m);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: all 0.2s ease;
+}
+button.mod-cta {
+    background-color: var(--xx-accent);
+    color: var(--text-on-accent);
+}
+button.mod-cta:hover {
+    background-color: var(--xx-accent-hot);
+    box-shadow: var(--xx-glow);
+}
+input[type='text'], input[type='search'], textarea {
+    border-radius: var(--radius-m);
+    border: 1px solid var(--xx-line);
+    background: var(--background-modifier-form-field);
+}
+input[type='text']:focus {
+    border-color: var(--xx-accent);
+    box-shadow: 0 0 0 2px rgba(var(--xx-accent-rgb), 0.2);
+}
+
+/* ==========================================================================
+19  OPT-IN CLASSES
+========================================================================== */
+body.xx-sharp { --xx-round: 0.5; }
+body.xx-soft { --xx-round: 2.5; }
+body.xx-flat { --xx-glow-strength: 0; }
+body.xx-flat * { text-shadow: none !important; box-shadow: none !important; }
+body.xx-no-texture .app-container { background-image: none; }
+
+/* ==========================================================================
+20  MOTION, FOCUS
+========================================================================== */
+:focus-visible {
+    outline: 2px solid var(--xx-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-s);
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+    }
+}
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 6px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { padding-top: 6px; }
+/* The arch of the pane ran through the button that closes the window */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top-right-space { border-top-right-radius: var(--radius-l); }
+/* ---- end: the tab bar and the window buttons ---- */

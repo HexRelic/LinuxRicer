@@ -1,0 +1,152 @@
+/* ==========================================================================
+   Catppuccin Macchiato
+   --------------------------------------------------------------------------
+   Port of the Catppuccin Macchiato flavour (catppuccin/palette, palette.json).
+   Every colour below is either a literal palette entry or a computed blend of
+   two palette entries; nothing is eyeballed. Surfaces run base for the
+   document, mantle for panels and the header bar, crust for inset fields and
+   the backdrop header bar, surface0/1/2 for hover, borders and scrollbars.
+
+   Deviation from the house derivation rule, deliberate: --background-primary-alt
+   and --background-secondary step *darker* than --background-primary rather
+   than lighter. Catppuccin's own layering convention is base > mantle > crust
+   for recessed chrome, and following the house rule instead would have put the
+   header bar above the document in luminance, which reads wrong for this
+   palette. The chrome generator does not care about the direction.
+
+   Heading ramp is the Catppuccin accent walk, mauve to peach to yellow to
+   green to blue to lavender, so h4 to h6 stay separable once the scale
+   differences fall below 20 percent.
+
+   Naming caveat: --ribbon-on-dark and --ribbon-on-light both resolve to crust.
+   The discs in this palette are pastel, so both take a dark glyph; the variable
+   names describe the Starfield ribbon, not this one.
+
+   Contrast on --background-primary (#24273a), computed (WCAG 2.1 relative
+   luminance), not estimated:
+     --text-normal   9.92:1   AAA
+     --text-accent   6.84:1   AA
+     --text-muted    6.62:1   AA
+     --link-color    6.57:1   AA
+     --text-error    5.96:1   AA
+     --text-faint    3.15:1   below AA by design: fence delimiters, decorative
+       marks and placeholder notes only, never content the reader must parse.
+     All six heading colours clear 3:1; the lowest is h5 blue at 6.57:1.
+     Secondary pairs, also measured: text on --text-highlight-bg 4.17:1, text
+     on --selection-background 5.59:1, --code-comment on --code-background
+     3.45:1, disc glyphs 7.05:1 (close), 7.77:1 (maximise), 12.07:1 (minimise).
+   ========================================================================== */
+
+:root[data-theme="catppuccin-macchiato"] {
+  /* Surfaces: base, crust, mantle, surface1, surface0, red-tinted base */
+  --background-primary: #24273a;
+  --background-primary-alt: #181926;
+  --background-secondary: #1e2030;
+  --background-modifier-border: #494d64;
+  --background-modifier-hover: #363a4f;
+  --background-modifier-error: #48293a;
+
+  /* Text: text, subtext0, overlay0, mauve, mauve-hi, text, surface2, red */
+  --text-normal: #cad3f5;
+  --text-muted: #a5adcb;
+  --text-faint: #6e738d;
+  --text-accent: #c6a0f6;
+  --text-accent-hover: #d5b9f8;
+  --text-selection: #cad3f5;
+  --text-highlight-bg: #5b6078;
+  --text-error: #ed8796;
+
+  /* Headings: mauve, peach, yellow, green, blue, lavender */
+  --h1-color: #c6a0f6;
+  --h2-color: #f5a97f;
+  --h3-color: #eed49f;
+  --h4-color: #a6da95;
+  --h5-color: #8aadf4;
+  --h6-color: #b7bdf8;
+  --h1-size: 2.074em;
+  --h2-size: 1.728em;
+  --h3-size: 1.440em;
+  --h4-size: 1.200em;
+  --h5-size: 1.000em;
+  --h6-size: 0.940em;
+  --h1-weight: 700;
+  --h2-weight: 650;
+  --h3-weight: 600;
+  --h4-weight: 600;
+  --h5-weight: 600;
+  --h6-weight: 650;
+
+  /* Links: blue internal, lavender external */
+  --link-color: #8aadf4;
+  --link-color-hover: #a4c0f7;
+  --link-external-color: #b7bdf8;
+
+  /* Code: the canonical Catppuccin syntax assignment */
+  --code-background: #1e2030;
+  --code-normal: #cad3f5;
+  --code-comment: #6e738d;
+  --code-keyword: #c6a0f6;
+  --code-string: #a6da95;
+  --code-function: #8aadf4;
+  --code-property: #8bd5ca;
+  --code-value: #f5a97f;
+  --code-operator: #91d7e3;
+
+  /* Tables */
+  --table-header-background: #363a4f;
+  --table-row-alt-background: #1e2030;
+  --table-border-color: #494d64;
+  --table-text-color: #cad3f5;
+
+  /* Blocks */
+  --blockquote-border-color: #c6a0f6;
+  --blockquote-background: #1e2030;
+  --hr-color: #494d64;
+  --checkbox-color: #6e738d;
+  --checkbox-color-checked: #a6da95;
+
+  /* Callouts */
+  --callout-border-opacity: 0.12;
+  --callout-radius: 10px;
+  --callout-note: #8aadf4;
+  --callout-tip: #8bd5ca;
+  --callout-info: #91d7e3;
+  --callout-warning: #eed49f;
+  --callout-danger: #ed8796;
+  --callout-success: #a6da95;
+  --callout-question: #c6a0f6;
+  --callout-quote: #a5adcb;
+  --callout-bug: #ee99a0;
+  --callout-example: #b7bdf8;
+
+  /* Typography: unchanged from the shipped themes */
+  --font-text: "Inter", "Cantarell", "DejaVu Sans", system-ui, sans-serif;
+  --font-monospace: "JetBrains Mono", "Fira Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --font-text-size: 15px;
+  --line-height-normal: 1.65;
+  --line-width: 68ch;
+
+  /* Four-stripe ribbon, drives the GTK chrome.
+     blue = maximise disc, yellow = minimise disc and the header bar rail,
+     peach = close hover, red = close disc. Glyphs are crust on all three
+     because every disc in this palette is a light pastel. */
+  --ribbon-navy: #8aadf4;
+  --ribbon-gold: #eed49f;
+  --ribbon-orange: #f5a97f;
+  --ribbon-crimson: #ed8796;
+  --ribbon-navy-hi: #a4c0f7;
+  --ribbon-gold-hi: #f4e2bd;
+  --ribbon-on-dark: #181926;
+  --ribbon-on-light: #181926;
+
+  /* Chrome: rosewater caret, base/surface0 active line, surface1 selection */
+  --cursor-color: #f4dbd6;
+  --active-line-background: #2d3144;
+  --selection-background: #494d64;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --scrollbar-thumb-bg: #494d64;
+  --scrollbar-active-thumb-bg: #5b6078;
+}
+

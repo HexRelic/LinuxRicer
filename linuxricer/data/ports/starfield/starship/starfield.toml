@@ -1,0 +1,159 @@
+# ~/.config/starship.toml
+
+# Starfield Void Theme - Starship Prompt Configuration
+# Based on the Starfield Kitty Terminal Theme
+# NASA-punk flight manual aesthetic mapped to terminal void
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+format = """
+[╭─](bold gold_primary)\
+[](bg:navy_primary fg:void_dark)\
+$username\
+$hostname\
+[](bg:void_dark fg:navy_primary)\
+[  ](bg:void_dark fg:telemetry_green)\
+[ ](bg:void_dark)\
+$directory\
+[](fg:void_dark bg:navy_primary)\
+$git_branch\
+$git_status\
+[](fg:navy_primary bg:void_dark)\
+$cmd_duration\
+[ ](fg:void_dark bg:purple_mist)\
+$rust\
+$golang\
+$nodejs\
+$python\
+[ ](fg:purple_mist bg:void_dark)\
+[╰─](bold gold_primary)$character"""
+
+palette = 'starfield_void'
+
+[palettes.starfield_void]
+# Core backgrounds
+void_dark = '#171B1F'
+void_mid = '#3A4045'
+void_light = '#AEB4BB'
+void_bright = '#ECEAE5'
+
+# Accent palette
+navy_primary = '#2E4E7E'
+navy_bright = '#4A78A8'
+telemetry_green = '#729E86'
+telemetry_bright = '#95C4A8'
+gold_primary = '#D9B36A'
+gold_bright = '#F0C75E'
+crimson_primary = '#A53838'
+crimson_bright = '#D05050'
+void_orange = '#F09A5E'
+void_ember = '#E8722A'
+purple_mist = '#7A5C7A'
+purple_bright = '#9C7E9C'
+cyan_steel = '#5B8C85'
+cyan_bright = '#7DB5AD'
+
+# User/Host section
+[username]
+show_always = true
+style_user = "bg:navy_primary fg:void_bright"
+style_root = "bg:crimson_primary fg:void_bright"
+format = '[ $user ]($style)'
+
+# Hostname section
+[hostname]
+ssh_only = false
+trim_at = "."
+style = "bg:navy_primary fg:telemetry_green"
+format = '[ $hostname ]($style)'
+
+# Directory section
+[directory]
+style = "bg:void_dark fg:void_bright"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+# Git branch and status
+[git_branch]
+symbol = ""
+style = "bg:navy_primary fg:gold_primary"
+format = '[ $symbol $branch ]($style)'
+
+[git_status]
+style = "bg:navy_primary fg:telemetry_bright"
+format = '([\[$all_status$ahead_behind\]]($style))'
+
+# Programming language indicators
+[rust]
+symbol = ""
+style = "bg:purple_mist fg:gold_bright"
+format = '[ $symbol ($version) ]($style)'
+
+[golang]
+symbol = ""
+style = "bg:purple_mist fg:navy_bright"
+format = '[ $symbol ($version) ]($style)'
+
+[nodejs]
+symbol = ""
+style = "bg:purple_mist fg:void_bright"
+format = '[ $symbol ($version) ]($style)'
+
+[python]
+symbol = ""
+style = "bg:purple_mist fg:cyan_bright"
+format = '[ $symbol ($version) ]($style)'
+
+# Command duration
+[cmd_duration]
+min_time = 500
+style = "bg:void_dark fg:void_light"
+format = '[ ◳ $duration ]($style)'
+
+# Character prompt
+[character]
+success_symbol = '[❯](bold gold_primary)'
+error_symbol = '[✗](bold crimson_primary)'
+vimcmd_symbol = '[▼](bold navy_primary)'
+vimcmd_replace_one_symbol = '[●](bold void_ember)'
+vimcmd_visual_symbol = '[◆](bold void_orange)'
+
+# Timing display
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:void_mid fg:void_bright"
+format = '[ 🕐 $time ]($style)'
+
+# Battery indicator
+[battery]
+full_symbol = "🔋"
+charging_symbol = "⚡️"
+discharging_symbol = "▮▱"
+unknown_symbol = "?"
+empty_symbol = "⚠"
+
+[[battery.display]]
+threshold = 10
+style = "bold crimson_primary"
+
+[[battery.display]]
+threshold = 30
+style = "bold void_orange"
+
+[[battery.display]]
+threshold = 100
+style = "bold telemetry_green"
+
+# Container detection
+[container]
+disabled = false
+style = "bg:crimson_primary fg:void_bright"
+format = '[ \[$symbol $\] ]($style)'
+
+# Kubernetes context
+[kubernetes]
+disabled = false
+style = "bg:navy_primary fg:gold_primary"
+format = '[ ☸ $context ]($style)'

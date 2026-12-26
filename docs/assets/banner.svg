@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="400" viewBox="0 0 720 200">
+  <rect width="720" height="200" rx="24" fill="#1d1e2b"/>
+  <g transform="translate(40 36) scale(1.0)">
+  <defs>
+    <clipPath id="bb"><path d="M20 64h88c0 24-19 40-44 40S20 88 20 64z"/></clipPath>
+    <linearGradient id="shb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="#1d1e2b"/>
+  <g transform="translate(41 43) scale(0.92 0.92)">
+    <ellipse cx="0" cy="0" rx="13" ry="18" fill="#3a3e5c" stroke="#f7f3ec" stroke-opacity=".5" stroke-width="1.2"/>
+    <ellipse cx="0" cy="4" rx="9" ry="13" fill="#f7f3ec"/>
+    <circle cx="0" cy="-15" r="10" fill="#3a3e5c" stroke="#f7f3ec" stroke-opacity=".5" stroke-width="1.2"/>
+    <ellipse cx="0" cy="-12" rx="7" ry="6" fill="#f7f3ec"/>
+    <circle cx="-3" cy="-15" r="1.8" fill="#22232e"/><circle cx="3.5" cy="-15" r="1.8" fill="#22232e"/>
+    <path d="M-3.5-11h7l-3.5 4z" fill="#ffb02e"/>
+    <path d="M-12-4c-6 4-7 10-5 14l6-6z" fill="#3a3e5c"/><path d="M12-4c6 4 7 10 5 14l-6-6z" fill="#3a3e5c"/>
+    <ellipse cx="-5" cy="18" rx="5" ry="2.4" fill="#ffb02e"/><ellipse cx="5" cy="18" rx="5" ry="2.4" fill="#ffb02e"/>
+  </g>
+  
+  <g stroke-linecap="round"><path d="M44 66L100 14" stroke="#c98a4b" stroke-width="5.5"/><path d="M52 68L110 22" stroke="#a96d36" stroke-width="5.5"/><path d="M92 21.5L100 14M101 29L110 22" stroke="#ff6f91" stroke-width="5.5"/></g>
+  <path d="M27 64c0-20 17-34 37-34s37 14 37 34z" fill="#f1ece2"/>
+    <g opacity=".9"><ellipse cx="52.4" cy="36.9" rx="3.1" ry="1.6" transform="rotate(18 52.4 36.9)" fill="#ffffff"/>
+    <ellipse cx="35.8" cy="49.3" rx="3.1" ry="1.6" transform="rotate(-16 35.8 49.3)" fill="#ffffff"/>
+    <ellipse cx="34.8" cy="48.3" rx="3.1" ry="1.6" transform="rotate(-56 34.8 48.3)" fill="#ffffff"/>
+    <ellipse cx="59.6" cy="34.2" rx="3.1" ry="1.6" transform="rotate(-49 59.6 34.2)" fill="#ffffff"/>
+    <ellipse cx="59.0" cy="58.6" rx="3.1" ry="1.6" transform="rotate(-45 59.0 58.6)" fill="#ffffff"/>
+    <ellipse cx="45.7" cy="52.2" rx="3.1" ry="1.6" transform="rotate(54 45.7 52.2)" fill="#ffffff"/>
+    <ellipse cx="69.1" cy="44.8" rx="3.1" ry="1.6" transform="rotate(57 69.1 44.8)" fill="#ffffff"/>
+    <ellipse cx="34.1" cy="59.6" rx="3.1" ry="1.6" transform="rotate(-25 34.1 59.6)" fill="#ffffff"/>
+    <ellipse cx="51.4" cy="58.3" rx="3.1" ry="1.6" transform="rotate(-38 51.4 58.3)" fill="#ffffff"/>
+    <ellipse cx="69.4" cy="52.6" rx="3.1" ry="1.6" transform="rotate(-15 69.4 52.6)" fill="#ffffff"/>
+    <ellipse cx="67.2" cy="34.0" rx="3.1" ry="1.6" transform="rotate(-53 67.2 34.0)" fill="#ffffff"/>
+    <ellipse cx="44.6" cy="53.9" rx="3.1" ry="1.6" transform="rotate(-9 44.6 53.9)" fill="#ffffff"/>
+    <ellipse cx="51.7" cy="50.9" rx="3.1" ry="1.6" transform="rotate(-6 51.7 50.9)" fill="#ffffff"/>
+    <ellipse cx="50.8" cy="57.6" rx="3.1" ry="1.6" transform="rotate(24 50.8 57.6)" fill="#ffffff"/>
+    <ellipse cx="47.1" cy="50.5" rx="3.1" ry="1.6" transform="rotate(3 47.1 50.5)" fill="#ffffff"/>
+    <ellipse cx="88.8" cy="55.5" rx="3.1" ry="1.6" transform="rotate(-25 88.8 55.5)" fill="#ffffff"/>
+    <ellipse cx="58.6" cy="56.4" rx="3.1" ry="1.6" transform="rotate(-42 58.6 56.4)" fill="#ffffff"/>
+    <ellipse cx="63.3" cy="33.3" rx="3.1" ry="1.6" transform="rotate(20 63.3 33.3)" fill="#ffffff"/>
+    <ellipse cx="81.5" cy="50.5" rx="3.1" ry="1.6" transform="rotate(45 81.5 50.5)" fill="#ffffff"/>
+    <ellipse cx="51.7" cy="54.4" rx="3.1" ry="1.6" transform="rotate(11 51.7 54.4)" fill="#ffffff"/>
+    <ellipse cx="69.3" cy="46.7" rx="3.1" ry="1.6" transform="rotate(41 69.3 46.7)" fill="#ffffff"/>
+    <ellipse cx="93.3" cy="47.3" rx="3.1" ry="1.6" transform="rotate(20 93.3 47.3)" fill="#ffffff"/>
+    <ellipse cx="35.0" cy="54.6" rx="3.1" ry="1.6" transform="rotate(18 35.0 54.6)" fill="#ffffff"/>
+    <ellipse cx="96.5" cy="58.5" rx="3.1" ry="1.6" transform="rotate(-26 96.5 58.5)" fill="#ffffff"/>
+    <ellipse cx="56.5" cy="53.5" rx="3.1" ry="1.6" transform="rotate(-57 56.5 53.5)" fill="#ffffff"/>
+    <ellipse cx="61.5" cy="37.4" rx="3.1" ry="1.6" transform="rotate(-46 61.5 37.4)" fill="#ffffff"/>
+    <ellipse cx="34.9" cy="56.7" rx="3.1" ry="1.6" transform="rotate(-44 34.9 56.7)" fill="#ffffff"/>
+    <ellipse cx="47.3" cy="44.6" rx="3.1" ry="1.6" transform="rotate(45 47.3 44.6)" fill="#ffffff"/>
+    <ellipse cx="36.3" cy="46.5" rx="3.1" ry="1.6" transform="rotate(6 36.3 46.5)" fill="#ffffff"/>
+    <ellipse cx="89.3" cy="58.4" rx="3.1" ry="1.6" transform="rotate(44 89.3 58.4)" fill="#ffffff"/>
+    <ellipse cx="49.4" cy="45.4" rx="3.1" ry="1.6" transform="rotate(-17 49.4 45.4)" fill="#ffffff"/>
+    <ellipse cx="89.4" cy="62.8" rx="3.1" ry="1.6" transform="rotate(-42 89.4 62.8)" fill="#ffffff"/>
+    <ellipse cx="42.6" cy="39.5" rx="3.1" ry="1.6" transform="rotate(-32 42.6 39.5)" fill="#ffffff"/>
+    <ellipse cx="63.0" cy="51.0" rx="3.1" ry="1.6" transform="rotate(-28 63.0 51.0)" fill="#ffffff"/>
+    <ellipse cx="55.4" cy="50.2" rx="3.1" ry="1.6" transform="rotate(54 55.4 50.2)" fill="#ffffff"/>
+    <ellipse cx="76.6" cy="48.6" rx="3.1" ry="1.6" transform="rotate(14 76.6 48.6)" fill="#ffffff"/>
+    <ellipse cx="90.4" cy="57.1" rx="3.1" ry="1.6" transform="rotate(45 90.4 57.1)" fill="#ffffff"/>
+    <ellipse cx="83.7" cy="44.6" rx="3.1" ry="1.6" transform="rotate(-12 83.7 44.6)" fill="#ffffff"/>
+    <ellipse cx="37.8" cy="52.4" rx="3.1" ry="1.6" transform="rotate(-53 37.8 52.4)" fill="#ffffff"/>
+    <ellipse cx="41.7" cy="42.9" rx="3.1" ry="1.6" transform="rotate(-54 41.7 42.9)" fill="#ffffff"/>
+    <ellipse cx="37.7" cy="43.7" rx="3.1" ry="1.6" transform="rotate(-57 37.7 43.7)" fill="#ffffff"/>
+    <ellipse cx="88.7" cy="51.8" rx="3.1" ry="1.6" transform="rotate(-42 88.7 51.8)" fill="#ffffff"/>
+    <ellipse cx="47.6" cy="43.2" rx="3.1" ry="1.6" transform="rotate(-16 47.6 43.2)" fill="#ffffff"/>
+    <ellipse cx="39.1" cy="59.3" rx="3.1" ry="1.6" transform="rotate(59 39.1 59.3)" fill="#ffffff"/>
+    <ellipse cx="61.8" cy="47.6" rx="3.1" ry="1.6" transform="rotate(-50 61.8 47.6)" fill="#ffffff"/>
+    <ellipse cx="48.5" cy="58.7" rx="3.1" ry="1.6" transform="rotate(-41 48.5 58.7)" fill="#ffffff"/></g>
+  <g clip-path="url(#bb)">
+    <rect x="18" y="64" width="92" height="11" fill="#ff6f91"/>
+    <rect x="18" y="75" width="92" height="10" fill="#ffc75f"/>
+    <rect x="18" y="85" width="92" height="10" fill="#5fd4c4"/>
+    <rect x="18" y="95" width="92" height="14" fill="#7b8cff"/>
+    <rect x="20" y="64" width="88" height="44" fill="url(#shb)"/>
+  </g>
+  <rect x="18" y="61" width="92" height="6" rx="3" fill="#f7f3ec"/>
+  <path d="M50 103h28l-3 8H53z" fill="#c9c2b6"/>
+  
+</g>
+  <text x="196" y="104" font-family="Inter" font-weight="800" font-size="58" fill="#f7f3ec">LinuxRicer</text>
+  <text x="198" y="140" font-family="Inter" font-weight="500" font-size="20" fill="#b9bbd0">Rice your whole Linux desktop from one app</text>
+  <g transform="translate(198 156)"><rect x="0" y="0" width="40" height="6" fill="#ff6f91"/><rect x="40" y="0" width="40" height="6" fill="#ffc75f"/><rect x="80" y="0" width="40" height="6" fill="#5fd4c4"/><rect x="120" y="0" width="40" height="6" fill="#7b8cff"/></g>
+</svg>

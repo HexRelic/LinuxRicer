@@ -1,0 +1,325 @@
+/* =========================================
+   Starfield GTK3 Theme - Void Edition
+   NASA-punk flight manual aesthetic
+   ========================================= */
+
+/* --- Colorimetric Token Mapping --- */
+@define-color void_bg #171B1F;
+@define-color panel_bg #1E2226;
+@define-color panel_bg_hover #252B32;
+@define-color text_primary #ECEAE5;
+@define-color text_dim #AEB4BB;
+@define-color text_faint #848C94;
+@define-color accent_orange #E8722A;
+@define-color accent_deep #F09A5E;
+@define-color ribbon_gold #D9B36A;
+@define-color ribbon_navy #2E4E7E;
+@define-color ribbon_crimson #A53838;
+@define-color border_hairline #3A4045;
+
+/* --- Base & Typography --- */
+* {
+    -GtkDialog-button-spacing: 6;
+    -GtkDialog-action-area-border: 6;
+    -GtkScrollbar-has-backward-stepper: false;
+    -GtkScrollbar-has-forward-stepper: false;
+    -GtkScrolledWindow-scrollbar-spacing: 0;
+    -GtkTextView-error-underline-color: @ribbon_crimson;
+    -GtkToolButton-icon-spacing: 6;
+    -GtkTreeView-expander-size: 16;
+    -GtkWidget-focus-padding: 2;
+    -GtkWidget-focus-line-width: 1;
+    -GtkWidget-link-color: @accent_deep;
+    -GtkWidget-visited-link-color: @ribbon_gold;
+    outline-color: alpha(@ribbon_gold, 0.5);
+    outline-offset: 2px;
+    outline-style: solid;
+    outline-width: 1px;
+}
+
+window {
+    background-color: @void_bg;
+    color: @text_primary;
+    font-family: 'Inter', 'Cantarell', sans-serif;
+}
+
+/* --- CSD (Client Side Decorations) & Shadows --- */
+decoration {
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), 
+                0 0 1px 1px rgba(255, 255, 255, 0.04);
+    margin: 16px;
+}
+
+decoration:backdrop {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5), 
+                0 0 1px 1px rgba(255, 255, 255, 0.02);
+}
+
+window.csd {
+    border-radius: 14px;
+}
+
+/* --- Headerbar (The Top Ribbon) --- */
+headerbar {
+    background-color: @panel_bg;
+    border-radius: 14px 14px 0 0;
+    border-bottom: 1px solid @border_hairline;
+    padding: 6px 12px;
+    min-height: 44px;
+}
+
+headerbar:backdrop {
+    background-color: @void_bg;
+    color: @text_dim;
+}
+
+headerbar entry,
+headerbar button {
+    border-radius: 10px;
+}
+
+/* --- Buttons (4-Stripe Ribbon Actions) --- */
+button {
+    background-color: @panel_bg;
+    color: @text_primary;
+    border: 1px solid @border_hairline;
+    border-radius: 10px;
+    padding: 6px 14px;
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:hover {
+    background-color: @panel_bg_hover;
+    border-color: @text_faint;
+}
+
+button:active {
+    background-color: @border_hairline;
+}
+
+button.suggested-action {
+    background-color: @ribbon_navy;
+    border-color: @ribbon_navy;
+    color: @text_primary;
+}
+
+button.suggested-action:hover {
+    background-color: #3A5F94;
+}
+
+button.destructive-action {
+    background-color: @ribbon_crimson;
+    border-color: @ribbon_crimson;
+    color: @text_primary;
+}
+
+button.destructive-action:hover {
+    background-color: #C04040;
+}
+
+button.flat {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+button.flat:hover {
+    background-color: alpha(@text_primary, 0.08);
+}
+
+/* --- Entries (Text Inputs) --- */
+entry {
+    background-color: @void_bg;
+    color: @text_primary;
+    border: 1px solid @border_hairline;
+    border-radius: 10px;
+    padding: 6px 12px;
+    caret-color: @accent_deep;
+}
+
+entry:focus {
+    border-color: @ribbon_gold;
+    box-shadow: 0 0 0 2px alpha(@ribbon_gold, 0.2);
+}
+
+entry:disabled {
+    background-color: @panel_bg;
+    color: @text_faint;
+}
+
+/* --- Selection & Caret --- */
+*:selected {
+    background-color: @ribbon_navy;
+    color: @text_primary;
+}
+
+cursor-handle {
+    background-color: @accent_deep;
+}
+
+/* --- Scrollbars (Pill Geometry) --- */
+scrollbar {
+    background-color: transparent;
+    border: none;
+}
+
+scrollbar slider {
+    background-color: @text_faint;
+    border-radius: 99px;
+    min-width: 8px;
+    min-height: 8px;
+    margin: 4px;
+    transition: background-color 150ms;
+}
+
+scrollbar slider:hover {
+    background-color: @text_dim;
+}
+
+scrollbar slider:active {
+    background-color: @ribbon_gold;
+}
+
+scrollbar.overlay-indicator:not(.dragging):not(.hovering) slider {
+    min-width: 4px;
+    min-height: 4px;
+    margin: 6px;
+}
+
+/* --- Sidebars & Navigation (Floating Panes) --- */
+.sidebar,
+placessidebar,
+.nautilus-window .sidebar-row,
+.file-tree {
+    background-color: @void_bg;
+    border-right: 1px solid @border_hairline;
+}
+
+.sidebar row,
+placessidebar row {
+    border-radius: 99px;
+    padding: 6px 14px;
+    margin: 2px 8px;
+    color: @text_dim;
+}
+
+.sidebar row:hover,
+placessidebar row:hover {
+    background-color: alpha(@text_primary, 0.05);
+    color: @text_primary;
+}
+
+.sidebar row:selected,
+placessidebar row:selected {
+    background-color: @ribbon_navy;
+    color: @text_primary;
+}
+
+/* --- Notebooks (Tabs) --- */
+notebook > header {
+    background-color: @void_bg;
+    border-bottom: 1px solid @border_hairline;
+}
+
+notebook > header tab {
+    background-color: transparent;
+    color: @text_dim;
+    padding: 8px 16px;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid transparent;
+    margin-right: 2px;
+}
+
+notebook > header tab:hover {
+    color: @text_primary;
+}
+
+notebook > header tab:checked {
+    background-color: @panel_bg;
+    color: @text_primary;
+    border-color: @border_hairline;
+    border-bottom-color: @panel_bg;
+}
+
+notebook > stack {
+    background-color: @panel_bg;
+    border-radius: 0 0 14px 14px;
+}
+
+/* --- Menus & Popovers --- */
+menu,
+popover.background {
+    background-color: @panel_bg;
+    border: 1px solid @border_hairline;
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+menuitem,
+popover modelbutton {
+    border-radius: 8px;
+    padding: 6px 12px;
+}
+
+menuitem:hover,
+popover modelbutton:hover {
+    background-color: @ribbon_navy;
+    color: @text_primary;
+}
+
+/* --- Checkboxes & Radios --- */
+check,
+radio {
+    min-width: 16px;
+    min-height: 16px;
+    border: 1px solid @text_faint;
+    background-color: @void_bg;
+}
+
+check {
+    border-radius: 4px;
+}
+
+radio {
+    border-radius: 99px;
+}
+
+check:checked {
+    background-color: @ribbon_navy;
+    border-color: @ribbon_navy;
+    color: @text_primary;
+    -gtk-icon-source: -gtk-recolor("check-symbolic");
+}
+
+radio:checked {
+    background-color: @ribbon_navy;
+    border-color: @ribbon_navy;
+    color: @text_primary;
+    -gtk-icon-source: -gtk-recolor("radio-symbolic");
+}
+
+/* --- Progress Bars & Scales --- */
+progressbar trough,
+scale trough {
+    background-color: @panel_bg;
+    border: 1px solid @border_hairline;
+    border-radius: 99px;
+    min-height: 6px;
+}
+
+progressbar progress,
+scale highlight {
+    background-color: @ribbon_gold;
+    border-radius: 99px;
+    min-height: 6px;
+}
+
+scale slider {
+    background-color: @text_primary;
+    border: 2px solid @ribbon_gold;
+    border-radius: 99px;
+    min-width: 16px;
+    min-height: 16px;
+    margin: -6px;
+}

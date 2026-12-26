@@ -1,0 +1,9 @@
+[Scheme]
+Name=CyberNetrunner
+ColorForeground=#F5F7FA
+ColorBackground=#07090D
+ColorCursor=#68E4ED
+ColorBold=#F5F7FA
+ColorSelection=#FF4056
+ColorSelectionUseDefault=FALSE
+ColorPalette=#090B10;#FF4056;#59E391;#FFE15A;#5B8CFF;#D66BFF;#68E4ED;#D9E1E8;#54606B;#FF6677;#78F0AA;#FFE980;#82A8FF;#E496FF;#9AF4FA;#FFFFFF

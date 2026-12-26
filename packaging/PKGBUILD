@@ -1,0 +1,28 @@
+# Maintainer: HexRelic
+# Build from a local checkout:  cd packaging && makepkg -si
+pkgname=linuxricer
+pkgver=1.11.1
+pkgrel=1
+pkgdesc="Theme (rice) your whole Linux desktop from one app, local-first"
+arch=('any')
+url="https://github.com/HexRelic/LinuxRicer"
+license=('GPL-3.0-or-later' 'GPL-3.0' 'MIT' 'Apache-2.0' 'OFL-1.1')
+depends=('python>=3.11' 'python-gobject' 'python-cairo' 'gtk4>=4.14' 'libadwaita>=1.5' 'librsvg')
+optdepends=('flatpak: theme access for Flatpak apps'
+            'gjs: snow and fireworks outside of GNOME'
+            'gtk-layer-shell: snow and fireworks on Wayland'
+            'libwnck3: snow that lies on windows, on X11'
+            'gsfonts: the font of the headings'
+            'xfconf: Xfce settings'
+            'dconf: GNOME Terminal / Ptyxis profiles'
+            'git: install the tmux plugin manager'
+            'entr: tmux-autoreload')
+source=()
+
+package() {
+  cd "$startdir/.."
+  PREFIX=/usr DESTDIR="$pkgdir" ./install.sh --system
+  for f in LICENSE NOTICE TRADEMARKS.md THIRD_PARTY_LICENSES.md; do
+    install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/$f"
+  done
+}

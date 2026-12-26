@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+  Starfield Void, GtkSourceView style scheme
+  NASA-punk flight manual. Void ground, one lit line, ornament rationed.
+
+  Target application: Mousepad (Xfce). Also consumed unchanged by gedit,
+  Pluma, Xed, Meld, GNOME Builder, GNOME Text Editor and anything else
+  built on GtkSourceView.
+
+  Install (native, per user, GtkSourceView 4):
+      mkdir -p ~/.local/share/gtksourceview-4/styles
+      install -m 0644 starfield-void.xml ~/.local/share/gtksourceview-4/styles/
+
+  Older Mousepad builds link GtkSourceView 3; install to
+  ~/.local/share/gtksourceview-3.0/styles/ as well if you are unsure.
+  Flatpak: ~/.var/app/org.xfce.mousepad/data/gtksourceview-4/styles/
+
+  Select (the value is the scheme id, not the display name):
+      gsettings set org.xfce.mousepad.preferences.view color-scheme 'starfield-void'
+
+  Format notes: attributes used here are limited to foreground, background,
+  bold, italic, underline and strikethrough. "weight" and "scale" are avoided
+  ("weight" landed in GtkSourceView 5.4), and so are "underline-color" and the
+  <metadata> element, both of which the GtkSourceView 4 styles.rng rejects.
+  GtkSourceView refuses an entire scheme on one unknown node, printing only a
+  warning on stderr, so the whole file disappears rather than degrading.
+
+  Validate with xmllint against
+  /usr/share/gtksourceview-4/styles/styles.rng before installing. Note that an
+  XML comment may not contain a double hyphen, so the flags are omitted here.
+
+  Contrast, computed against the ground #171B1F:
+      #ECEAE5 14.40:1   #AEB4BB 8.28:1   #848C94 5.08:1   #D9B36A 8.74:1
+      #F09A5E  7.82:1   #E8722A 5.66:1   #7DB5AD 7.49:1   #95C4A8 8.85:1
+      #729E86  5.73:1   #9C7E9C 4.85:1   #5B8C85 4.56:1   #4A78A8 3.75:1
+  Blue #4A78A8 is below AA for body text and is used only for keywords,
+  which are short, bold-adjacent tokens sitting inside high contrast code.
+
+  Compatibility: no <metadata> element and no "weight"/"scale" attributes,
+  so this file validates against the GtkSourceView 3 and 4 styles.rng as well
+  as GtkSourceView 5. GtkSourceView 4 refuses the whole scheme on an unknown
+  node, which is silent apart from a warning on stderr.
+
+  Licence: MIT.
+
+-->
+<style-scheme id="starfield-void" _name="Starfield Void" version="1.0">
+
+  <author>Starfield theme project</author>
+  <_description>NASA-punk flight manual. Void ground, dim gutter, gold state, orange fill.</_description>
+
+  <!-- surfaces -->
+  <color name="void"        value="#171B1F"/>
+  <color name="card"        value="#191D21"/>
+  <color name="panel"       value="#1E2226"/>
+  <color name="well"        value="#23282D"/>
+  <color name="pattern"     value="#1B1F23"/>
+  <color name="hair"        value="#3A4045"/>
+
+  <!-- type -->
+  <color name="text"        value="#ECEAE5"/>
+  <color name="dim"         value="#AEB4BB"/>
+  <color name="faint"       value="#848C94"/>
+
+  <!-- ornament -->
+  <color name="accent"      value="#E8722A"/>
+  <color name="accent_deep" value="#F09A5E"/>
+  <color name="on_accent"   value="#171B1F"/>
+  <color name="gold"        value="#D9B36A"/>
+  <color name="navy"        value="#2E4E7E"/>
+  <color name="crimson"     value="#A53838"/>
+
+  <!-- syntax tier -->
+  <color name="blue"        value="#4A78A8"/>
+  <color name="blue_bright" value="#8FB2DE"/>
+  <color name="teal"        value="#7DB5AD"/>
+  <color name="teal_deep"   value="#5B8C85"/>
+  <color name="green"       value="#729E86"/>
+  <color name="green_brt"   value="#95C4A8"/>
+  <color name="plum"        value="#9C7E9C"/>
+
+  <!-- ===================================================== appearance == -->
+
+  <style name="text"                     foreground="text"      background="void"/>
+  <style name="selection"                foreground="text"      background="navy"/>
+  <style name="selection-unfocused"      foreground="dim"       background="well"/>
+  <style name="cursor"                   foreground="accent"/>
+  <style name="secondary-cursor"         foreground="accent_deep"/>
+  <style name="current-line"             background="panel"/>
+  <style name="current-line-number"      foreground="gold"      background="panel"/>
+  <style name="line-numbers"             foreground="faint"     background="void"/>
+  <style name="line-numbers-border"      background="hair"/>
+  <style name="background-pattern"       background="pattern"/>
+  <style name="draw-spaces"              foreground="hair"/>
+  <style name="right-margin"             foreground="text"      background="text"/>
+  <style name="snippet-focus"            foreground="text"      background="well"/>
+
+  <!-- gold marks state, so the matched bracket is a gold chip carrying void -->
+  <style name="bracket-match"            foreground="on_accent" background="gold"      bold="true"/>
+  <style name="bracket-mismatch"         foreground="text"      background="crimson"   bold="true"/>
+
+  <!-- orange is fill and never type: search hits carry the void on top -->
+  <style name="search-match"             foreground="on_accent" background="accent"/>
+
+  <!-- ========================================================= comments == -->
+
+  <style name="def:comment"              foreground="plum"      italic="true"/>
+  <style name="def:shebang"              foreground="plum"      bold="true"/>
+  <style name="def:doc-comment"          foreground="plum"      italic="true"/>
+  <style name="def:doc-comment-element"  foreground="teal"      italic="true"/>
+
+  <!-- ======================================================== constants == -->
+
+  <style name="def:constant"             foreground="green_brt"/>
+  <style name="def:string"               foreground="green"/>
+  <style name="def:character"            foreground="green"/>
+  <style name="def:special-char"         foreground="gold"/>
+  <style name="def:special-constant"     foreground="teal"/>
+  <style name="def:number"               foreground="green_brt"/>
+  <style name="def:decimal"              foreground="green_brt"/>
+  <style name="def:base-n-integer"       foreground="green_brt"/>
+  <style name="def:floating-point"       foreground="green_brt"/>
+  <style name="def:complex"              foreground="green_brt"/>
+  <style name="def:boolean"              foreground="blue_bright"/>
+
+  <!-- ====================================================== identifiers == -->
+
+  <style name="def:identifier"           foreground="dim"/>
+  <style name="def:function"             foreground="teal_deep"/>
+  <style name="def:builtin"              foreground="teal"/>
+
+  <!-- ======================================================== keywords ==== -->
+
+  <style name="def:keyword"              foreground="blue"/>
+  <style name="def:statement"            foreground="blue"/>
+  <style name="def:operator"             foreground="blue"/>
+  <style name="def:type"                 foreground="blue"/>
+  <style name="def:preprocessor"         foreground="accent_deep"/>
+
+  <!-- ========================================================== markup ==== -->
+
+  <style name="def:heading"              foreground="teal_deep" bold="true"/>
+  <style name="def:heading0"             foreground="teal_deep" bold="true"/>
+  <style name="def:heading1"             foreground="teal_deep" bold="true"/>
+  <style name="def:heading2"             foreground="teal_deep" bold="true"/>
+  <style name="def:heading3"             foreground="teal"      bold="true"/>
+  <style name="def:heading4"             foreground="teal"      bold="true"/>
+  <style name="def:heading5"             foreground="teal"/>
+  <style name="def:heading6"             foreground="teal"/>
+  <style name="def:thematic-break"       foreground="gold"/>
+  <style name="def:list-marker"          foreground="accent"/>
+  <style name="def:emphasis"             italic="true"/>
+  <style name="def:strong-emphasis"      foreground="text"      bold="true"/>
+  <style name="def:inline-code"          foreground="gold"/>
+  <style name="def:preformatted-section" foreground="teal"/>
+  <style name="def:link-text"            foreground="accent_deep"/>
+  <style name="def:link-symbol"          foreground="faint"     bold="true"/>
+  <style name="def:link-destination"     foreground="blue_bright" underline="single"/>
+  <style name="def:net-address"          foreground="blue_bright" underline="single"/>
+  <style name="def:insertion"            foreground="green"     underline="single"/>
+  <style name="def:deletion"             foreground="crimson"   strikethrough="true"/>
+
+  <!-- ==================================================== notes, errors == -->
+
+  <style name="def:note"                 foreground="gold"      bold="true"/>
+  <style name="def:warning"              foreground="gold"/>
+  <style name="def:error"                foreground="crimson"   underline="single"/>
+  <style name="def:underlined"           underline="single"/>
+
+  <!-- ============================================================ diff ==== -->
+  <!-- same green, gold and crimson as the Vim gutter groups -->
+
+  <style name="diff:added-line"          foreground="green"/>
+  <style name="diff:removed-line"        foreground="crimson"/>
+  <style name="diff:changed-line"        foreground="gold"/>
+  <style name="diff:location"            foreground="blue_bright"/>
+  <style name="diff:diff-file"           foreground="gold"      bold="true"/>
+  <style name="diff:special-case"        foreground="plum"/>
+
+  <!-- ============================================ language overrides ===== -->
+
+  <!-- every id below was checked against the upstream language-specs -->
+
+  <style name="c:preprocessor"           foreground="accent_deep"/>
+  <style name="c:type-keyword"           foreground="blue"/>
+  <style name="c:common-defines"         foreground="teal"/>
+  <style name="c:included-file"          foreground="green"/>
+  <style name="c:printf"                 foreground="gold"/>
+  <style name="c:storage-class"          foreground="blue"/>
+
+  <style name="json:keyname"             foreground="teal"/>
+  <style name="json:special-char"        foreground="gold"/>
+
+  <style name="yaml:map-key"             foreground="teal"/>
+  <style name="yaml:anchor"              foreground="accent_deep"/>
+  <style name="yaml:alias"               foreground="accent_deep"/>
+  <style name="yaml:tag"                 foreground="blue"/>
+  <style name="yaml:directive"           foreground="plum"/>
+  <style name="yaml:escape-sequence"     foreground="gold"/>
+
+  <style name="xml:element-name"         foreground="blue"/>
+  <style name="xml:attribute-name"       foreground="teal"/>
+  <style name="xml:attribute-value"      foreground="green"/>
+  <style name="xml:namespace"            foreground="teal_deep"/>
+  <style name="xml:entity"               foreground="gold"/>
+  <style name="xml:doctype"              foreground="plum"/>
+  <style name="xml:cdata-delim"          foreground="plum"     bold="true"/>
+  <style name="xml:processing-instruction" foreground="accent_deep"/>
+
+  <style name="python3:builtin-function" foreground="teal"/>
+  <style name="python3:builtin-object"   foreground="teal"/>
+  <style name="python3:builtin-constant" foreground="blue_bright"/>
+  <style name="python3:decorator"        foreground="accent_deep"/>
+  <style name="python3:class-name"       foreground="teal"/>
+  <style name="python3:function-name"    foreground="teal_deep"/>
+  <style name="python3:special-variable" foreground="plum"/>
+  <style name="python3:module-handler"   foreground="blue"/>
+
+  <style name="sh:variable"              foreground="dim"/>
+  <style name="sh:variable-definition"   foreground="teal_deep"/>
+  <style name="sh:function"              foreground="teal_deep"/>
+  <style name="sh:common-command"        foreground="teal"/>
+  <style name="sh:here-doc-bound"        foreground="gold"/>
+
+  <style name="markdown:header"          foreground="teal_deep" bold="true"/>
+  <style name="markdown:code-span"       foreground="gold"/>
+  <style name="markdown:code-block"      foreground="gold"/>
+  <style name="markdown:link-text"       foreground="accent_deep"/>
+  <style name="markdown:url"             foreground="blue_bright" underline="single"/>
+  <style name="markdown:label"           foreground="teal"/>
+  <style name="markdown:emphasis"        italic="true"/>
+  <style name="markdown:strong-emphasis" foreground="text"      bold="true"/>
+  <style name="markdown:list-marker"     foreground="accent"/>
+  <style name="markdown:blockquote-marker" foreground="navy"/>
+  <style name="markdown:horizontal-rule" foreground="gold"/>
+  <style name="markdown:image-marker"    foreground="plum"/>
+  <style name="markdown:line-break"      foreground="faint"/>
+
+  <!-- =========================================== GNOME Builder extras ==== -->
+
+  <style name="-Builder:breakpoint"      foreground="on_accent" background="crimson"/>
+  <style name="-Builder:current-breakpoint" foreground="on_accent" background="gold"/>
+
+</style-scheme>

@@ -1,0 +1,51 @@
+/* CyberNetrunner-XFCE GTK4/libadwaita colour layer */
+/*@@PALETTE@@*/
+@define-color theme_bg_color @window_bg_color;
+@define-color theme_fg_color @window_fg_color;
+@define-color theme_base_color @view_bg_color;
+@define-color theme_text_color @view_fg_color;
+@define-color theme_selected_bg_color @accent_bg_color;
+@define-color theme_selected_fg_color @accent_fg_color;
+window { background-color: @window_bg_color; color: @window_fg_color; }
+headerbar { background-color: @headerbar_bg_color; color: @headerbar_fg_color; border-bottom: 1px solid @headerbar_border_color; }
+button, entry, dropdown, spinbutton { border-radius: 8px; }
+popover > contents, tooltip.background { border-radius: 12px; border: 1px solid @border_hi_color; }
+.navigation-sidebar row:selected, listview row:selected, columnview row:selected { background-color: @accent_bg_color; color: @accent_fg_color; }
+scrollbar slider { border-radius: 999px; min-width: 8px; min-height: 8px; }
+
+
+/* v2 comfortable density */
+button { min-height: 32px; padding: 5px 10px; }
+entry, spinbutton, dropdown { min-height: 32px; padding: 4px 9px; }
+headerbar { min-height: 44px; padding: 3px 8px; }
+.navigation-sidebar row, listview row, columnview row { min-height: 34px; padding: 5px 8px; }
+popover > contents { padding: 6px; }
+
+/* v3 de-box pass: mirror the GTK3 visual hierarchy for plain GTK4/libadwaita. */
+headerbar { background-color: @window_bg_color; border: 0; border-bottom: 1px solid @borders; box-shadow: none; }
+headerbar:backdrop { background-color: @view_bg_color; }
+button { background: transparent; border: 1px solid transparent; border-bottom-color: transparent; border-radius: 6px; box-shadow: none; }
+button:hover { background: alpha(@accent_bg_color,.08); border-color: transparent; border-bottom-color: alpha(@accent_color,.72); }
+button:active, button:checked { background: alpha(@accent_bg_color,.16); border-color: transparent; border-bottom-color: @accent_color; }
+button:disabled { color: @insensitive_fg_color; background: transparent; border-color: transparent; }
+button:backdrop { color: @window_fg_color; background: transparent; border-color: transparent; }
+entry { background-color: @view_bg_color; border: 0; border-bottom: 1px solid @borders; border-radius: 6px 6px 2px 2px; box-shadow: none; }
+entry:hover { border-bottom-color: alpha(@accent_color,.65); }
+entry:focus { border-bottom: 2px solid @accent_color; }
+entry:disabled { color: @insensitive_fg_color; background-color: @headerbar_bg_color; border-bottom-color: @borders; }
+entry:backdrop { color: @window_fg_color; background-color: @view_bg_color; border-bottom-color: @borders; }
+listview, list, listbox, columnview, textview, textview text, .sidebar { border: 0; border-radius: 0; box-shadow: none; }
+row, listitem, modelbutton, popover modelbutton { background: transparent; border: 0; border-left: 2px solid transparent; border-radius: 5px; box-shadow: none; }
+row:hover, listitem:hover, modelbutton:hover, popover modelbutton:hover { background: alpha(@accent_color,.07); border-left-color: alpha(@accent_color,.52); }
+row:selected, row:checked, listitem:selected, modelbutton:checked { background: @picked_row_color; border-left-color: @accent_color; }
+row:disabled, listitem:disabled, modelbutton:disabled { color: @insensitive_fg_color; background: transparent; border-left-color: transparent; }
+row:backdrop, listitem:backdrop, modelbutton:backdrop { background: transparent; border-left-color: transparent; }
+notebook > header { background: @window_bg_color; border: 0; border-bottom: 1px solid @borders; }
+notebook > header tab { background: transparent; border: 0; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; }
+notebook > header tab:hover { background: alpha(@accent_color,.055); border-bottom-color: alpha(@accent_color,.55); }
+notebook > header tab:checked { background: transparent; border-bottom-color: @accent_color; }
+notebook > header tab:disabled { color: @insensitive_fg_color; background: transparent; border-bottom-color: transparent; }
+notebook > header tab:backdrop { background: transparent; border-bottom-color: transparent; }
+popover > contents, tooltip, .osd { border: 1px solid @borders; border-radius: 10px; box-shadow: 0 5px 18px alpha(black,.42); }
+scrollbar, scrollbar trough { background: transparent; border: 0; }
+scrollbar slider { border: 0; border-radius: 999px; }

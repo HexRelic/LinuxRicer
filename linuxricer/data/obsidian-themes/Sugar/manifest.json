@@ -1,0 +1,7 @@
+{
+  "name": "Sugar",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "author": "LinuxRicer",
+  "description": "A walk through a candy store. Vanilla-cream shopfront (light) or chocolate night (dark), candy-stripe chrome, a sprinkle backdrop, and a horizontal rule that renders as a row of glossy wrapped candies."
+}

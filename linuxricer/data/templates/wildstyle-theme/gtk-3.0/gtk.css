@@ -1,0 +1,212 @@
+/* LinuxRicer 'Wildstyle' GTK theme, based on Wildstyle-Graffiti (MIT)
+ * Local-only theme. No imports, telemetry, remote fonts or network assets.
+ */
+/*@@PALETTE@@*/
+@define-color theme_bg_color @gf_void;
+@define-color theme_fg_color @gf_text;
+@define-color theme_base_color @gf_void;
+@define-color theme_text_color @gf_text;
+@define-color theme_selected_bg_color @gf_lime;
+@define-color theme_selected_fg_color @gf_ink;
+@define-color insensitive_bg_color @gf_panel;
+@define-color insensitive_fg_color @gf_text_faint;
+
+* {
+  -GtkWidget-link-color: @gf_cyan;
+  -GtkWidget-visited-link-color: @gf_purple;
+  -GtkWidget-focus-padding: 0;
+  -GtkWidget-focus-line-width: 0;
+  outline-color: alpha(@gf_lime, .70);
+  outline-style: solid;
+  outline-offset: 2px;
+  outline-width: 2px;
+  color: @gf_text;
+}
+
+window, .background, dialog, messagedialog {
+  background-color: @gf_void;
+  color: @gf_text;
+}
+
+/* Header chrome */
+headerbar, .titlebar, .header-bar {
+  min-height: 42px;
+  padding: 4px 8px;
+  background-color: @gf_panel;
+  background-image: linear-gradient(to bottom, alpha(@gf_line_hot,.38), alpha(@gf_panel,0) 9px), url("assets/speckle.png");
+  color: @gf_text;
+  border: 0;
+  border-bottom: 2px solid @gf_line;
+  border-radius: 14px 14px 0 0;
+  box-shadow: inset 0 -1px alpha(@gf_ink,.55);
+}
+headerbar:backdrop, .titlebar:backdrop { background-color: @gf_night; color: @gf_text_faint; }
+headerbar .title, headerbar .subtitle { font-weight: 800; letter-spacing: .03em; }
+
+/* Generic controls */
+button, .button {
+  min-height: 28px;
+  min-width: 28px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  border: 1px solid @gf_line_hot;
+  background-color: @gf_panel_alt;
+  color: @gf_text;
+  box-shadow: 0 2px 0 alpha(@gf_ink,.65);
+}
+button:hover, .button:hover {
+  background-color: shade(@gf_elevated,1.05);
+  border-color: @gf_lime;
+  box-shadow: 0 0 0 1px alpha(@gf_lime,.20), 0 3px 0 @gf_ink;
+}
+button:active, button:checked, .button:active {
+  background-color: @gf_lime;
+  color: @gf_ink;
+  border-color: @gf_ink;
+  box-shadow: inset 0 2px alpha(@gf_ink,.20);
+}
+button:disabled { background-color: @gf_panel; color: @gf_text_faint; border-color: @gf_line; box-shadow: none; }
+button.suggested-action { background-color: @gf_lime; color: @gf_ink; border-color: @gf_ink; font-weight: 800; }
+button.suggested-action:hover { background-color: @gf_mint; }
+button.destructive-action { background-color: @gf_magenta; color: @gf_ink; border-color: @gf_ink; font-weight: 800; }
+button.destructive-action:hover { background-color: @gf_coral; }
+
+/* XFCE/GTK client-side window controls, when an app uses them */
+headerbar button.titlebutton {
+  min-width: 26px; min-height: 26px; padding: 0; margin: 0 2px;
+  border-radius: 999px; border: 1px solid @gf_line_hot; box-shadow: none;
+  background-color: @gf_panel_alt;
+}
+headerbar button.titlebutton.minimize:hover { background-color: @gf_sun; color: @gf_ink; border-color: @gf_ink; }
+headerbar button.titlebutton.maximize:hover { background-color: @gf_cyan; color: @gf_ink; border-color: @gf_ink; }
+headerbar button.titlebutton.close:hover { background-color: @gf_magenta; color: @gf_ink; border-color: @gf_ink; }
+
+entry, spinbutton, textview border, .entry {
+  min-height: 30px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  border: 1px solid @gf_line;
+  background-color: @gf_night;
+  color: @gf_text;
+  caret-color: @gf_lime;
+  box-shadow: inset 0 1px alpha(@gf_ink,.35);
+}
+entry:focus, spinbutton:focus, .entry:focus { border-color: @gf_lime; box-shadow: 0 0 0 2px alpha(@gf_lime,.16); }
+entry selection, textview text selection, label selection { background-color: @gf_magenta; color: @gf_text; }
+
+/* Menus and popovers */
+menu, .menu, popover, .popover, .context-menu {
+  padding: 6px;
+  background-color: @gf_panel;
+  color: @gf_text;
+  border: 1px solid @gf_line_hot;
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 alpha(@gf_ink,.75);
+}
+menuitem, modelbutton { min-height: 28px; padding: 4px 9px; border-radius: 8px; }
+menuitem:hover, modelbutton:hover { background-color: alpha(@gf_lime,.16); color: @gf_text; }
+menu separator { background-color: @gf_line; min-height: 1px; margin: 5px 7px; }
+
+/* Tabs as separate floating cards */
+notebook { background-color: @gf_void; border: 0; }
+notebook > header { background-color: @gf_night; border: 0; padding: 5px; }
+notebook > header tab {
+  min-height: 28px; padding: 4px 12px; margin: 2px 3px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background-color: alpha(@gf_panel_alt,.72);
+  color: @gf_text_dim;
+}
+notebook > header tab:hover { background-color: @gf_elevated; border-color: @gf_line_hot; color: @gf_text; }
+notebook > header tab:checked {
+  background-color: @gf_panel_alt; color: @gf_text; border-color: @gf_lime;
+  box-shadow: 0 3px 0 @gf_ink, inset 0 -2px @gf_lime;
+}
+
+/* Trees, lists, sidebars */
+treeview, list, listbox, .view, iconview, textview text {
+  background-color: @gf_void;
+  color: @gf_text;
+}
+treeview.view header button { border-radius: 8px; background-color: @gf_panel; border-color: @gf_line; box-shadow: none; font-weight: 800; }
+treeview.view:selected, row:selected, listbox row:selected, .view:selected {
+  background-color: alpha(@gf_lime,.18);
+  color: @gf_text;
+  border-left: 3px solid @gf_lime;
+}
+row { border-radius: 8px; }
+row:hover { background-color: alpha(@gf_cyan,.08); }
+.sidebar, placessidebar, stacksidebar { background-color: @gf_night; color: @gf_text_dim; border-right: 1px solid @gf_line; }
+.sidebar row:selected, placessidebar row:selected { background-color: alpha(@gf_lime,.18); color: @gf_text; }
+
+/* Toolbars, menubars */
+menubar, toolbar, .toolbar, .primary-toolbar {
+  background-color: @gf_night; color: @gf_text_dim; border: 0; border-bottom: 1px solid @gf_line;
+}
+menubar > menuitem { padding: 5px 8px; border-radius: 7px; }
+menubar > menuitem:hover { background-color: alpha(@gf_magenta,.15); color: @gf_text; }
+toolbar button { border-color: transparent; background-color: transparent; box-shadow: none; }
+toolbar button:hover { background-color: alpha(@gf_lime,.12); border-color: @gf_line_hot; }
+
+/* Switches and checks */
+switch { min-width: 42px; min-height: 22px; border-radius: 999px; background-color: @gf_line; border: 1px solid @gf_line_hot; }
+switch:checked { background-color: @gf_lime; border-color: @gf_ink; }
+switch slider { min-width: 18px; min-height: 18px; border-radius: 999px; background-color: @gf_text; margin: 1px; box-shadow: 0 1px 2px @gf_ink; }
+switch:checked slider { background-color: @gf_ink; }
+check, radio { min-width: 17px; min-height: 17px; border: 2px solid @gf_line_hot; background-color: @gf_night; }
+check { border-radius: 5px; } radio { border-radius: 999px; }
+check:checked, radio:checked { background-color: @gf_lime; color: @gf_ink; border-color: @gf_ink; }
+
+/* Scales/progress */
+progressbar trough, scale trough { background-color: @gf_night; border: 1px solid @gf_line; border-radius: 999px; min-height: 6px; }
+progressbar progress, scale highlight { background-color: @gf_lime; border-radius: 999px; }
+scale slider { min-width: 16px; min-height: 16px; border-radius: 999px; background-color: @gf_cyan; border: 2px solid @gf_ink; }
+
+/* Scrollbars */
+scrollbar { background-color: transparent; }
+scrollbar slider { min-width: 7px; min-height: 36px; margin: 3px; border-radius: 999px; background-color: @gf_line_hot; border: 0; }
+scrollbar slider:hover { background-color: @gf_lime; }
+scrollbar button { min-width: 0; min-height: 0; padding: 0; border: 0; background: transparent; }
+
+/* Frames, separators, status */
+frame > border, .frame { border: 1px solid @gf_line; border-radius: 12px; }
+separator { min-height: 1px; min-width: 1px; background-color: @gf_line; }
+statusbar { background-color: @gf_night; color: @gf_text_faint; border-top: 1px solid @gf_line; }
+infobar { border-radius: 10px; border: 1px solid @gf_line_hot; }
+infobar.info { background-color: alpha(@gf_cyan,.14); }
+infobar.warning { background-color: alpha(@gf_sun,.16); }
+infobar.error { background-color: alpha(@gf_magenta,.17); }
+
+/* XFCE panel */
+#XfcePanelWindow, .xfce4-panel, panel {
+  background-color: @gf_night;
+  background-image: linear-gradient(to bottom, alpha(@gf_line_hot,.24), alpha(@gf_night,0) 10px), url("assets/speckle.png");
+  color: @gf_text;
+  border: 0;
+}
+#XfcePanelWindow button, .xfce4-panel button {
+  border-radius: 10px; border: 1px solid transparent; background-color: transparent; box-shadow: none; padding: 3px 7px;
+}
+#XfcePanelWindow button:hover, .xfce4-panel button:hover { background-color: alpha(@gf_lime,.13); border-color: @gf_line_hot; }
+#XfcePanelWindow button:checked, .xfce4-panel button:checked { background-color: alpha(@gf_lime,.20); border-color: @gf_lime; }
+
+/* Thunar */
+.thunar .sidebar, .thunar placessidebar { background-color: @gf_night; }
+.thunar .standard-view .view:selected { background-color: alpha(@gf_lime,.18); color: @gf_text; }
+.thunar statusbar { color: @gf_text_faint; }
+
+/* XFCE settings and dialogs */
+.xfce4-settings-editor treeview, .xfce4-settings-manager { background-color: @gf_void; }
+
+/* Tooltips */
+tooltip { background-color: @gf_elevated; color: @gf_text; border: 1px solid @gf_lime; border-radius: 8px; box-shadow: 3px 3px 0 @gf_ink; }
+tooltip label { color: @gf_text; }
+
+/* Calendar */
+calendar { background-color: @gf_panel; color: @gf_text; border-radius: 12px; padding: 5px; }
+calendar:selected { background-color: @gf_lime; color: @gf_ink; border-radius: 999px; }
+
+/* Backdrop intentionally remains legible, not dimmed to oblivion. */
+*:backdrop { color: @gf_text_faint; }
+
+/*@@PASTEUP@@*/

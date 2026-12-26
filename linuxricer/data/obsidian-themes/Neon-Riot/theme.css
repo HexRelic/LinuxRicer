@@ -1,0 +1,1887 @@
+/*
+Neon Riot for Obsidian
+Version: 1.1.0
+Canonical look: dark cyberpunk + graffiti, cyan/blue/magenta.
+No remote assets, telemetry, forced-priority declarations, or relational selectors.
+Designed for Obsidian 1.13+.
+*/
+
+/* @settings
+name: Neon Riot
+id: neon-riot
+settings:
+  - id: nr-palette
+    title: Palette
+    type: heading
+    level: 2
+    collapsed: false
+  - id: nr-cyan
+    title: Electric cyan
+    type: variable-color
+    format: hex
+    default: '#08C7FF'
+  - id: nr-blue
+    title: Neon blue
+    type: variable-color
+    format: hex
+    default: '#257BFF'
+  - id: nr-violet
+    title: Violet
+    type: variable-color
+    format: hex
+    default: '#7567FF'
+  - id: nr-magenta
+    title: Graffiti magenta
+    type: variable-color
+    format: hex
+    default: '#E948E8'
+  - id: nr-pink
+    title: Hot pink
+    type: variable-color
+    format: hex
+    default: '#FF4DB8'
+  - id: nr-green
+    title: Terminal green
+    type: variable-color
+    format: hex
+    default: '#79E981'
+  - id: nr-backgrounds
+    title: Dark surfaces
+    type: heading
+    level: 2
+    collapsed: true
+  - id: nr-bg-0
+    title: Deepest background
+    type: variable-color
+    format: hex
+    default: '#050B18'
+  - id: nr-bg-1
+    title: Primary surface
+    type: variable-color
+    format: hex
+    default: '#091224'
+  - id: nr-bg-2
+    title: Secondary surface
+    type: variable-color
+    format: hex
+    default: '#0D1930'
+  - id: nr-bg-3
+    title: Raised surface
+    type: variable-color
+    format: hex
+    default: '#142343'
+  - id: nr-layout
+    title: Layout and depth
+    type: heading
+    level: 2
+    collapsed: true
+  - id: nr-radius
+    title: Corner radius
+    type: variable-number-slider
+    default: 10
+    min: 0
+    max: 20
+    step: 1
+    format: px
+  - id: nr-content-width
+    title: Readable line width
+    type: variable-number-slider
+    default: 760
+    min: 560
+    max: 1200
+    step: 20
+    format: px
+  - id: nr-glow-strength
+    title: Glow strength
+    type: variable-number-slider
+    default: 28
+    min: 0
+    max: 60
+    step: 2
+    format: px
+  - id: nr-editor-gap
+    title: Floating editor gap
+    description: Space around Markdown editor cards so the graffiti workspace shows through.
+    type: variable-number-slider
+    default: 10
+    min: 0
+    max: 24
+    step: 1
+    format: px
+  - id: nr-editor-frame-off
+    title: Disable floating Markdown editor card
+    description: Makes Markdown views fill the leaf again.
+    type: class-toggle
+  - id: nr-floating-tabs-off
+    title: Disable floating card tabs
+    description: Reverts the top tabs to a flatter strip.
+    type: class-toggle
+  - id: nr-splatter-off
+    title: Disable graffiti texture
+    description: Removes the CSS-only splatter texture from the workspace.
+    type: class-toggle
+  - id: nr-flat-ui
+    title: Reduce shadows and elevation
+    type: class-toggle
+  - id: nr-compact-ui
+    title: Compact interface
+    type: class-toggle
+  - id: nr-calm-headings
+    title: Calm headings
+    description: Removes heading gradient text and glow while retaining the palette.
+    type: class-toggle
+  - id: nr-accessibility
+    title: Accessibility
+    type: heading
+    level: 2
+    collapsed: true
+  - id: nr-high-contrast
+    title: Higher contrast text
+    type: class-toggle
+  - id: nr-no-motion
+    title: Disable theme motion
+    type: class-toggle
+*/
+
+/* ------------------------------------------------------------
+   01. DESIGN TOKENS
+   ------------------------------------------------------------ */
+
+body {
+  --nr-cyan: #08c7ff;
+  --nr-blue: #257bff;
+  --nr-violet: #7567ff;
+  --nr-magenta: #e948e8;
+  --nr-pink: #ff4db8;
+  --nr-green: #79e981;
+  --nr-yellow: #ffd76b;
+  --nr-orange: #ff9d5c;
+  --nr-red: #ff5f73;
+
+  --nr-bg-0: #050b18;
+  --nr-bg-1: #091224;
+  --nr-bg-2: #0d1930;
+  --nr-bg-3: #142343;
+  --nr-ink: #dbe8ff;
+  --nr-muted: #91a8cf;
+  --nr-faint: #60769d;
+
+  --nr-radius: 10px;
+  --nr-radius-sm: max(4px, calc(var(--nr-radius) - 4px));
+  --nr-radius-lg: calc(var(--nr-radius) + 6px);
+  --nr-content-width: 760px;
+  --nr-glow-strength: 28px;
+  --nr-editor-gap: 10px;
+
+  --nr-border: color-mix(in oklch, var(--nr-blue) 36%, transparent);
+  --nr-border-strong: color-mix(in oklch, var(--nr-cyan) 62%, transparent);
+  --nr-cyan-soft: color-mix(in oklch, var(--nr-cyan) 16%, transparent);
+  --nr-blue-soft: color-mix(in oklch, var(--nr-blue) 14%, transparent);
+  --nr-violet-soft: color-mix(in oklch, var(--nr-violet) 15%, transparent);
+  --nr-magenta-soft: color-mix(in oklch, var(--nr-magenta) 15%, transparent);
+  --nr-shadow: 0 10px 28px color-mix(in oklch, #000 58%, transparent);
+  --nr-shadow-deep: 0 18px 52px color-mix(in oklch, #000 68%, transparent);
+  --nr-glow-cyan: 0 0 var(--nr-glow-strength) color-mix(in oklch, var(--nr-cyan) 28%, transparent);
+  --nr-glow-magenta: 0 0 var(--nr-glow-strength) color-mix(in oklch, var(--nr-magenta) 22%, transparent);
+
+  --font-interface-theme: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-text-theme: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-monospace-theme: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+
+  --file-line-width: var(--nr-content-width);
+  --line-height-normal: 1.62;
+  --line-height-tight: 1.32;
+
+  --radius-s: var(--nr-radius-sm);
+  --radius-m: var(--nr-radius);
+  --radius-l: var(--nr-radius-lg);
+  --input-radius: var(--nr-radius-sm);
+  --button-radius: var(--nr-radius-sm);
+  --modal-radius: var(--nr-radius-lg);
+  --menu-radius: var(--nr-radius);
+
+  --tab-radius: 10px;
+  --tab-radius-active: 10px;
+  --tab-curve: 0px;
+  --tab-outline-width: 0px;
+  --tab-divider-color: transparent;
+  --tab-font-weight: 550;
+
+  --caret-color: var(--nr-cyan);
+  --text-selection: color-mix(in oklch, var(--nr-cyan) 26%, var(--nr-violet) 14%);
+  --text-highlight-bg: color-mix(in oklch, var(--nr-magenta) 26%, transparent);
+
+  --link-color: var(--nr-cyan);
+  --link-color-hover: color-mix(in oklch, var(--nr-cyan) 72%, white);
+  --link-external-color: color-mix(in oklch, var(--nr-violet) 68%, var(--nr-cyan));
+  --link-external-color-hover: var(--nr-magenta);
+  --link-unresolved-color: color-mix(in oklch, var(--nr-pink) 76%, var(--nr-muted));
+
+  --tag-color: #b8e8ff;
+  --tag-color-hover: white;
+  --tag-background: color-mix(in oklch, var(--nr-blue) 12%, var(--nr-bg-2));
+  --tag-background-hover: color-mix(in oklch, var(--nr-cyan) 18%, var(--nr-bg-2));
+  --tag-border-color: color-mix(in oklch, var(--nr-cyan) 36%, transparent);
+  --tag-border-color-hover: color-mix(in oklch, var(--nr-magenta) 46%, transparent);
+  --tag-radius: 999px;
+
+  --blockquote-border-color: var(--nr-magenta);
+  --blockquote-color: #c8d5ed;
+  --blockquote-background-color: color-mix(in oklch, var(--nr-magenta) 7%, var(--nr-bg-1));
+
+  --code-background: color-mix(in oklch, var(--nr-bg-0) 88%, var(--nr-blue) 12%);
+  --code-normal: #c6d6f5;
+  --code-comment: #7185a7;
+  --code-function: #61d7ff;
+  --code-important: #ff70c9;
+  --code-keyword: #c38cff;
+  --code-operator: #74a9ff;
+  --code-property: #82d7ff;
+  --code-punctuation: #8ea8cb;
+  --code-string: #8be897;
+  --code-tag: #ff70bd;
+  --code-value: #ffd477;
+  --code-radius: var(--nr-radius);
+  --code-size: 0.92em;
+
+  --table-border-color: color-mix(in oklch, var(--nr-blue) 26%, transparent);
+  --table-header-background: color-mix(in oklch, var(--nr-blue) 10%, var(--nr-bg-2));
+  --table-header-background-hover: color-mix(in oklch, var(--nr-cyan) 12%, var(--nr-bg-2));
+  --table-row-background-hover: color-mix(in oklch, var(--nr-violet) 8%, var(--nr-bg-1));
+  --table-selection: color-mix(in oklch, var(--nr-cyan) 14%, transparent);
+
+  --checkbox-color: var(--nr-cyan);
+  --checkbox-color-hover: color-mix(in oklch, var(--nr-cyan) 70%, white);
+  --checkbox-border-color: color-mix(in oklch, var(--nr-blue) 52%, var(--nr-muted));
+  --checkbox-border-color-hover: var(--nr-cyan);
+  --checklist-done-color: var(--nr-faint);
+
+  --list-marker-color: var(--nr-cyan);
+  --list-marker-color-hover: var(--nr-magenta);
+  --list-marker-color-collapsed: var(--nr-violet);
+
+  --hr-color: color-mix(in oklch, var(--nr-blue) 42%, transparent);
+
+  --embed-border-start: 2px solid color-mix(in oklch, var(--nr-cyan) 56%, transparent);
+  --embed-padding: 0 0 0 16px;
+
+  --graph-line: color-mix(in oklch, var(--nr-blue) 52%, transparent);
+  --graph-node: var(--nr-cyan);
+  --graph-node-unresolved: var(--nr-magenta);
+  --graph-node-focused: #ffffff;
+  --graph-node-tag: var(--nr-violet);
+  --graph-node-attachment: var(--nr-pink);
+
+  --canvas-background: var(--nr-bg-0);
+  --canvas-card-label-color: var(--nr-muted);
+
+  --icon-color: var(--nr-muted);
+  --icon-color-hover: var(--nr-cyan);
+  --icon-color-active: white;
+  --icon-opacity: 0.9;
+  --icon-opacity-hover: 1;
+
+  --nav-item-color: var(--nr-muted);
+  --nav-item-color-hover: #dce9ff;
+  --nav-item-color-active: #e8f7ff;
+  --nav-item-background-hover: color-mix(in oklch, var(--nr-cyan) 8%, transparent);
+  --nav-item-background-active: color-mix(in oklch, var(--nr-blue) 15%, var(--nr-bg-2));
+  --nav-item-background-selected: color-mix(in oklch, var(--nr-violet) 12%, transparent);
+
+  --status-bar-background: color-mix(in oklch, var(--nr-bg-0) 92%, var(--nr-blue) 8%);
+  --status-bar-border-color: color-mix(in oklch, var(--nr-cyan) 24%, transparent);
+
+  --titlebar-background: var(--nr-bg-0);
+  --titlebar-background-focused: color-mix(in oklch, var(--nr-bg-0) 92%, var(--nr-blue) 8%);
+
+  --modal-background: color-mix(in oklch, var(--nr-bg-1) 96%, black 4%);
+  --modal-border-width: 1px;
+  --modal-border-color: color-mix(in oklch, var(--nr-cyan) 28%, transparent);
+
+  --popover-background: color-mix(in oklch, var(--nr-bg-1) 96%, black 4%);
+  --popover-border-color: color-mix(in oklch, var(--nr-blue) 32%, transparent);
+  --popover-font-size: 0.92rem;
+
+  --nr-workspace-art:
+    radial-gradient(circle at 4% 14%, color-mix(in oklch, var(--nr-cyan) 75%, transparent) 0 1px, transparent 2px),
+    radial-gradient(circle at 7% 17%, color-mix(in oklch, var(--nr-cyan) 45%, transparent) 0 2px, transparent 3px),
+    radial-gradient(circle at 12% 88%, color-mix(in oklch, var(--nr-magenta) 54%, transparent) 0 1px, transparent 2px),
+    radial-gradient(circle at 93% 20%, color-mix(in oklch, var(--nr-violet) 52%, transparent) 0 2px, transparent 3px),
+    radial-gradient(circle at 97% 78%, color-mix(in oklch, var(--nr-cyan) 38%, transparent) 0 1px, transparent 2px),
+    linear-gradient(118deg, transparent 0 6%, color-mix(in oklch, var(--nr-blue) 8%, transparent) 6.2% 6.8%, transparent 7% 100%),
+    linear-gradient(52deg, transparent 0 86%, color-mix(in oklch, var(--nr-magenta) 7%, transparent) 86.2% 87%, transparent 87.2% 100%);
+}
+
+.theme-dark {
+  --color-base-00: #050b18;
+  --color-base-05: #071020;
+  --color-base-10: #091224;
+  --color-base-20: #0d1930;
+  --color-base-25: #10203c;
+  --color-base-30: #142343;
+  --color-base-35: #1b2c50;
+  --color-base-40: #24385f;
+  --color-base-50: #455b83;
+  --color-base-60: #7086ad;
+  --color-base-70: #91a8cf;
+  --color-base-100: #dbe8ff;
+
+  --background-primary: var(--nr-bg-1);
+  --background-primary-alt: color-mix(in oklch, var(--nr-bg-1) 90%, var(--nr-blue) 10%);
+  --background-secondary: var(--nr-bg-0);
+  --background-secondary-alt: color-mix(in oklch, var(--nr-bg-0) 88%, var(--nr-blue) 12%);
+  --background-modifier-hover: color-mix(in oklch, var(--nr-cyan) 8%, transparent);
+  --background-modifier-active-hover: color-mix(in oklch, var(--nr-violet) 13%, transparent);
+  --background-modifier-border: color-mix(in oklch, var(--nr-blue) 26%, transparent);
+  --background-modifier-border-hover: color-mix(in oklch, var(--nr-cyan) 48%, transparent);
+  --background-modifier-border-focus: var(--nr-cyan);
+  --background-modifier-form-field: color-mix(in oklch, var(--nr-bg-2) 90%, black 10%);
+  --background-modifier-message: color-mix(in oklch, var(--nr-bg-2) 93%, black 7%);
+
+  --text-normal: var(--nr-ink);
+  --text-muted: var(--nr-muted);
+  --text-faint: var(--nr-faint);
+  --text-accent: var(--nr-cyan);
+  --text-accent-hover: color-mix(in oklch, var(--nr-cyan) 68%, white);
+  --text-on-accent: #02131c;
+  --text-on-accent-inverted: #f3fbff;
+
+  --interactive-normal: color-mix(in oklch, var(--nr-bg-2) 92%, var(--nr-blue) 8%);
+  --interactive-hover: color-mix(in oklch, var(--nr-bg-3) 88%, var(--nr-cyan) 12%);
+  --interactive-accent: var(--nr-cyan);
+  --interactive-accent-hover: color-mix(in oklch, var(--nr-cyan) 76%, white);
+
+  --tab-container-background: color-mix(in oklch, var(--nr-bg-0) 95%, black 5%);
+  --tab-background-active: color-mix(in oklch, var(--nr-bg-2) 90%, var(--nr-blue) 10%);
+  --tab-text-color: #7890ba;
+  --tab-text-color-focused: #9bb0d3;
+  --tab-text-color-focused-active: #dff4ff;
+  --tab-text-color-focused-active-current: #ffffff;
+}
+
+.theme-light {
+  --nr-bg-0: #e8f2ff;
+  --nr-bg-1: #f6f9ff;
+  --nr-bg-2: #eaf1ff;
+  --nr-bg-3: #dce9ff;
+  --nr-ink: #132441;
+  --nr-muted: #4f668e;
+  --nr-faint: #7384a4;
+
+  --color-base-00: #ffffff;
+  --color-base-05: #f9fbff;
+  --color-base-10: #f4f8ff;
+  --color-base-20: #eaf1ff;
+  --color-base-25: #e0eaff;
+  --color-base-30: #d5e2fb;
+  --color-base-35: #c8d8f4;
+  --color-base-40: #adbfde;
+  --color-base-50: #7d91b4;
+  --color-base-60: #62789e;
+  --color-base-70: #415a84;
+  --color-base-100: #172944;
+
+  --background-primary: #f7faff;
+  --background-primary-alt: #eef5ff;
+  --background-secondary: #eaf2ff;
+  --background-secondary-alt: #deebff;
+  --background-modifier-hover: color-mix(in oklch, var(--nr-cyan) 9%, transparent);
+  --background-modifier-active-hover: color-mix(in oklch, var(--nr-violet) 10%, transparent);
+  --background-modifier-border: color-mix(in oklch, var(--nr-blue) 18%, #b8c9e6);
+  --background-modifier-border-hover: color-mix(in oklch, var(--nr-cyan) 55%, #aac1e0);
+  --background-modifier-border-focus: var(--nr-blue);
+  --background-modifier-form-field: #f4f8ff;
+
+  --text-normal: #1a2d4e;
+  --text-muted: #536b93;
+  --text-faint: #7585a3;
+  --text-accent: #007ea8;
+  --text-accent-hover: #005f86;
+  --text-on-accent: #ffffff;
+
+  --interactive-normal: #e6effe;
+  --interactive-hover: #d9e9ff;
+  --interactive-accent: #158fc4;
+  --interactive-accent-hover: #0879aa;
+
+  --tab-container-background: #dceaff;
+  --tab-background-active: #ffffff;
+  --tab-text-color: #4d668f;
+  --tab-text-color-focused: #375680;
+  --tab-text-color-focused-active: #15385f;
+  --tab-text-color-focused-active-current: #0b2a4f;
+
+  --blockquote-color: #395272;
+  --blockquote-background-color: color-mix(in oklch, var(--nr-magenta) 5%, white);
+  --code-background: #eff5ff;
+  --code-normal: #223a5e;
+  --code-comment: #7182a0;
+  --code-function: #006d9b;
+  --code-keyword: #714fc3;
+  --code-string: #27813a;
+  --code-value: #9a5d00;
+}
+
+/* ------------------------------------------------------------
+   02. APP FRAME + GLOBAL TEXTURE
+   ------------------------------------------------------------ */
+
+body,
+.app-container,
+.horizontal-main-container,
+.workspace {
+  background-color: var(--nr-bg-0);
+}
+
+.workspace {
+  background-image: var(--nr-workspace-art);
+  background-size: 28px 28px, 42px 42px, 34px 34px, 48px 48px, 32px 32px, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+}
+
+body.nr-splatter-off .workspace {
+  background-image: none;
+}
+
+.workspace-split,
+.workspace-tabs,
+.workspace-leaf,
+.workspace-leaf-content {
+  min-width: 0;
+}
+
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+  background: color-mix(in oklch, var(--background-secondary) 96%, transparent);
+  border-color: var(--nr-border);
+}
+
+.workspace-split.mod-left-split {
+  border-inline-end: 1px solid color-mix(in oklch, var(--nr-cyan) 28%, transparent);
+}
+
+.workspace-split.mod-right-split {
+  border-inline-start: 1px solid color-mix(in oklch, var(--nr-blue) 32%, transparent);
+}
+
+.workspace-tabs.mod-top {
+  background: color-mix(in oklch, var(--background-primary) 96%, transparent);
+}
+
+/* Root editor tabs are transparent so the workspace graffiti can show around
+   the floating Markdown surface. Side docks keep their own opaque surfaces. */
+.workspace-tabs.mod-root {
+  background: transparent;
+}
+
+.workspace-leaf-content {
+  background: color-mix(in oklch, var(--background-primary) 98%, transparent);
+}
+
+.workspace-leaf-content[data-type="markdown"] {
+  background: transparent;
+}
+
+/* subtle cyan upper edge like the references */
+.titlebar,
+.workspace-ribbon {
+  box-shadow: inset 0 -1px 0 color-mix(in oklch, var(--nr-cyan) 20%, transparent);
+}
+
+/* ------------------------------------------------------------
+   03. TITLEBAR + FLOATING CARD TABS
+   ------------------------------------------------------------ */
+
+.titlebar {
+  background: color-mix(in oklch, var(--titlebar-background) 95%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--nr-blue) 22%, transparent);
+}
+
+.workspace-tab-header-container {
+  min-height: 42px;
+  background: color-mix(in oklch, var(--tab-container-background) 92%, transparent);
+  padding-inline: 6px;
+  border-bottom: 1px solid color-mix(in oklch, var(--nr-cyan) 30%, transparent);
+  box-shadow: none;
+}
+
+.workspace-tab-header-container-inner {
+  gap: 7px;
+  padding: 6px 4px 3px;
+}
+
+.workspace-tab-header {
+  position: relative;
+  min-height: 32px;
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 26%, transparent);
+  border-radius: 11px 11px 7px 7px;
+  background: color-mix(in oklch, var(--nr-bg-1) 82%, transparent);
+  box-shadow: 0 5px 14px color-mix(in oklch, #000 26%, transparent);
+  transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.workspace-tab-header::before,
+.workspace-tab-header::after {
+  display: none;
+}
+
+.workspace-tab-header:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in oklch, var(--nr-cyan) 42%, transparent);
+  background: color-mix(in oklch, var(--nr-bg-2) 90%, var(--nr-cyan) 10%);
+}
+
+.workspace-tab-header.is-active {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklch, var(--nr-cyan) 62%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in oklch, var(--nr-cyan) 8%, transparent), transparent 42%),
+    color-mix(in oklch, var(--nr-bg-2) 90%, var(--nr-blue) 10%);
+  box-shadow:
+    0 -1px 0 var(--nr-cyan),
+    0 1px 0 color-mix(in oklch, var(--nr-magenta) 82%, transparent),
+    0 10px 24px color-mix(in oklch, #000 44%, transparent),
+    0 0 20px color-mix(in oklch, var(--nr-cyan) 15%, transparent);
+}
+
+.workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  color: #f0fbff;
+  text-shadow: 0 0 12px color-mix(in oklch, var(--nr-cyan) 32%, transparent);
+}
+
+.workspace-tab-header .workspace-tab-header-inner-icon {
+  color: color-mix(in oklch, var(--nr-cyan) 58%, var(--nr-muted));
+}
+
+.workspace-tab-header.is-active .workspace-tab-header-inner-icon {
+  color: var(--nr-cyan);
+}
+
+.workspace-tab-header-new-tab,
+.workspace-tab-header-tab-list {
+  border-radius: var(--nr-radius-sm);
+}
+
+body.nr-floating-tabs-off .workspace-tab-header-container-inner {
+  gap: 0;
+  padding: 0;
+}
+
+body.nr-floating-tabs-off .workspace-tab-header {
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+body.nr-floating-tabs-off .workspace-tab-header.is-active {
+  transform: none;
+  box-shadow: inset 0 -2px 0 var(--nr-cyan);
+}
+
+/* ------------------------------------------------------------
+   04. RIBBON + SIDEBARS
+   ------------------------------------------------------------ */
+
+.workspace-ribbon {
+  background:
+    linear-gradient(180deg, color-mix(in oklch, var(--nr-cyan) 5%, transparent), transparent 28%),
+    color-mix(in oklch, var(--nr-bg-0) 96%, black 4%);
+  border-inline-end: 1px solid color-mix(in oklch, var(--nr-blue) 26%, transparent);
+}
+
+.side-dock-ribbon-action {
+  margin: 3px 4px;
+  border-radius: 8px;
+  color: var(--nr-muted);
+  transition: color 120ms ease, background-color 120ms ease, transform 120ms ease, box-shadow 120ms ease;
+}
+
+.side-dock-ribbon-action:hover {
+  color: var(--nr-cyan);
+  background: color-mix(in oklch, var(--nr-cyan) 9%, transparent);
+  box-shadow: 0 0 14px color-mix(in oklch, var(--nr-cyan) 10%, transparent);
+  transform: translateY(-1px);
+}
+
+.workspace-sidedock-vault-profile,
+.workspace-sidedock-vault-profile .workspace-drawer-vault-switcher {
+  border-color: color-mix(in oklch, var(--nr-blue) 20%, transparent);
+}
+
+.nav-header {
+  padding: 8px 10px 5px;
+}
+
+.nav-buttons-container {
+  gap: 5px;
+}
+
+.nav-action-button,
+.clickable-icon {
+  border-radius: 7px;
+  transition: color 120ms ease, background-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+.nav-action-button:hover,
+.clickable-icon:hover {
+  color: var(--nr-cyan);
+  background: color-mix(in oklch, var(--nr-cyan) 9%, transparent);
+}
+
+.clickable-icon.is-active {
+  color: white;
+  background: color-mix(in oklch, var(--nr-blue) 18%, var(--nr-bg-2));
+  box-shadow: inset 2px 0 0 var(--nr-cyan), 0 0 14px color-mix(in oklch, var(--nr-blue) 12%, transparent);
+}
+
+/* ------------------------------------------------------------
+   05. FILE EXPLORER + OUTLINE + NAV TREE
+   ------------------------------------------------------------ */
+
+.nav-folder-title,
+.nav-file-title,
+.tree-item-self {
+  min-height: 28px;
+  border-radius: 7px;
+  margin: 1px 5px;
+  padding-block: 3px;
+}
+
+.nav-folder-title:hover,
+.nav-file-title:hover,
+.tree-item-self:hover {
+  background: color-mix(in oklch, var(--nr-cyan) 7%, transparent);
+}
+
+.nav-file-title.is-active,
+.nav-file-title.is-selected,
+.tree-item-self.is-active {
+  color: #e8f8ff;
+  background:
+    linear-gradient(90deg, color-mix(in oklch, var(--nr-cyan) 15%, transparent), transparent 68%),
+    color-mix(in oklch, var(--nr-blue) 10%, var(--nr-bg-2));
+  box-shadow: inset 2px 0 0 var(--nr-cyan);
+}
+
+.nav-folder-title-content {
+  color: color-mix(in oklch, var(--nr-muted) 86%, white);
+  font-weight: 610;
+}
+
+.nav-file-title-content {
+  color: var(--nr-muted);
+}
+
+.nav-file-title.is-active .nav-file-title-content {
+  color: #dff5ff;
+}
+
+.nav-folder-collapse-indicator,
+.tree-item-icon {
+  color: color-mix(in oklch, var(--nr-cyan) 44%, var(--nr-faint));
+}
+
+.tree-item-children {
+  border-inline-start: 1px solid color-mix(in oklch, var(--nr-blue) 18%, transparent);
+  margin-inline-start: 12px;
+  padding-inline-start: 3px;
+}
+
+/* ------------------------------------------------------------
+   06. VIEW HEADERS + BREADCRUMBS + SEARCH
+   ------------------------------------------------------------ */
+
+.view-header {
+  min-height: 40px;
+  background: color-mix(in oklch, var(--nr-bg-1) 96%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--nr-blue) 18%, transparent);
+}
+
+.view-header-title {
+  color: #b7c9e9;
+  font-weight: 560;
+}
+
+.view-header-breadcrumb {
+  color: var(--nr-muted);
+}
+
+.view-header-breadcrumb-separator {
+  color: color-mix(in oklch, var(--nr-cyan) 50%, var(--nr-faint));
+}
+
+.search-input-container input,
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+textarea,
+.dropdown {
+  background: color-mix(in oklch, var(--nr-bg-2) 92%, black 8%);
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 26%, transparent);
+  border-radius: var(--nr-radius-sm);
+  color: var(--text-normal);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, white 3%, transparent);
+}
+
+.search-input-container input:focus,
+input[type="text"]:focus,
+input[type="search"]:focus,
+textarea:focus,
+.dropdown:focus {
+  border-color: color-mix(in oklch, var(--nr-cyan) 72%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--nr-cyan) 10%, transparent), var(--nr-glow-cyan);
+}
+
+.search-result-file-matched-text,
+.search-result-file-match-replace-button,
+.search-result-file-match .search-result-file-matched-text {
+  color: #06131f;
+  background: color-mix(in oklch, var(--nr-cyan) 72%, white 28%);
+  border-radius: 3px;
+}
+
+.suggestion-container,
+.menu,
+.prompt,
+.popover,
+.hover-popover {
+  background: color-mix(in oklch, var(--nr-bg-1) 97%, black 3%);
+  border: 1px solid color-mix(in oklch, var(--nr-cyan) 24%, transparent);
+  border-radius: var(--nr-radius);
+  box-shadow: var(--nr-shadow-deep);
+}
+
+.suggestion-item,
+.menu-item {
+  border-radius: 6px;
+  margin: 1px 4px;
+}
+
+.suggestion-item.is-selected,
+.menu-item.selected,
+.menu-item:hover {
+  color: white;
+  background: color-mix(in oklch, var(--nr-cyan) 10%, var(--nr-bg-2));
+}
+
+/* ------------------------------------------------------------
+   07. EDITOR SURFACE + TYPOGRAPHY
+   ------------------------------------------------------------ */
+
+/* Markdown views are framed as raised cards, leaving a visible gutter of the
+   graffiti workspace around them. This applies to both Live Preview/Source
+   mode and Reading View because the frame is the leaf content itself. */
+.workspace-leaf-content[data-type="markdown"] {
+  box-sizing: border-box;
+  width: calc(100% - var(--nr-editor-gap) - var(--nr-editor-gap));
+  height: calc(100% - var(--nr-editor-gap) - var(--nr-editor-gap));
+  margin: var(--nr-editor-gap);
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--nr-cyan) 28%, transparent);
+  border-radius: var(--nr-radius-lg);
+  background:
+    radial-gradient(circle at 96% 7%, color-mix(in oklch, var(--nr-blue) 6%, transparent), transparent 24%),
+    radial-gradient(circle at 8% 88%, color-mix(in oklch, var(--nr-magenta) 5%, transparent), transparent 22%),
+    color-mix(in oklch, var(--background-primary) 97%, black 3%);
+  box-shadow:
+    0 18px 42px color-mix(in oklch, #000 42%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--nr-blue) 8%, transparent),
+    0 0 28px color-mix(in oklch, var(--nr-cyan) 6%, transparent);
+}
+
+.workspace-leaf-content[data-type="markdown"] .view-header {
+  background: color-mix(in oklch, var(--nr-bg-1) 78%, transparent);
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+.workspace-leaf-content[data-type="markdown"] .view-content {
+  background: transparent;
+}
+
+.markdown-source-view,
+.markdown-reading-view {
+  background: transparent;
+}
+
+.markdown-source-view.mod-cm6 .cm-scroller,
+.markdown-reading-view .markdown-preview-view {
+  color: var(--text-normal);
+  background: transparent;
+}
+
+body.nr-editor-frame-off .workspace-leaf-content[data-type="markdown"] {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background:
+    radial-gradient(circle at 96% 7%, color-mix(in oklch, var(--nr-blue) 5%, transparent), transparent 24%),
+    radial-gradient(circle at 8% 88%, color-mix(in oklch, var(--nr-magenta) 4%, transparent), transparent 22%),
+    var(--background-primary);
+}
+
+.cm-s-obsidian .cm-line,
+.markdown-rendered p,
+.markdown-rendered li {
+  letter-spacing: 0.005em;
+}
+
+.markdown-preview-view.is-readable-line-width .markdown-preview-sizer,
+.markdown-source-view.mod-cm6.is-readable-line-width .cm-contentContainer {
+  max-width: var(--nr-content-width);
+}
+
+.inline-title {
+  color: #ecf7ff;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  text-shadow: 0 0 18px color-mix(in oklch, var(--nr-cyan) 10%, transparent);
+}
+
+/* ------------------------------------------------------------
+   08. HEADINGS
+   ------------------------------------------------------------ */
+
+body {
+  --h1-color: #dff6ff;
+  --h2-color: #8ca6ff;
+  --h3-color: #63d7ff;
+  --h4-color: #cf90ff;
+  --h5-color: #ff7dc9;
+  --h6-color: #8ec5e8;
+  --h1-size: 2.15em;
+  --h2-size: 1.55em;
+  --h3-size: 1.28em;
+  --h4-size: 1.12em;
+  --h5-size: 1.02em;
+  --h6-size: 0.92em;
+  --h1-weight: 800;
+  --h2-weight: 750;
+  --h3-weight: 710;
+  --h4-weight: 680;
+  --h5-weight: 650;
+  --h6-weight: 650;
+}
+
+.markdown-rendered h1,
+.cm-header-1 {
+  background: linear-gradient(90deg, var(--nr-cyan), #6e8cff 48%, var(--nr-magenta));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 18px color-mix(in oklch, var(--nr-blue) 15%, transparent);
+  letter-spacing: -0.035em;
+}
+
+.markdown-rendered h2,
+.cm-header-2 {
+  color: #8d9dff;
+  text-shadow: 0 0 12px color-mix(in oklch, var(--nr-violet) 15%, transparent);
+  letter-spacing: -0.02em;
+}
+
+.markdown-rendered h3,
+.cm-header-3 {
+  color: var(--nr-cyan);
+}
+
+.markdown-rendered h4,
+.cm-header-4 {
+  color: color-mix(in oklch, var(--nr-violet) 72%, white);
+}
+
+.markdown-rendered h5,
+.cm-header-5 {
+  color: color-mix(in oklch, var(--nr-magenta) 76%, white);
+}
+
+.markdown-rendered h6,
+.cm-header-6 {
+  color: #83b7dc;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.markdown-rendered h2 {
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid color-mix(in oklch, var(--nr-blue) 24%, transparent);
+}
+
+body.nr-calm-headings .markdown-rendered h1,
+body.nr-calm-headings .cm-header-1 {
+  background: none;
+  color: var(--h1-color);
+  text-shadow: none;
+}
+
+body.nr-calm-headings .markdown-rendered h2,
+body.nr-calm-headings .cm-header-2 {
+  color: var(--h2-color);
+  text-shadow: none;
+}
+
+/* ------------------------------------------------------------
+   09. LINKS + TAGS + EMPHASIS
+   ------------------------------------------------------------ */
+
+.markdown-rendered a,
+.cm-hmd-internal-link,
+.cm-link,
+.cm-url {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.internal-link {
+  font-weight: 560;
+  text-decoration-color: color-mix(in oklch, var(--nr-cyan) 36%, transparent);
+}
+
+.external-link {
+  text-decoration-color: color-mix(in oklch, var(--nr-violet) 36%, transparent);
+}
+
+.tag,
+a.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid var(--tag-border-color);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, white 4%, transparent);
+  padding: 0.12em 0.58em;
+  font-size: 0.84em;
+  font-weight: 600;
+  transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+
+.tag:hover,
+a.tag:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 13px color-mix(in oklch, var(--nr-cyan) 10%, transparent);
+}
+
+.markdown-rendered strong,
+.cm-strong {
+  color: color-mix(in oklch, var(--nr-cyan) 46%, white);
+  font-weight: 720;
+}
+
+.markdown-rendered em,
+.cm-em {
+  color: color-mix(in oklch, var(--nr-violet) 40%, var(--text-normal));
+}
+
+mark,
+.cm-highlight {
+  border-radius: 3px;
+  padding-inline: 0.08em;
+  box-decoration-break: clone;
+}
+
+/* Obsidian 1.14 colored highlight classes remain legible over theme surfaces */
+mark[class*="hltr-"],
+.cm-highlight[class*="hltr-"] {
+  color: var(--text-normal);
+}
+
+/* ------------------------------------------------------------
+   10. LISTS + TASKS
+   ------------------------------------------------------------ */
+
+.markdown-rendered ul > li::marker,
+.markdown-rendered ol > li::marker {
+  color: var(--nr-cyan);
+  font-weight: 700;
+}
+
+.markdown-source-view.mod-cm6 .list-bullet::after {
+  background-color: var(--nr-cyan);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--nr-cyan) 22%, transparent);
+}
+
+input[type="checkbox"] {
+  border-radius: 4px;
+  border-color: color-mix(in oklch, var(--nr-blue) 52%, var(--nr-faint));
+  background-color: color-mix(in oklch, var(--nr-bg-2) 90%, black 10%);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, white 5%, transparent);
+}
+
+input[type="checkbox"]:hover {
+  border-color: var(--nr-cyan);
+  box-shadow: 0 0 10px color-mix(in oklch, var(--nr-cyan) 16%, transparent);
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--nr-cyan);
+  background-color: var(--nr-cyan);
+  box-shadow: 0 0 12px color-mix(in oklch, var(--nr-cyan) 22%, transparent);
+}
+
+.task-list-item.is-checked,
+.task-list-item[data-task="x"] {
+  color: var(--checklist-done-color);
+  text-decoration-color: color-mix(in oklch, var(--nr-cyan) 32%, transparent);
+}
+
+/* ------------------------------------------------------------
+   11. BLOCKQUOTES
+   ------------------------------------------------------------ */
+
+.markdown-rendered blockquote {
+  position: relative;
+  margin-inline: 0;
+  border-inline-start: 3px solid var(--nr-magenta);
+  border-radius: 0 var(--nr-radius-sm) var(--nr-radius-sm) 0;
+  background:
+    linear-gradient(90deg, color-mix(in oklch, var(--nr-magenta) 9%, transparent), transparent 36%),
+    var(--blockquote-background-color);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, white 2%, transparent);
+  padding: 0.8em 1em;
+}
+
+.markdown-rendered blockquote::before {
+  content: "“";
+  position: absolute;
+  inset-inline-start: 0.25em;
+  top: -0.22em;
+  color: color-mix(in oklch, var(--nr-magenta) 34%, transparent);
+  font-size: 3.2em;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   12. CODE + INLINE CODE
+   ------------------------------------------------------------ */
+
+.markdown-rendered pre {
+  background:
+    radial-gradient(circle at 97% 20%, color-mix(in oklch, var(--nr-magenta) 15%, transparent) 0 2px, transparent 3px),
+    radial-gradient(circle at 94% 72%, color-mix(in oklch, var(--nr-cyan) 18%, transparent) 0 1px, transparent 2px),
+    linear-gradient(110deg, color-mix(in oklch, var(--nr-cyan) 5%, transparent), transparent 30%, color-mix(in oklch, var(--nr-magenta) 4%, transparent)),
+    var(--code-background);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--nr-cyan) 34%, transparent);
+  border-inline-start: 3px solid color-mix(in oklch, var(--nr-cyan) 78%, transparent);
+  border-inline-end-color: color-mix(in oklch, var(--nr-magenta) 34%, transparent);
+  border-radius: calc(var(--nr-radius) + 2px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 3%, transparent),
+    inset 5px 0 18px color-mix(in oklch, var(--nr-cyan) 7%, transparent),
+    0 8px 24px color-mix(in oklch, #000 28%, transparent),
+    0 0 18px color-mix(in oklch, var(--nr-blue) 7%, transparent);
+  padding: 1em 1.1em;
+}
+
+.markdown-rendered pre::before {
+  content: "";
+  position: absolute;
+  inset: 0 10% auto 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--nr-cyan), var(--nr-blue) 44%, var(--nr-magenta) 78%, transparent);
+  box-shadow: 0 0 9px color-mix(in oklch, var(--nr-cyan) 42%, transparent);
+  opacity: 0.82;
+}
+
+.markdown-rendered pre::after {
+  content: "";
+  position: absolute;
+  inset: 5px 8px auto auto;
+  width: 76px;
+  height: 30px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 8% 45%, var(--nr-cyan) 0 1px, transparent 2px),
+    radial-gradient(circle at 31% 20%, var(--nr-blue) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 58% 68%, var(--nr-magenta) 0 1px, transparent 2px),
+    radial-gradient(circle at 86% 34%, var(--nr-violet) 0 1.5px, transparent 2.5px);
+  opacity: 0.48;
+}
+
+.HyperMD-codeblock,
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  background:
+    linear-gradient(90deg, color-mix(in oklch, var(--nr-cyan) 6%, transparent), transparent 24%, color-mix(in oklch, var(--nr-magenta) 3%, transparent)),
+    var(--code-background);
+}
+
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  box-shadow: inset 3px 0 0 color-mix(in oklch, var(--nr-cyan) 62%, transparent);
+}
+
+.markdown-rendered pre:hover {
+  border-color: color-mix(in oklch, var(--nr-cyan) 56%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 4%, transparent),
+    inset 5px 0 22px color-mix(in oklch, var(--nr-cyan) 10%, transparent),
+    0 10px 28px color-mix(in oklch, #000 30%, transparent),
+    0 0 22px color-mix(in oklch, var(--nr-cyan) 10%, transparent);
+}
+
+.markdown-rendered code,
+.cm-inline-code {
+  border: 1px solid color-mix(in oklch, var(--nr-violet) 18%, transparent);
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--nr-violet) 8%, var(--code-background));
+  color: color-mix(in oklch, var(--nr-cyan) 46%, #dbe8ff);
+  padding: 0.08em 0.3em;
+}
+
+.markdown-rendered pre code {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.code-block-flair {
+  color: color-mix(in oklch, var(--nr-cyan) 54%, var(--nr-muted));
+  background: color-mix(in oklch, var(--nr-bg-3) 82%, transparent);
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 20%, transparent);
+  border-radius: 6px;
+}
+
+/* ------------------------------------------------------------
+   13. TABLES
+   ------------------------------------------------------------ */
+
+.markdown-rendered table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid var(--table-border-color);
+  border-radius: var(--nr-radius);
+  box-shadow: 0 8px 24px color-mix(in oklch, #000 18%, transparent);
+}
+
+.markdown-rendered th {
+  color: #bfefff;
+  font-weight: 700;
+  background:
+    linear-gradient(180deg, color-mix(in oklch, var(--nr-cyan) 5%, transparent), transparent),
+    var(--table-header-background);
+}
+
+.markdown-rendered td,
+.markdown-rendered th {
+  border-color: var(--table-border-color);
+}
+
+.markdown-rendered tbody tr:nth-child(even) {
+  background: color-mix(in oklch, var(--nr-blue) 3%, transparent);
+}
+
+/* ------------------------------------------------------------
+   14. CALLOUTS
+   ------------------------------------------------------------ */
+
+.callout {
+  --callout-color: var(--nr-cyan);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklch, var(--callout-color) 44%, transparent);
+  border-inline-start: 4px solid color-mix(in oklch, var(--callout-color) 82%, transparent);
+  border-radius: calc(var(--nr-radius) + 2px);
+  background:
+    radial-gradient(circle at 96% 18%, color-mix(in oklch, var(--callout-color) 34%, transparent) 0 1px, transparent 2px),
+    radial-gradient(circle at 92% 28%, color-mix(in oklch, var(--nr-magenta) 26%, transparent) 0 1px, transparent 2px),
+    radial-gradient(circle at 98% 42%, color-mix(in oklch, var(--callout-color) 20%, transparent) 0 2px, transparent 3px),
+    linear-gradient(115deg, color-mix(in oklch, var(--callout-color) 13%, transparent), transparent 46%),
+    color-mix(in oklch, var(--nr-bg-2) 88%, transparent);
+  box-shadow:
+    inset 5px 0 18px color-mix(in oklch, var(--callout-color) 8%, transparent),
+    inset 0 1px 0 color-mix(in oklch, white 3%, transparent),
+    0 7px 22px color-mix(in oklch, #000 22%, transparent),
+    0 0 18px color-mix(in oklch, var(--callout-color) 7%, transparent);
+}
+
+.callout::before {
+  content: "";
+  position: absolute;
+  inset: 0 22% auto 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in oklch, var(--callout-color) 90%, white), color-mix(in oklch, var(--nr-blue) 64%, var(--callout-color)), transparent);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--callout-color) 40%, transparent);
+  opacity: 0.72;
+}
+
+.callout-title {
+  color: color-mix(in oklch, var(--callout-color) 66%, white);
+  font-weight: 760;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 11px color-mix(in oklch, var(--callout-color) 18%, transparent);
+}
+
+.callout-title-inner {
+  position: relative;
+}
+
+.callout-title-inner::after {
+  content: "";
+  display: block;
+  width: min(84px, 70%);
+  height: 1px;
+  margin-top: 4px;
+  background: linear-gradient(90deg, color-mix(in oklch, var(--callout-color) 72%, transparent), transparent);
+  box-shadow: 0 0 6px color-mix(in oklch, var(--callout-color) 25%, transparent);
+  transform: rotate(-0.7deg);
+  transform-origin: left center;
+}
+
+.callout-icon {
+  color: var(--callout-color);
+  filter: drop-shadow(0 0 6px color-mix(in oklch, var(--callout-color) 34%, transparent));
+}
+
+.callout[data-callout="abstract"],
+.callout[data-callout="summary"],
+.callout[data-callout="tldr"] { --callout-color: var(--nr-violet); }
+.callout[data-callout="info"] { --callout-color: var(--nr-cyan); }
+.callout[data-callout="todo"] { --callout-color: var(--nr-blue); }
+.callout[data-callout="tip"],
+.callout[data-callout="hint"],
+.callout[data-callout="important"] { --callout-color: #55dfb1; }
+.callout[data-callout="success"],
+.callout[data-callout="check"],
+.callout[data-callout="done"] { --callout-color: var(--nr-green); }
+.callout[data-callout="question"],
+.callout[data-callout="help"],
+.callout[data-callout="faq"] { --callout-color: #9b82ff; }
+.callout[data-callout="warning"],
+.callout[data-callout="caution"],
+.callout[data-callout="attention"] { --callout-color: var(--nr-yellow); }
+.callout[data-callout="failure"],
+.callout[data-callout="fail"],
+.callout[data-callout="missing"] { --callout-color: var(--nr-orange); }
+.callout[data-callout="danger"],
+.callout[data-callout="error"] { --callout-color: var(--nr-red); }
+.callout[data-callout="bug"] { --callout-color: var(--nr-pink); }
+.callout[data-callout="example"] { --callout-color: var(--nr-magenta); }
+.callout[data-callout="quote"],
+.callout[data-callout="cite"] { --callout-color: #7ca8d8; }
+
+/* ------------------------------------------------------------
+   15. HORIZONTAL RULES
+   Reading View and Live Preview intentionally target both DOM paths.
+   ------------------------------------------------------------ */
+
+.markdown-rendered hr,
+.cm-line.hr hr {
+  height: 8px;
+  border: 0;
+  margin-block: 1.7em;
+  background:
+    radial-gradient(circle at 8% 50%, var(--nr-cyan) 0 2px, transparent 3px),
+    radial-gradient(circle at 26% 40%, var(--nr-violet) 0 1px, transparent 2px),
+    radial-gradient(circle at 49% 58%, var(--nr-magenta) 0 2px, transparent 3px),
+    radial-gradient(circle at 74% 42%, var(--nr-cyan) 0 1px, transparent 2px),
+    radial-gradient(circle at 91% 55%, var(--nr-magenta) 0 2px, transparent 3px),
+    linear-gradient(90deg, transparent, var(--nr-cyan) 12%, var(--nr-blue) 38%, var(--nr-magenta) 72%, transparent);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 1px;
+  background-position: center;
+  filter: drop-shadow(0 0 4px color-mix(in oklch, var(--nr-cyan) 18%, transparent));
+}
+
+/* ------------------------------------------------------------
+   16. EMBEDS + MEDIA + IFRAMES
+   ------------------------------------------------------------ */
+
+.internal-embed,
+.markdown-embed,
+.file-embed {
+  border-radius: var(--nr-radius);
+}
+
+.markdown-embed {
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 24%, transparent);
+  border-inline-start: 3px solid color-mix(in oklch, var(--nr-cyan) 66%, transparent);
+  background: color-mix(in oklch, var(--nr-bg-2) 78%, transparent);
+  box-shadow: 0 8px 24px color-mix(in oklch, #000 18%, transparent);
+}
+
+.markdown-embed-title {
+  color: var(--nr-cyan);
+  font-weight: 650;
+}
+
+.markdown-rendered img,
+.markdown-rendered video,
+.markdown-rendered iframe {
+  border-radius: var(--nr-radius);
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 26%, transparent);
+  box-shadow: 0 10px 30px color-mix(in oklch, #000 26%, transparent);
+}
+
+.markdown-rendered img:hover {
+  border-color: color-mix(in oklch, var(--nr-cyan) 48%, transparent);
+}
+
+/* ------------------------------------------------------------
+   17. FOOTNOTES + MATH + MERMAID
+   ------------------------------------------------------------ */
+
+.footnotes,
+.footnote-ref {
+  color: var(--nr-muted);
+}
+
+.footnote-ref a,
+.footnote-backref {
+  color: var(--nr-cyan);
+}
+
+.math-block,
+.math-inline,
+mjx-container,
+.temml-display {
+  color: #d6e8ff;
+}
+
+.math-block,
+.temml-display {
+  border-radius: var(--nr-radius-sm);
+  background: color-mix(in oklch, var(--nr-blue) 4%, transparent);
+}
+
+.mermaid {
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 20%, transparent);
+  border-radius: var(--nr-radius);
+  background: color-mix(in oklch, var(--nr-bg-2) 76%, transparent);
+  padding: 12px;
+}
+
+/* ------------------------------------------------------------
+   18. PROPERTIES / METADATA
+   ------------------------------------------------------------ */
+
+.metadata-container {
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 20%, transparent);
+  border-radius: var(--nr-radius);
+  background: color-mix(in oklch, var(--nr-bg-2) 72%, transparent);
+  padding: 8px 10px;
+  box-shadow: inset 2px 0 0 color-mix(in oklch, var(--nr-violet) 40%, transparent);
+}
+
+.metadata-properties-heading {
+  color: var(--nr-cyan);
+  font-weight: 670;
+}
+
+.metadata-property {
+  border-radius: 6px;
+}
+
+.metadata-property:hover {
+  background: color-mix(in oklch, var(--nr-cyan) 5%, transparent);
+}
+
+.metadata-property-key {
+  color: #9bb5dd;
+}
+
+.metadata-property-value {
+  color: var(--text-normal);
+}
+
+/* ------------------------------------------------------------
+   19. BACKLINKS + OUTGOING LINKS + TAG PANE
+   ------------------------------------------------------------ */
+
+.backlink-pane,
+.outgoing-link-pane,
+.tag-container,
+.search-results-container {
+  padding-inline: 6px;
+}
+
+.tree-item-self.search-result-file-title,
+.backlink-pane .tree-item-self,
+.outgoing-link-pane .tree-item-self {
+  border: 1px solid transparent;
+}
+
+.backlink-pane .tree-item-self:hover,
+.outgoing-link-pane .tree-item-self:hover {
+  border-color: color-mix(in oklch, var(--nr-cyan) 18%, transparent);
+}
+
+/* ------------------------------------------------------------
+   20. GRAPH VIEW
+   ------------------------------------------------------------ */
+
+.graph-view.color-fill { color: var(--nr-cyan); }
+.graph-view.color-fill-tag { color: var(--nr-violet); }
+.graph-view.color-fill-attachment { color: var(--nr-pink); }
+.graph-view.color-fill-unresolved { color: var(--nr-magenta); opacity: 0.78; }
+.graph-view.color-arrow { color: color-mix(in oklch, var(--nr-cyan) 64%, transparent); }
+.graph-view.color-line { color: color-mix(in oklch, var(--nr-blue) 48%, transparent); }
+.graph-view.color-text { color: #c9dcfa; }
+.graph-view.color-fill-highlight { color: white; }
+.graph-view.color-line-highlight { color: var(--nr-cyan); }
+
+.graph-controls {
+  background: color-mix(in oklch, var(--nr-bg-1) 94%, transparent);
+  border: 1px solid color-mix(in oklch, var(--nr-cyan) 24%, transparent);
+  border-radius: var(--nr-radius);
+  box-shadow: var(--nr-shadow);
+}
+
+/* ------------------------------------------------------------
+   21. CANVAS
+   ------------------------------------------------------------ */
+
+.canvas-wrapper {
+  background-color: var(--nr-bg-0);
+  background-image:
+    radial-gradient(circle, color-mix(in oklch, var(--nr-blue) 20%, transparent) 0 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+.canvas-node-container {
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 32%, transparent);
+  border-radius: var(--nr-radius);
+  background: color-mix(in oklch, var(--nr-bg-1) 94%, transparent);
+  box-shadow: 0 10px 28px color-mix(in oklch, #000 28%, transparent);
+}
+
+.canvas-node.is-selected .canvas-node-container {
+  border-color: var(--nr-cyan);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--nr-cyan) 46%, transparent), var(--nr-glow-cyan);
+}
+
+.canvas-node-label {
+  color: var(--nr-muted);
+  background: color-mix(in oklch, var(--nr-bg-0) 86%, transparent);
+  border-radius: 5px;
+}
+
+.canvas-control-group,
+.canvas-menu {
+  background: color-mix(in oklch, var(--nr-bg-1) 96%, black 4%);
+  border: 1px solid color-mix(in oklch, var(--nr-cyan) 20%, transparent);
+  border-radius: var(--nr-radius);
+  box-shadow: var(--nr-shadow);
+}
+
+/* ------------------------------------------------------------
+   22. BASES
+   Generic styling deliberately relies on stable Obsidian surfaces and
+   semantic variables so table/card/list/kanban layouts inherit the theme.
+   ------------------------------------------------------------ */
+
+.bases-view,
+.bases-table-container,
+.bases-cards-container,
+.bases-list-container,
+.bases-kanban-container {
+  color: var(--text-normal);
+}
+
+.bases-toolbar,
+.bases-view-toolbar {
+  background: color-mix(in oklch, var(--nr-bg-1) 94%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, var(--nr-blue) 20%, transparent);
+}
+
+.bases-card,
+.bases-kanban-card {
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 22%, transparent);
+  border-radius: var(--nr-radius);
+  background: color-mix(in oklch, var(--nr-bg-2) 80%, transparent);
+  box-shadow: 0 7px 18px color-mix(in oklch, #000 18%, transparent);
+}
+
+/* ------------------------------------------------------------
+   23. BUTTONS + TOGGLES + SLIDERS + FORM CONTROLS
+   ------------------------------------------------------------ */
+
+button,
+.mod-cta,
+.setting-item-control button {
+  border-radius: var(--nr-radius-sm);
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 28%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, white 5%, transparent), 0 3px 9px color-mix(in oklch, #000 18%, transparent);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+button:hover,
+.setting-item-control button:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in oklch, var(--nr-cyan) 46%, transparent);
+}
+
+button.mod-cta,
+.mod-cta {
+  color: #04151d;
+  background: linear-gradient(135deg, color-mix(in oklch, var(--nr-cyan) 88%, white), color-mix(in oklch, var(--nr-blue) 76%, var(--nr-cyan)));
+  border-color: color-mix(in oklch, var(--nr-cyan) 78%, white);
+  box-shadow: 0 7px 18px color-mix(in oklch, var(--nr-cyan) 18%, transparent);
+}
+
+.checkbox-container {
+  background: color-mix(in oklch, var(--nr-bg-3) 92%, black 8%);
+  border: 1px solid color-mix(in oklch, var(--nr-blue) 34%, transparent);
+  box-shadow: inset 0 1px 2px color-mix(in oklch, #000 28%, transparent);
+}
+
+.checkbox-container.is-enabled {
+  background: linear-gradient(90deg, var(--nr-blue), var(--nr-cyan));
+  border-color: var(--nr-cyan);
+  box-shadow: 0 0 12px color-mix(in oklch, var(--nr-cyan) 18%, transparent);
+}
+
+input[type="range"] {
+  accent-color: var(--nr-cyan);
+}
+
+/* ------------------------------------------------------------
+   24. SETTINGS + MODALS + COMMAND PALETTE
+   ------------------------------------------------------------ */
+
+.modal,
+.modal-container .modal {
+  border: 1px solid var(--modal-border-color);
+  border-radius: var(--modal-radius);
+  background:
+    linear-gradient(135deg, color-mix(in oklch, var(--nr-cyan) 3%, transparent), transparent 38%),
+    var(--modal-background);
+  box-shadow: var(--nr-shadow-deep), 0 0 36px color-mix(in oklch, var(--nr-blue) 10%, transparent);
+}
+
+.modal-bg {
+  background: color-mix(in oklch, #020711 74%, transparent);
+  backdrop-filter: blur(3px);
+}
+
+.setting-item {
+  border-color: color-mix(in oklch, var(--nr-blue) 16%, transparent);
+}
+
+.setting-item-name {
+  color: #d6e8ff;
+}
+
+.setting-item-description {
+  color: var(--nr-muted);
+}
+
+.vertical-tab-nav-item {
+  border-radius: 7px;
+  margin-block: 1px;
+}
+
+.vertical-tab-nav-item.is-active {
+  color: #effaff;
+  background: color-mix(in oklch, var(--nr-cyan) 9%, var(--nr-bg-2));
+  box-shadow: inset 2px 0 0 var(--nr-cyan);
+}
+
+.prompt-input-container {
+  border-bottom-color: color-mix(in oklch, var(--nr-cyan) 22%, transparent);
+}
+
+.prompt-instruction-command {
+  color: var(--nr-cyan);
+}
+
+/* ------------------------------------------------------------
+   25. MENUS + CONTEXT MENUS + TOOLTIPS + NOTICES
+   ------------------------------------------------------------ */
+
+.menu-separator {
+  border-color: color-mix(in oklch, var(--nr-blue) 16%, transparent);
+}
+
+.menu-item-icon {
+  color: color-mix(in oklch, var(--nr-cyan) 48%, var(--nr-muted));
+}
+
+.tooltip {
+  color: #dff4ff;
+  background: color-mix(in oklch, var(--nr-bg-0) 96%, black 4%);
+  border: 1px solid color-mix(in oklch, var(--nr-cyan) 26%, transparent);
+  border-radius: 6px;
+  box-shadow: var(--nr-shadow);
+}
+
+.notice {
+  color: #e9f7ff;
+  background:
+    linear-gradient(90deg, color-mix(in oklch, var(--nr-cyan) 7%, transparent), transparent),
+    color-mix(in oklch, var(--nr-bg-1) 96%, black 4%);
+  border: 1px solid color-mix(in oklch, var(--nr-cyan) 30%, transparent);
+  border-radius: var(--nr-radius);
+  box-shadow: var(--nr-shadow);
+}
+
+/* ------------------------------------------------------------
+   26. STATUS BAR
+   ------------------------------------------------------------ */
+
+.status-bar {
+  min-height: 24px;
+  color: var(--nr-muted);
+  background: var(--status-bar-background);
+  border-top: 1px solid var(--status-bar-border-color);
+  box-shadow: 0 -5px 18px color-mix(in oklch, #000 18%, transparent);
+}
+
+.status-bar-item {
+  border-radius: 5px;
+}
+
+.status-bar-item:hover {
+  color: var(--nr-cyan);
+  background: color-mix(in oklch, var(--nr-cyan) 7%, transparent);
+}
+
+/* ------------------------------------------------------------
+   27. SCROLLBARS
+   ------------------------------------------------------------ */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--nr-blue) 28%, var(--nr-bg-3));
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklch, var(--nr-cyan) 48%, var(--nr-bg-3));
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ------------------------------------------------------------
+   28. PDF + WEB VIEWER SURFACES
+   ------------------------------------------------------------ */
+
+.pdf-container,
+.pdf-viewer-container,
+.webviewer-container {
+  background: var(--nr-bg-0);
+}
+
+.pdf-toolbar,
+.pdf-sidebar-container {
+  background: color-mix(in oklch, var(--nr-bg-1) 96%, black 4%);
+  border-color: color-mix(in oklch, var(--nr-blue) 20%, transparent);
+}
+
+/* ------------------------------------------------------------
+   29. MOBILE
+   ------------------------------------------------------------ */
+
+.is-mobile .workspace-tab-header-container-inner {
+  gap: 4px;
+  padding-inline: 3px;
+}
+
+.is-mobile {
+  --nr-editor-gap: 6px;
+}
+
+.is-mobile .markdown-source-view,
+.is-mobile .markdown-reading-view {
+  background-image: none;
+}
+
+.is-mobile .workspace-ribbon {
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------
+   30. COMPACT / FLAT / ACCESSIBILITY MODES
+   ------------------------------------------------------------ */
+
+body.nr-compact-ui {
+  --nav-item-size: 27px;
+  --tab-font-size: 0.78rem;
+  --line-height-normal: 1.52;
+}
+
+body.nr-compact-ui .workspace-tab-header-container {
+  min-height: 36px;
+}
+
+body.nr-compact-ui .workspace-tab-header {
+  min-height: 28px;
+}
+
+body.nr-compact-ui .nav-folder-title,
+body.nr-compact-ui .nav-file-title,
+body.nr-compact-ui .tree-item-self {
+  min-height: 24px;
+}
+
+body.nr-flat-ui .workspace-tab-header,
+body.nr-flat-ui .workspace-leaf-content[data-type="markdown"],
+body.nr-flat-ui .canvas-node-container,
+body.nr-flat-ui .callout,
+body.nr-flat-ui .markdown-rendered table,
+body.nr-flat-ui .markdown-rendered pre,
+body.nr-flat-ui .modal,
+body.nr-flat-ui .suggestion-container,
+body.nr-flat-ui .menu,
+body.nr-flat-ui .prompt,
+body.nr-flat-ui .popover,
+body.nr-flat-ui .hover-popover,
+body.nr-flat-ui .status-bar,
+body.nr-flat-ui .notice {
+  box-shadow: none;
+}
+
+body.nr-high-contrast {
+  --text-normal: #f0f6ff;
+  --text-muted: #b5c8e8;
+  --text-faint: #8298bd;
+}
+
+.theme-light.nr-high-contrast {
+  --text-normal: #0d203d;
+  --text-muted: #365477;
+  --text-faint: #567092;
+}
+
+/* ------------------------------------------------------------
+   31. REDUCED MOTION
+   ------------------------------------------------------------ */
+
+body.nr-no-motion *,
+body.nr-no-motion *::before,
+body.nr-no-motion *::after {
+  transition-duration: 0ms;
+  animation-duration: 0ms;
+  animation-iteration-count: 1;
+  scroll-behavior: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms;
+    animation-duration: 0ms;
+    animation-iteration-count: 1;
+    scroll-behavior: auto;
+  }
+}
+
+/* ------------------------------------------------------------
+   32. FOCUS STATES
+   ------------------------------------------------------------ */
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.clickable-icon:focus-visible,
+.workspace-tab-header:focus-visible,
+.nav-file-title:focus-visible,
+.nav-folder-title:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--nr-cyan) 70%, white);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------
+   33. PRINT
+   ------------------------------------------------------------ */
+
+@media print {
+  body,
+  .markdown-preview-view,
+  .markdown-rendered {
+    color: #111;
+    background: #fff;
+    text-shadow: none;
+  }
+
+  .markdown-rendered h1,
+  .markdown-rendered h2,
+  .markdown-rendered h3,
+  .markdown-rendered h4,
+  .markdown-rendered h5,
+  .markdown-rendered h6 {
+    color: #111;
+    background: none;
+    -webkit-text-fill-color: initial;
+    text-shadow: none;
+  }
+
+  .markdown-rendered pre,
+  .callout,
+  .markdown-rendered table,
+  .markdown-embed {
+    color: #111;
+    background: #fff;
+    border-color: #999;
+    box-shadow: none;
+  }
+}
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* The icons of the sidebars have frames of 32px */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner { margin-top: 3px; padding-top: 0; padding-bottom: 0; }
+/* ---- end: the tab bar and the window buttons ---- */

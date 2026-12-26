@@ -1,0 +1,537 @@
+@charset "UTF-8";
+/* ==========================================================================
+   Timberline Theme, v3
+   Alpine forest specification
+   Dark: dark pine, bark brown, snow text, sun gold, fungi, leaves
+   Light: snow white, pine green, sun gold
+   ========================================================================== */
+
+body {
+  --font-interface: "Seravek", "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  --font-text: "Charter", "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --font-monospace: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-l: 10px;
+}
+
+/* ==========================================================================
+   DEEP WOODS (DARK MODE)
+   ========================================================================== */
+.theme-dark {
+  color-scheme: dark;
+
+  /* Surfaces: dark pine editor, bark brown chrome */
+  --background-primary: #171A12;
+  --background-primary-alt: #12140C;
+  --background-secondary: #191510;
+  --background-secondary-alt: #14100B;
+  --background-modifier-border: #3A332A;
+  --background-modifier-hover: rgba(217, 164, 65, 0.08);
+  --background-modifier-active-hover: rgba(217, 164, 65, 0.14);
+  --background-modifier-error: #C4574A;
+  --background-modifier-success: #8FAF7E;
+
+  /* Text: snow and stone */
+  --text-normal: #EAE8E0;
+  --text-muted: #A6A196;
+  --text-faint: #716C60;
+  --text-on-accent: #1A1608;
+  --text-selection: rgba(217, 164, 65, 0.28);
+  --text-accent: #E5B04D;
+  --text-accent-hover: #F2C56B;
+
+  /* Interactive: sun gold */
+  --interactive-normal: #1D201A;
+  --interactive-hover: #262A20;
+  --interactive-accent: #D9A441;
+  --interactive-accent-hover: #E8BC63;
+  --focus-ring: rgba(169, 198, 212, 0.55);
+
+  /* Links and tags: ice shadow and leaf amber */
+  --link-color: #A9C6D4;
+  --link-color-hover: #C4DCE8;
+  --link-unresolved: #C4574A;
+  --link-unresolved-hover: #D9705F;
+  --tag-color: #C98A3E;
+  --tag-background: rgba(201, 138, 62, 0.12);
+  --tag-border-color: rgba(201, 138, 62, 0.38);
+
+  /* Headings: sun, pine, chanterelle, bark */
+  --h1-color: #E5B04D;
+  --h2-color: #8FAF7E;
+  --h3-color: #D9975C;
+  --h4-color: #B0703F;
+  --h5-color: #EAE8E0;
+  --h6-color: #A6A196;
+  --text-title-h1: #E5B04D;
+  --text-title-h2: #8FAF7E;
+  --text-title-h3: #D9975C;
+  --text-title-h4: #B0703F;
+  --text-title-h5: #EAE8E0;
+  --text-title-h6: #A6A196;
+
+  /* Code: lichen text on deep duff */
+  --code-normal: #C9CFBA;
+  --code-background: #0F110A;
+  --pre-code: #0F110A;
+  --inline-code-color: #E8BC63;
+  --inline-code-bg: #10120C;
+  --inline-code-border: rgba(217, 164, 65, 0.30);
+  --code-comment: #716C60;
+  --code-function: #D9975C;
+  --code-string: #E5B04D;
+  --code-keyword: #8FAF7E;
+  --code-constant: #C4574A;
+
+  /* Markdown element grading */
+  --bold-color: #E5B04D;
+  --italic-color: #D8CDBA;
+  --highlight-bg: rgba(201, 138, 62, 0.25);
+  --highlight-color: #F2E8D5;
+  --list-bullet-color: #D9A441;
+  --list-number-color: #C4574A;
+  --hr-color: #D9A441;
+  --footnote-color: #9FB8C6;
+  --table-header-text: #E5B04D;
+  --table-zebra: rgba(217, 164, 65, 0.05);
+  --blockquote-text: #C9C2B4;
+
+  /* UI elements */
+  --table-border-color: #3A332A;
+  --table-header-background: #201A12;
+  --blockquote-border-color: #8A6A4A;
+  --blockquote-background: rgba(138, 106, 74, 0.08);
+  --nav-item-color: #A6A196;
+  --nav-item-color-active: #E5B04D;
+  --nav-item-background-hover: rgba(217, 164, 65, 0.08);
+  --nav-item-background-active: rgba(217, 164, 65, 0.14);
+  --scrollbar-bg: #12140C;
+  --scrollbar-thumb-bg: #3A332A;
+  --scrollbar-active-thumb-bg: #D9A441;
+
+  /* Graph view: clearing at night */
+  --graph-text: #EAE8E0;
+  --graph-line: #3A332A;
+  --graph-node: #D9A441;
+  --graph-node-focused: #EAE8E0;
+  --graph-node-unresolved: #C4574A;
+  --graph-node-tag: #8FAF7E;
+}
+
+/* ==========================================================================
+   ALPINE DAY (LIGHT MODE): snow, pine, sun
+   ========================================================================== */
+.theme-light {
+  color-scheme: light;
+
+  /* Surfaces: snow white, cool shadow */
+  --background-primary: #F7F8F6;
+  --background-primary-alt: #EFF1EE;
+  --background-secondary: #EDEFE9;
+  --background-secondary-alt: #E4E9E1;
+  --background-modifier-border: #C9D2C6;
+  --background-modifier-hover: rgba(46, 94, 64, 0.08);
+  --background-modifier-active-hover: rgba(46, 94, 64, 0.14);
+  --background-modifier-error: #B5473C;
+  --background-modifier-success: #2E5E40;
+
+  /* Text: pine ink */
+  --text-normal: #1E2A20;
+  --text-muted: #4C5A4E;
+  --text-faint: #7D897E;
+  --text-on-accent: #F5F8F4;
+  --text-selection: rgba(224, 172, 64, 0.30);
+  --text-accent: #2E5E40;
+  --text-accent-hover: #234C33;
+
+  /* Interactive: pine green */
+  --interactive-normal: #E4E9E1;
+  --interactive-hover: #D9E1D6;
+  --interactive-accent: #2E5E40;
+  --interactive-accent-hover: #234C33;
+  --focus-ring: rgba(64, 110, 140, 0.50);
+
+  /* Links and tags: pine and bark */
+  --link-color: #2F6B4F;
+  --link-color-hover: #3D8262;
+  --link-unresolved: #B5473C;
+  --link-unresolved-hover: #9C3A30;
+  --tag-color: #755636;
+  --tag-background: rgba(117, 86, 54, 0.10);
+  --tag-border-color: rgba(117, 86, 54, 0.30);
+
+  /* Headings: sun, pine, fungi, bark */
+  --h1-color: #A87616;
+  --h2-color: #2E5E40;
+  --h3-color: #B5473C;
+  --h4-color: #7A5A3A;
+  --h5-color: #1E2A20;
+  --h6-color: #4C5A4E;
+  --text-title-h1: #A87616;
+  --text-title-h2: #2E5E40;
+  --text-title-h3: #B5473C;
+  --text-title-h4: #7A5A3A;
+  --text-title-h5: #1E2A20;
+  --text-title-h6: #4C5A4E;
+
+  /* Code: pine ink on snow shadow */
+  --code-normal: #24402C;
+  --code-background: #EEF2EA;
+  --pre-code: #EEF2EA;
+  --inline-code-color: #2E5E40;
+  --inline-code-bg: #E2EBE2;
+  --inline-code-border: rgba(46, 94, 64, 0.35);
+  --code-comment: #7D897E;
+  --code-function: #B5473C;
+  --code-string: #9C6B14;
+  --code-keyword: #2E5E40;
+  --code-constant: #7A5A3A;
+
+  /* Markdown element grading */
+  --bold-color: #9C6B14;
+  --italic-color: #A8503F;
+  --highlight-bg: #F5DE8C;
+  --highlight-color: #1E2A20;
+  --list-bullet-color: #2E5E40;
+  --list-number-color: #B5473C;
+  --hr-color: #C99A2E;
+  --footnote-color: #7A5A3A;
+  --table-header-text: #2E5E40;
+  --table-zebra: rgba(46, 94, 64, 0.06);
+  --blockquote-text: #4C5A4E;
+
+  /* UI elements */
+  --table-border-color: #C9D2C6;
+  --table-header-background: #E3EAE0;
+  --blockquote-border-color: #2E5E40;
+  --blockquote-background: rgba(46, 94, 64, 0.06);
+  --nav-item-color: #4C5A4E;
+  --nav-item-color-active: #A87616;
+  --nav-item-background-hover: rgba(46, 94, 64, 0.08);
+  --nav-item-background-active: rgba(46, 94, 64, 0.12);
+  --scrollbar-bg: #F7F8F6;
+  --scrollbar-thumb-bg: #C9D2C6;
+  --scrollbar-active-thumb-bg: #2E5E40;
+
+  /* Graph view: trail map on snow */
+  --graph-text: #1E2A20;
+  --graph-line: #C9D2C6;
+  --graph-node: #2E5E40;
+  --graph-node-focused: #A87616;
+  --graph-node-unresolved: #B5473C;
+  --graph-node-tag: #7A5A3A;
+}
+
+/* ==========================================================================
+   HEADINGS
+   ========================================================================== */
+
+h1, .cm-header-1, .HyperMD-header-1 {
+  color: var(--h1-color);
+  letter-spacing: 0.5px;
+}
+h2, .cm-header-2, .HyperMD-header-2 { color: var(--h2-color); }
+h3, .cm-header-3, .HyperMD-header-3 { color: var(--h3-color); }
+h4, .cm-header-4, .HyperMD-header-4 { color: var(--h4-color); }
+h5, .cm-header-5, .HyperMD-header-5 { color: var(--h5-color); }
+h6, .cm-header-6, .HyperMD-header-6 { color: var(--h6-color); }
+
+.theme-dark h1,
+.theme-dark .HyperMD-header-1 {
+  text-shadow: 0 0 14px rgba(229, 176, 77, 0.20);
+  border-bottom: 1px solid rgba(229, 176, 77, 0.30);
+  padding-bottom: 4px;
+}
+.theme-dark h2,
+.theme-dark .HyperMD-header-2 {
+  text-shadow: 0 0 10px rgba(143, 175, 126, 0.14);
+}
+.theme-light h1,
+.theme-light .HyperMD-header-1 {
+  border-bottom: 2px solid rgba(168, 118, 22, 0.35);
+  padding-bottom: 4px;
+}
+
+/* ==========================================================================
+   INLINE ELEMENTS
+   ========================================================================== */
+
+strong, .cm-strong { color: var(--bold-color); }
+em, .cm-em { color: var(--italic-color); }
+
+mark, .cm-highlight {
+  background-color: var(--highlight-bg);
+  color: var(--highlight-color);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.cm-inline-code,
+.markdown-preview-view code:not(pre code),
+.markdown-rendered code:not(pre code) {
+  color: var(--inline-code-color);
+  background-color: var(--inline-code-bg);
+  border: 1px solid var(--inline-code-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: var(--font-monospace);
+  font-size: 0.9em;
+}
+
+/* ==========================================================================
+   LISTS: bullets, ordered markers, tasks
+   ========================================================================== */
+
+li::marker,
+.list-bullet,
+.list-bullet::after,
+.cm-formatting-list,
+.cm-formatting-ul {
+  color: var(--list-bullet-color);
+  font-weight: 700;
+}
+
+ol > li::marker,
+.cm-formatting-list-ol {
+  color: var(--list-number-color);
+  font-weight: 700;
+}
+
+.markdown-preview-view .task-list-item-checkbox,
+.markdown-rendered .task-list-item-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--text-faint);
+  border-radius: 3px;
+  background-color: transparent;
+  position: relative;
+  top: 3px;
+  margin-right: 6px;
+  cursor: pointer;
+}
+
+.markdown-preview-view .task-list-item-checkbox:checked,
+.markdown-rendered .task-list-item-checkbox:checked {
+  background-color: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+}
+
+.markdown-preview-view .task-list-item-checkbox:checked::after,
+.markdown-rendered .task-list-item-checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--text-on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ==========================================================================
+   CODE BLOCKS: both engines
+   ========================================================================== */
+
+.HyperMD-codeblock {
+  color: var(--code-normal);
+}
+
+.HyperMD-codeblock-bg,
+.HyperMD-codeblock-begin-bg,
+.HyperMD-codeblock-end-bg {
+  background-color: var(--code-background);
+}
+
+.markdown-preview-view pre,
+.markdown-rendered pre,
+pre {
+  background-color: var(--pre-code);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--interactive-accent);
+  border-radius: 6px;
+}
+
+.theme-dark pre {
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.45);
+}
+
+pre code {
+  color: var(--code-normal);
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+
+/* ==========================================================================
+   CALLOUTS: base plus all default types, both modes
+   ========================================================================== */
+
+.callout {
+  border-width: 1px;
+  border-radius: 8px;
+}
+
+.callout-title {
+  font-family: var(--font-interface);
+  letter-spacing: 0.4px;
+  color: rgb(var(--callout-color));
+}
+
+.callout-icon {
+  color: rgb(var(--callout-color));
+}
+
+.theme-dark .callout[data-callout="note"] { --callout-color: 166, 161, 150; }
+.theme-dark .callout[data-callout="info"] { --callout-color: 169, 198, 212; }
+.theme-dark .callout[data-callout="tip"],
+.theme-dark .callout[data-callout="success"] { --callout-color: 143, 175, 126; }
+.theme-dark .callout[data-callout="warning"],
+.theme-dark .callout[data-callout="todo"] { --callout-color: 217, 164, 65; }
+.theme-dark .callout[data-callout="caution"] { --callout-color: 217, 151, 92; }
+.theme-dark .callout[data-callout="danger"],
+.theme-dark .callout[data-callout="error"],
+.theme-dark .callout[data-callout="bug"],
+.theme-dark .callout[data-callout="fail"],
+.theme-dark .callout[data-callout="failure"],
+.theme-dark .callout[data-callout="missing"] { --callout-color: 196, 87, 74; }
+.theme-dark .callout[data-callout="quote"],
+.theme-dark .callout[data-callout="cite"] { --callout-color: 138, 106, 74; }
+.theme-dark .callout[data-callout="abstract"],
+.theme-dark .callout[data-callout="summary"],
+.theme-dark .callout[data-callout="tldr"] { --callout-color: 122, 148, 104; }
+.theme-dark .callout[data-callout="example"] { --callout-color: 179, 140, 90; }
+.theme-dark .callout[data-callout="question"],
+.theme-dark .callout[data-callout="help"],
+.theme-dark .callout[data-callout="faq"] { --callout-color: 216, 205, 186; }
+
+.theme-light .callout[data-callout="note"] { --callout-color: 76, 90, 78; }
+.theme-light .callout[data-callout="info"] { --callout-color: 64, 110, 140; }
+.theme-light .callout[data-callout="tip"],
+.theme-light .callout[data-callout="success"] { --callout-color: 46, 94, 64; }
+.theme-light .callout[data-callout="warning"],
+.theme-light .callout[data-callout="todo"] { --callout-color: 156, 107, 20; }
+.theme-light .callout[data-callout="caution"] { --callout-color: 176, 110, 44; }
+.theme-light .callout[data-callout="danger"],
+.theme-light .callout[data-callout="error"],
+.theme-light .callout[data-callout="bug"],
+.theme-light .callout[data-callout="fail"],
+.theme-light .callout[data-callout="failure"],
+.theme-light .callout[data-callout="missing"] { --callout-color: 163, 58, 44; }
+.theme-light .callout[data-callout="quote"],
+.theme-light .callout[data-callout="cite"] { --callout-color: 122, 90, 58; }
+.theme-light .callout[data-callout="abstract"],
+.theme-light .callout[data-callout="summary"],
+.theme-light .callout[data-callout="tldr"] { --callout-color: 46, 94, 64; }
+.theme-light .callout[data-callout="example"] { --callout-color: 122, 90, 58; }
+.theme-light .callout[data-callout="question"],
+.theme-light .callout[data-callout="help"],
+.theme-light .callout[data-callout="faq"] { --callout-color: 168, 80, 63; }
+
+/* Custom lore callouts */
+.callout[data-callout="pine"] { --callout-color: 143, 175, 126; --callout-icon: lucide-tree-pine; }
+.callout[data-callout="snow"] { --callout-color: 169, 198, 212; --callout-icon: lucide-snowflake; }
+.callout[data-callout="sun"] { --callout-color: 229, 176, 77; --callout-icon: lucide-sun; }
+.callout[data-callout="fungi"] { --callout-color: 217, 151, 92; --callout-icon: lucide-sprout; }
+
+/* ==========================================================================
+   BLOCKQUOTES, TABLES, RULES, FOOTNOTES
+   ========================================================================== */
+
+.markdown-preview-view blockquote,
+.markdown-rendered blockquote,
+blockquote {
+  border-left: 3px solid var(--blockquote-border-color);
+  background-color: var(--blockquote-background);
+  color: var(--blockquote-text);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 14px;
+  font-style: italic;
+}
+
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--table-border-color); }
+
+th {
+  background-color: var(--table-header-background);
+  color: var(--table-header-text);
+  font-family: var(--font-interface);
+  letter-spacing: 0.4px;
+}
+
+tbody tr:nth-child(even) {
+  background-color: var(--table-zebra);
+}
+
+hr {
+  border: none;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--hr-color), transparent);
+  margin: 2em 0;
+}
+
+a.footnote-link,
+.cm-footref {
+  color: var(--footnote-color);
+}
+
+/* ==========================================================================
+   LINKS AND TAGS
+   ========================================================================== */
+
+a, .cm-link, .cm-hmd-internal-link { color: var(--link-color); }
+a:hover { color: var(--link-color-hover); }
+a.is-unresolved { color: var(--link-unresolved); }
+a.is-unresolved:hover { color: var(--link-unresolved-hover); }
+
+.tag, .cm-hashtag {
+  color: var(--tag-color);
+  background-color: var(--tag-background);
+  border: 1px solid var(--tag-border-color);
+  border-radius: 4px;
+  padding: 1px 8px;
+}
+
+/* ==========================================================================
+   ATMOSPHERE AND CHROME
+   ========================================================================== */
+
+/* Pine canopy vignette, dark mode */
+.theme-dark .workspace-leaf-content[data-type="markdown"] {
+  background: radial-gradient(120% 90% at 50% 0%, #1D201A 0%, #171A12 55%, #12140C 100%);
+}
+
+/* Snow sky wash, light mode */
+.theme-light .workspace-leaf-content[data-type="markdown"] {
+  background: linear-gradient(180deg, #E8F1F4 0%, #F7F8F6 26%);
+}
+
+.theme-dark .nav-file-title:hover,
+.theme-dark .nav-folder-title:hover {
+  box-shadow: inset 2px 0 0 var(--interactive-accent);
+}
+
+.nav-file-title.is-active,
+.nav-folder-title.is-active {
+  color: var(--nav-item-color-active);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+::selection {
+  background-color: var(--text-selection);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    text-shadow: none !important;
+  }
+}

@@ -1,0 +1,379 @@
+/* CyberNetrunner 1.0.0
+ * Local, asset-free Obsidian theme matching the XFCE CyberNetrunner palette.
+ * Design rule: open HUD rails and selective accents, not boxed-everything UI.
+ */
+
+.theme-dark {
+  color-scheme: dark;
+  --color-base-00: #05080c;
+  --color-base-05: #070a0f;
+  --color-base-10: #0a0f15;
+  --color-base-20: #0e151c;
+  --color-base-25: #121c24;
+  --color-base-30: #1b2931;
+  --color-base-35: #26343b;
+  --color-base-40: #334149;
+  --color-base-50: #53636a;
+  --color-base-60: #72838b;
+  --color-base-70: #9caab0;
+  --color-base-100: #eaf2f4;
+
+  --background-primary: #070a0f;
+  --background-primary-alt: #090e14;
+  --background-secondary: #05080c;
+  --background-secondary-alt: #0b1118;
+  --background-modifier-hover: color-mix(in oklch, #68e4ed 8%, transparent);
+  --background-modifier-active-hover: color-mix(in oklch, #68e4ed 12%, transparent);
+  --background-modifier-border: #1d2930;
+  --background-modifier-border-hover: #334149;
+  --background-modifier-border-focus: #68e4ed;
+  --background-modifier-form-field: #090e14;
+
+  --text-normal: #dce7ea;
+  --text-muted: #82939a;
+  --text-faint: #53636a;
+  --text-accent: #68e4ed;
+  --text-accent-hover: #9af6fb;
+  --text-error: #ff4056;
+  --text-warning: #ffe15a;
+  --text-success: #68e4ed;
+  --text-selection: color-mix(in oklch, #68e4ed 24%, transparent);
+  --text-highlight-bg: color-mix(in oklch, #ffe15a 26%, transparent);
+  --caret-color: #ff4056;
+
+  --interactive-normal: #0a1118;
+  --interactive-hover: #101a22;
+  --interactive-accent: #b52236;
+  --interactive-accent-hover: #d72f46;
+
+  --color-red: #ff4056;
+  --color-yellow: #ffe15a;
+  --color-cyan: #68e4ed;
+  --color-blue: #68e4ed;
+  --color-green: #68e4ed;
+  --color-orange: #ff8b55;
+  --color-purple: #c37cff;
+  --color-pink: #ff5fa2;
+
+  --font-interface-theme: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  --font-text-theme: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  --font-monospace-theme: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+
+  --radius-s: 2px;
+  --radius-m: 3px;
+  --radius-l: 4px;
+  --input-radius: 2px;
+  --button-radius: 2px;
+  --tab-radius-active: 2px;
+  --checkbox-radius: 1px;
+  --toggle-radius: 2px;
+  --modal-radius: 3px;
+  --menu-radius: 3px;
+  --prompt-radius: 3px;
+}
+
+/* App chrome: quiet surfaces with rails, not cards. */
+.workspace,
+.workspace-split.mod-root,
+.workspace-leaf,
+.workspace-tab-container,
+.workspace-tabs {
+  background: var(--background-primary);
+}
+
+.titlebar,
+.workspace-ribbon,
+.side-dock-ribbon {
+  background: #05080c;
+}
+
+.workspace-ribbon {
+  border-right: 1px solid #172128;
+}
+
+.workspace-tab-header-container {
+  min-height: 40px;
+  padding: 4px 8px 0;
+  border-bottom: 1px solid #172128;
+  background: #05080c;
+}
+
+.workspace-tab-header-container-inner {
+  gap: 5px;
+}
+
+.workspace-tab-header {
+  margin: 0;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+  transition: transform 120ms ease, color 120ms ease, background-color 120ms ease;
+}
+
+.workspace-tab-header:hover {
+  color: var(--text-normal);
+  background: color-mix(in oklch, #68e4ed 6%, transparent);
+  transform: translateY(-1px);
+}
+
+.workspace-tab-header.is-active {
+  color: #eaf2f4;
+  background: linear-gradient(180deg, transparent 25%, color-mix(in oklch, #68e4ed 9%, transparent));
+  box-shadow: inset 0 -2px 0 #68e4ed;
+}
+
+.workspace-tab-header.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: #ff4056;
+  transform: skewY(-22deg);
+}
+
+.workspace-tab-header-inner-title {
+  font-size: 11px;
+  letter-spacing: .025em;
+}
+
+/* Sidebars and file explorer: active state is a targeting rail, not a filled box. */
+.nav-folder-title,
+.nav-file-title,
+.tree-item-self {
+  border-radius: 0;
+  border-left: 2px solid transparent;
+  padding-block: 4px;
+}
+
+.nav-folder-title:hover,
+.nav-file-title:hover,
+.tree-item-self:hover {
+  background: color-mix(in oklch, #68e4ed 6%, transparent);
+  border-left-color: #334149;
+}
+
+.nav-file-title.is-active,
+.tree-item-self.is-active {
+  background: linear-gradient(90deg, color-mix(in oklch, #68e4ed 10%, transparent), transparent 72%);
+  border-left-color: #68e4ed;
+  color: #eaf2f4;
+}
+
+.nav-folder-title-content,
+.nav-file-title-content {
+  font-size: 11px;
+}
+
+/* Inputs and settings use a bottom telemetry rail instead of full outlines. */
+input[type="text"],
+input[type="search"],
+textarea,
+.dropdown,
+.search-input-container input {
+  border: 0;
+  border-bottom: 1px solid #334149;
+  border-radius: 0;
+  background: #080d13;
+  box-shadow: none;
+}
+
+input[type="text"]:focus,
+input[type="search"]:focus,
+textarea:focus,
+.dropdown:focus,
+.search-input-container input:focus {
+  border-bottom-color: #68e4ed;
+  box-shadow: 0 1px 0 color-mix(in oklch, #68e4ed 40%, transparent);
+}
+
+.setting-item {
+  border-top-color: #172128;
+  padding-block: 13px;
+}
+
+button:not(.clickable-icon) {
+  border: 0;
+  border-left: 2px solid #334149;
+  border-radius: 0;
+  background: #0a1118;
+  box-shadow: none;
+}
+
+button:not(.clickable-icon):hover {
+  border-left-color: #68e4ed;
+  background: color-mix(in oklch, #68e4ed 9%, #0a1118);
+}
+
+.mod-cta {
+  border-left-color: #ff4056;
+}
+
+/* Editor typography. */
+.markdown-source-view,
+.markdown-reading-view {
+  --file-line-width: 820px;
+  line-height: 1.62;
+}
+
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3,
+.HyperMD-header-1,
+.HyperMD-header-2,
+.HyperMD-header-3 {
+  font-family: "JetBrains Mono", monospace;
+  letter-spacing: .02em;
+}
+
+.markdown-rendered h1,
+.HyperMD-header-1 {
+  color: #eaf2f4;
+  border-bottom: 1px solid #ff4056;
+  padding-bottom: .28em;
+}
+
+.markdown-rendered h2,
+.HyperMD-header-2 {
+  color: #68e4ed;
+}
+
+.markdown-rendered h3,
+.HyperMD-header-3 {
+  color: #ffe15a;
+}
+
+.markdown-rendered h2::before,
+.markdown-rendered h3::before {
+  content: "// ";
+  color: #ff4056;
+  opacity: .72;
+}
+
+.markdown-rendered code,
+.cm-inline-code {
+  color: #68e4ed;
+  background: #0b1219;
+  border-radius: 2px;
+}
+
+.markdown-rendered pre,
+.HyperMD-codeblock {
+  background: #05090d;
+}
+
+.markdown-rendered pre {
+  border-left: 2px solid #ff4056;
+  border-radius: 0;
+}
+
+blockquote {
+  border-left: 2px solid #68e4ed;
+  background: linear-gradient(90deg, color-mix(in oklch, #68e4ed 7%, transparent), transparent 60%);
+}
+
+.callout {
+  border: 0;
+  border-left: 2px solid var(--callout-color);
+  border-radius: 0;
+  background: color-mix(in oklch, rgb(var(--callout-color)) 7%, transparent);
+}
+
+/* Decorative HR works in both Reading View and Live Preview. */
+.markdown-rendered hr,
+.cm-line.hr hr {
+  height: 9px;
+  border: 0;
+  background:
+    radial-gradient(circle at 2px 50%, #ff4056 0 1.5px, transparent 1.7px) 0 0 / 18px 9px repeat-x,
+    linear-gradient(90deg, transparent, #334149 8%, #68e4ed 48%, #334149 88%, transparent) center / 100% 1px no-repeat;
+  opacity: .78;
+}
+
+/* Checkboxes: tiny cyberdeck indicators. */
+input[type="checkbox"] {
+  border-radius: 1px;
+  border-color: #53636a;
+  background: #05080c;
+}
+
+input[type="checkbox"]:checked {
+  border-color: #68e4ed;
+  background: #68e4ed;
+}
+
+/* Scrollbars remain thin and quiet until interaction. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #26343b;
+  border: 2px solid #070a0f;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #68e4ed;
+}
+
+/* Graph / Canvas accents through supported theme variables. */
+.graph-view.color-fill { color: #26343b; }
+.graph-view.color-fill-highlight { color: #68e4ed; }
+.graph-view.color-line { color: #334149; }
+.graph-view.color-line-highlight { color: #ff4056; }
+.graph-view.color-text { color: #9caab0; }
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* ---- end: the tab bar and the window buttons ---- */

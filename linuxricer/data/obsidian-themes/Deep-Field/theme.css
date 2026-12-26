@@ -1,0 +1,2837 @@
+/* ==========================================================================
+   DEEP FIELD  ::  a spacefaring instrument theme for Obsidian
+   NASA-punk: bone-white readouts on hull grey, instrument gold, hairline
+   rules, bracket corners and rails. The chrome is a console, not a stack of
+   floating cards: panes sit flush, separated by 1px, and the active viewport
+   is marked by brackets rather than by a shadow.
+   --------------------------------------------------------------------------
+   Structure
+     01  Fonts and global non-color tokens
+     02  Raw palette (dark)  ::  NIGHT SIDE
+     03  Raw palette (light) ::  DAY SIDE
+     04  Semantic mapping (shared)
+     05  Window chrome: hull, ribbon, status bar, brackets, scrollbars
+     06  Tabs and workspace: docking slots
+     07  Navigation: manifest lists, folder rules, tick markers
+     08  Search and quick switcher
+     09  Editor typography: headings, inline title, text formatting
+     10  Links, tags, footnotes
+     11  Lists, blockquotes, rules, tables
+     12  Code: inline, blocks, syntax
+     13  Callouts
+     14  Properties / frontmatter, embeds, file header
+     15  Modals, menus, suggestions, settings, notices, tooltips
+     16  Form controls: buttons, inputs, toggles, sliders, checkboxes
+     17  Core plugins: graph, canvas, outgoing links, bookmarks
+     18  Community plugins: Dataview, Mermaid, charts, Tasks
+     19  Opt-in cssclasses
+     20  Motion, focus, print
+     21  Light mode legibility overrides
+
+   No remote assets are loaded and no images are used: the starfield and the
+   planet limb are layered CSS gradients. Nothing here reproduces protected
+   artwork, marks or names from any franchise.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+   ========================================================================== */
+
+body {
+  /* Condensed technical grotesk for the console, neutral sans for prose,
+     mono for anything that reads as telemetry. Local faces only. */
+  --font-interface-theme: "Barlow Semi Condensed", "Archivo Narrow",
+    "IBM Plex Sans Condensed", "Roboto Condensed", "Inter", system-ui, sans-serif;
+  --font-text-theme: "Inter", "IBM Plex Sans", "Archivo", "Segoe UI",
+    system-ui, -apple-system, sans-serif;
+  --font-monospace-theme: "IBM Plex Mono", "Space Mono", "JetBrains Mono",
+    "SFMono-Regular", ui-monospace, monospace;
+
+  --font-text-size: 16px;
+  --line-height-normal: 1.62;
+  --line-height-tight: 1.25;
+
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 17px;
+
+  --bold-weight: 700;
+  --bold-modifier: 200;
+
+  /* Instrument geometry, machined not raw: everything the hand touches is
+     rounded, the hull lines stay straight. --sf-round scales all of it. */
+  --sf-round: 1;
+  --radius-s: calc(6px * var(--sf-round));
+  --radius-m: calc(9px * var(--sf-round));
+  --radius-l: calc(13px * var(--sf-round));
+  --radius-xl: calc(18px * var(--sf-round));
+  --sf-radius-pill: calc(999px * var(--sf-round));
+
+  /* Console primitives */
+  --sf-hair: 1px;              /* every separator in the app */
+  --sf-rail: 2px;              /* accent bars on active elements */
+  --sf-bracket: 22px;          /* arm length of viewport corner brackets */
+  --sf-bracket-curve: 12px;    /* radius of the bracket elbow */
+  --sf-gutter: 14px;
+  --sf-pane-radius: var(--radius-l);
+  --sf-pane-gap: 0px;          /* panes sit flush; separation is the hairline */
+
+  --border-width: 1px;
+  --divider-width: 1px;
+  --divider-width-hover: 2px;
+
+  --input-height: 30px;
+  --input-radius: var(--radius-m);
+  --input-border-width: 1px;
+  --input-font-weight: 500;
+
+  --button-radius: var(--radius-m);
+  --modal-radius: var(--radius-xl);
+  --pill-radius: var(--sf-radius-pill);
+  --tag-radius: var(--sf-radius-pill);
+  --checkbox-radius: var(--radius-s);
+  --toggle-radius: var(--sf-radius-pill);
+  --code-radius: var(--radius-m);
+  --callout-radius: var(--radius-m);
+  --tab-radius: calc(10px * var(--sf-round));
+  --tab-radius-active: calc(10px * var(--sf-round));
+  --tab-curve: 6px;
+  --swatch-radius: var(--radius-s);
+  --slider-thumb-radius: var(--sf-radius-pill);
+  --thumbnail-radius: var(--radius-m);
+  --prompt-border-width: 1px;
+
+  --header-height: 38px;
+  --file-line-width: 760px;
+  --file-margins: 30px 28px 40px 28px;
+  --file-header-font-size: var(--font-ui-small);
+  --file-header-font-weight: 600;
+  --file-header-justify: flex-start;
+  --file-header-border: var(--sf-hair) solid var(--sf-line);
+
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-weight: 500;
+  --nav-item-weight-hover: 600;
+  --nav-item-weight-active: 700;
+  --nav-item-padding: 4px 10px 4px 18px;
+  --nav-item-children-padding-left: 12px;
+  --nav-item-children-margin-left: 13px;
+  --nav-indentation-guide-width: 1px;
+  --nav-heading-weight: 700;
+  --nav-heading-weight-hover: 700;
+
+  --indentation-guide-width: 1px;
+  --indentation-guide-width-active: 1px;
+
+  --icon-size: 16px;
+  --icon-stroke: 1.6px;
+  --icon-opacity: 0.8;
+  --icon-opacity-hover: 1;
+  --icon-opacity-active: 1;
+
+  --scrollbar-thumb-bg: rgba(var(--sf-gold-rgb), 0.22);
+  --scrollbar-active-thumb-bg: rgba(var(--sf-gold-rgb), 0.6);
+  --scrollbar-bg: transparent;
+
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 600;
+  --tab-outline-width: 0px;
+  --tab-divider-color: var(--sf-line);
+  --tab-width: 190px;
+  --tab-max-width: 300px;
+
+  --table-border-width: 1px;
+  --table-header-font-weight: 700;
+  --table-column-first-border-width: 1px;
+  --table-column-last-border-width: 1px;
+  --table-row-last-border-width: 1px;
+
+  --list-indent: 1.6em;
+  --list-spacing: 0.12em;
+
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.55;
+  --callout-padding: 12px 16px 12px 16px;
+  --callout-title-padding: 0;
+  --callout-title-size: 0.92em;
+  --callout-title-weight: 700;
+  --callout-content-padding: 0;
+  --callout-content-background: transparent;
+  --callout-blend-mode: normal;
+
+  --embed-padding: 0 0 0 14px;
+  --embed-font-style: inherit;
+  --embed-text-style: inherit;
+
+  --blockquote-border-thickness: 2px;
+  --blockquote-font-style: normal;
+
+  --hr-thickness: 1px;
+  --footnote-size: 0.85em;
+
+  --metadata-padding: 6px 0 12px 0;
+  --metadata-property-padding: 2px 0;
+  --metadata-label-font-size: var(--font-ui-smaller);
+  --metadata-label-font-weight: 600;
+  --metadata-label-width: 10em;
+  --metadata-input-height: 22px;
+  --metadata-input-font-size: var(--font-ui-small);
+
+  --prompt-width: 700px;
+  --modal-width: 90vw;
+  --modal-max-width: 1080px;
+
+  --graph-controls-width: 220px;
+
+  /* Theme-private knobs. Override in a snippet to retune. */
+  --sf-glow-strength: 0.45;
+  --sf-tracking-ui: 0.1em;
+  --sf-tracking-display: 0.16em;
+}
+
+
+/* ==========================================================================
+   02  RAW PALETTE (DARK)  ::  NIGHT SIDE
+   Built on five colours: #F4F5F7 bone, #D7A64B gold, #E06236 flare,
+   #C72138 signal, #304C7A navy. Navy is the structural hue, so the hull is a
+   darkened navy rather than a neutral grey; gold is the accent; flare and
+   signal escalate; a lifted navy tint carries links.
+   ========================================================================== */
+
+.theme-dark {
+  --sf-void: #0A101A;      /* outside the hull */
+  --sf-night: #0E1626;     /* sidebars */
+  --sf-panel: #142033;
+  --sf-panel-alt: #18263C;
+  --sf-elevated: #1E2E48;
+  --sf-line: #2A3C5C;
+  --sf-line-hot: #3D5580;
+
+  --sf-navy: #304C7A;      /* the structural blue, straight from the palette */
+  --sf-gold: #D7A64B;      /* the accent */
+  --sf-gold-hot: #E9C179;
+  --sf-gold-deep: #9A7526;
+  --sf-gold-rgb: 215, 166, 75;
+
+  --sf-azure: #8AA9D6;     /* navy lifted for type and links */
+  --sf-azure-deep: #5C7FB5;
+  --sf-azure-rgb: 138, 169, 214;
+
+  --sf-flare: #E06236;     /* palette orange */
+  --sf-flare-rgb: 224, 98, 54;
+  --sf-rust: #B4552E;
+
+  --sf-signal: #E2455A;    /* palette red, lifted for legibility on the hull */
+  --sf-signal-rgb: 226, 69, 90;
+  --sf-signal-pure: #C72138;
+
+  --sf-violet: #9298CC;
+  --sf-indigo: var(--sf-navy);
+  --sf-verdant: #74B085;
+  --sf-red: var(--sf-signal);
+  --sf-red-rgb: var(--sf-signal-rgb);
+  --sf-cobalt: #6E90C8;
+
+  --sf-text: #F4F5F7;      /* palette bone */
+  --sf-text-dim: #B6BECC;
+  --sf-text-faint: #7C8698;
+
+  color-scheme: dark;
+
+  --color-base-00: var(--sf-void);
+  --color-base-05: var(--sf-night);
+  --color-base-10: var(--sf-panel);
+  --color-base-20: var(--sf-panel-alt);
+  --color-base-25: var(--sf-elevated);
+  --color-base-30: var(--sf-line);
+  --color-base-35: var(--sf-line-hot);
+  --color-base-40: #4A628C;
+  --color-base-50: var(--sf-text-faint);
+  --color-base-60: #94A0B4;
+  --color-base-70: var(--sf-text-dim);
+  --color-base-100: var(--sf-text);
+
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  --color-red: var(--sf-signal);
+  --color-red-rgb: var(--sf-signal-rgb);
+  --color-orange: var(--sf-flare);
+  --color-orange-rgb: var(--sf-flare-rgb);
+  --color-yellow: var(--sf-gold);
+  --color-yellow-rgb: var(--sf-gold-rgb);
+  --color-green: var(--sf-verdant);
+  --color-green-rgb: 116, 176, 133;
+  --color-cyan: var(--sf-azure);
+  --color-cyan-rgb: var(--sf-azure-rgb);
+  --color-blue: var(--sf-cobalt);
+  --color-blue-rgb: 110, 144, 200;
+  --color-purple: var(--sf-violet);
+  --color-purple-rgb: 146, 152, 204;
+  --color-pink: var(--sf-flare);
+  --color-pink-rgb: var(--sf-flare-rgb);
+
+  /* Accent (HSL of #D7A64B). Obsidian derives hover and focus tints here. */
+  --accent-h: 39;
+  --accent-s: 64%;
+  --accent-l: 57%;
+
+  --background-primary: var(--sf-void);
+  --background-primary-alt: var(--sf-night);
+  --background-secondary: var(--sf-night);
+  --background-secondary-alt: var(--sf-panel);
+
+  --background-modifier-hover: rgba(var(--sf-azure-rgb), 0.08);
+  --background-modifier-active-hover: rgba(var(--sf-gold-rgb), 0.16);
+  --background-modifier-border: var(--sf-line);
+  --background-modifier-border-hover: var(--sf-line-hot);
+  --background-modifier-border-focus: var(--sf-gold);
+  --background-modifier-error-rgb: var(--sf-signal-rgb);
+  --background-modifier-error: rgba(var(--sf-signal-rgb), 0.2);
+  --background-modifier-error-hover: rgba(var(--sf-signal-rgb), 0.3);
+  --background-modifier-success-rgb: 116, 176, 133;
+  --background-modifier-success: rgba(116, 176, 133, 0.18);
+  --background-modifier-message: rgba(0, 0, 0, 0.85);
+  --background-modifier-form-field: var(--sf-panel);
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.68);
+  --background-modifier-cover: rgba(6, 10, 18, 0.8);
+
+  --text-normal: var(--sf-text);
+  --text-muted: var(--sf-text-dim);
+  --text-faint: var(--sf-text-faint);
+  --text-on-accent: #17110A;
+  --text-on-accent-inverted: #17110A;
+  --text-error: var(--sf-signal);
+  --text-warning: var(--sf-flare);
+  --text-success: var(--sf-verdant);
+  --text-accent: var(--sf-gold);
+  --text-accent-hover: var(--sf-gold-hot);
+  --text-selection: rgba(var(--sf-azure-rgb), 0.22);
+  --text-highlight-bg: rgba(var(--sf-gold-rgb), 0.28);
+  --text-highlight-bg-active: rgba(var(--sf-flare-rgb), 0.36);
+  --text-blockquote: var(--sf-text-dim);
+
+  --interactive-normal: var(--sf-panel);
+  --interactive-hover: var(--sf-elevated);
+  --interactive-accent: var(--sf-gold);
+  --interactive-accent-hover: var(--sf-gold-hot);
+
+  --shadow-s: 0 1px 0 rgba(0, 0, 0, 0.45);
+  --shadow-l: 0 10px 30px rgba(0, 0, 0, 0.55);
+
+  --sf-glow-gold: 0 0 calc(14px * var(--sf-glow-strength))
+    rgba(var(--sf-gold-rgb), 0.45);
+  --sf-glow-azure: 0 0 calc(14px * var(--sf-glow-strength))
+    rgba(var(--sf-azure-rgb), 0.4);
+
+  --sf-star: rgba(244, 245, 247, 0.3);
+  --sf-star-bright: rgba(var(--sf-azure-rgb), 0.45);
+  --sf-limb: rgba(48, 76, 122, 0.45);
+  --sf-texture: rgba(var(--sf-azure-rgb), 0.035);
+  --sf-vignette: rgba(0, 0, 0, 0.45);
+}
+
+
+/* ==========================================================================
+   03  RAW PALETTE (LIGHT)  ::  DAY SIDE
+   Warm sand surfaces, navy ink. The page is #FFFBF3 and every surface behind
+   it steps down through the cream ramp; #F4F5F7 is kept as the one cool
+   white, used for data entry fields so they read as glass against the sand.
+   Navy carries type and links, gold and flare are fills and rails, signal red
+   is reserved for anything wrong.
+   ========================================================================== */
+
+.theme-light {
+  --sf-white: #F4F5F7;     /* the cool white, used sparingly */
+
+  --sf-void: #FFF0CF;      /* sidebars: deepest sand */
+  --sf-night: #FFF4DB;
+  --sf-panel: #FFFBF3;     /* the page */
+  --sf-panel-alt: #FFF7E7;
+  --sf-elevated: #FFECC3;
+  --sf-line: #E5D4AE;
+  --sf-line-hot: #BFA576;
+
+  --sf-navy: #304C7A;
+  --sf-gold: #D7A64B;      /* fill and rail only */
+  --sf-gold-hot: #E9C179;
+  --sf-gold-rule: #A87D1E;
+  --sf-gold-deep: #6B4F0E; /* the only gold set as type */
+  --sf-gold-rgb: 215, 166, 75;
+
+  --sf-azure: #304C7A;     /* links: the palette navy, unmodified */
+  --sf-azure-deep: #22375A;
+  --sf-azure-rgb: 48, 76, 122;
+
+  --sf-flare: #E06236;
+  --sf-flare-rgb: 224, 98, 54;
+  --sf-rust: #A8421B;      /* flare darkened for type */
+
+  --sf-signal: #C72138;    /* palette red, legible as type on the page */
+  --sf-signal-rgb: 199, 33, 56;
+  --sf-signal-pure: #C72138;
+
+  --sf-violet: #4B4E93;
+  --sf-indigo: var(--sf-navy);
+  --sf-verdant: #2F6B45;
+  --sf-red: var(--sf-signal);
+  --sf-red-rgb: var(--sf-signal-rgb);
+  --sf-cobalt: #24518F;
+
+  --sf-text: #23252E;      /* navy ink, warmed a touch for the sand */
+  --sf-text-dim: #55524F;
+  --sf-text-faint: #7A7266;
+
+  color-scheme: light;
+
+  --color-base-00: var(--sf-panel);
+  --color-base-05: var(--sf-night);
+  --color-base-10: var(--sf-void);
+  --color-base-20: var(--sf-panel-alt);
+  --color-base-25: var(--sf-elevated);
+  --color-base-30: var(--sf-line);
+  --color-base-35: var(--sf-line-hot);
+  --color-base-40: #A2AAB8;
+  --color-base-50: var(--sf-text-faint);
+  --color-base-60: #5C6678;
+  --color-base-70: var(--sf-text-dim);
+  --color-base-100: var(--sf-text);
+
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+
+  --color-red: var(--sf-signal);
+  --color-red-rgb: var(--sf-signal-rgb);
+  --color-orange: var(--sf-rust);
+  --color-orange-rgb: 168, 66, 27;
+  --color-yellow: var(--sf-gold-deep);
+  --color-yellow-rgb: 107, 79, 14;
+  --color-green: var(--sf-verdant);
+  --color-green-rgb: 47, 107, 69;
+  --color-cyan: var(--sf-azure);
+  --color-cyan-rgb: var(--sf-azure-rgb);
+  --color-blue: var(--sf-cobalt);
+  --color-blue-rgb: 36, 81, 143;
+  --color-purple: var(--sf-violet);
+  --color-purple-rgb: 75, 78, 147;
+  --color-pink: var(--sf-signal);
+  --color-pink-rgb: var(--sf-signal-rgb);
+
+  --accent-h: 39;
+  --accent-s: 64%;
+  --accent-l: 44%;
+
+  --background-primary: var(--sf-panel);
+  --background-primary-alt: var(--sf-night);
+  --background-secondary: var(--sf-void);
+  --background-secondary-alt: var(--sf-panel-alt);
+
+  --background-modifier-hover: rgba(122, 92, 36, 0.09);
+  --background-modifier-active-hover: rgba(var(--sf-gold-rgb), 0.34);
+  --background-modifier-border: var(--sf-line);
+  --background-modifier-border-hover: var(--sf-line-hot);
+  --background-modifier-border-focus: var(--sf-navy);
+  --background-modifier-error-rgb: var(--sf-signal-rgb);
+  --background-modifier-error: rgba(var(--sf-signal-rgb), 0.14);
+  --background-modifier-error-hover: rgba(var(--sf-signal-rgb), 0.24);
+  --background-modifier-success-rgb: 47, 107, 69;
+  --background-modifier-success: rgba(47, 107, 69, 0.16);
+  --background-modifier-message: rgba(35, 37, 46, 0.92);
+  --background-modifier-form-field: var(--sf-white);
+  --background-modifier-box-shadow: rgba(90, 70, 35, 0.16);
+  --background-modifier-cover: rgba(255, 240, 207, 0.86);
+
+  --text-normal: var(--sf-text);
+  --text-muted: var(--sf-text-dim);
+  --text-faint: var(--sf-text-faint);
+  --text-on-accent: #1B1305;
+  --text-on-accent-inverted: #1B1305;
+  --text-error: var(--sf-signal);
+  --text-warning: var(--sf-rust);
+  --text-success: var(--sf-verdant);
+  --text-accent: var(--sf-gold-deep);
+  --text-accent-hover: var(--sf-rust);
+  --text-selection: rgba(var(--sf-azure-rgb), 0.2);
+  --text-highlight-bg: rgba(var(--sf-gold-rgb), 0.5);
+  --text-highlight-bg-active: rgba(var(--sf-flare-rgb), 0.35);
+  --text-blockquote: var(--sf-text-dim);
+
+  --interactive-normal: var(--sf-panel-alt);
+  --interactive-hover: var(--sf-elevated);
+  --interactive-accent: var(--sf-gold);
+  --interactive-accent-hover: var(--sf-gold-hot);
+
+  --shadow-s: 0 1px 0 rgba(90, 70, 35, 0.1);
+  --shadow-l: 0 10px 28px rgba(90, 70, 35, 0.14);
+
+  --sf-glow-gold: 0 0 0 1px rgba(168, 125, 30, 0.4);
+  --sf-glow-azure: 0 0 0 1px rgba(48, 76, 122, 0.35);
+
+  --sf-star: rgba(122, 92, 36, 0.13);
+  --sf-star-bright: rgba(48, 76, 122, 0.16);
+  --sf-limb: rgba(215, 166, 75, 0.16);
+  --sf-texture: rgba(215, 166, 75, 0.06);
+  --sf-vignette: rgba(120, 95, 45, 0.07);
+}
+
+
+/* ==========================================================================
+   04  SEMANTIC MAPPING (SHARED)
+   ========================================================================== */
+
+body {
+  --divider-color: var(--sf-line);
+  --divider-color-hover: var(--sf-gold);
+
+  --icon-color: var(--text-muted);
+  --icon-color-hover: var(--sf-gold);
+  --icon-color-active: var(--sf-gold);
+  --icon-color-focused: var(--sf-azure);
+
+  --link-color: var(--sf-azure);
+  --link-color-hover: var(--sf-gold);
+  --link-decoration: none;
+  --link-decoration-hover: underline;
+  --link-decoration-thickness: 1px;
+  --link-external-color: var(--sf-flare);
+  --link-external-color-hover: var(--sf-gold);
+  --link-external-decoration: none;
+  --link-external-decoration-hover: underline;
+  --link-unresolved-color: var(--sf-signal);
+  --link-unresolved-opacity: 0.65;
+  --link-unresolved-decoration-style: dashed;
+  --link-unresolved-decoration-color: rgba(var(--sf-signal-rgb), 0.5);
+  --link-unresolved-filter: none;
+
+  --bold-color: var(--sf-gold);
+  --italic-color: var(--sf-azure);
+
+  --blockquote-border-color: var(--sf-gold);
+  --blockquote-background-color: transparent;
+  --blockquote-color: var(--text-blockquote);
+
+  --hr-color: var(--sf-line);
+
+  --list-marker-color: var(--sf-gold);
+  --list-marker-color-hover: var(--sf-gold-hot);
+  --list-marker-color-collapsed: var(--sf-signal);
+
+  --checkbox-color: var(--sf-gold);
+  --checkbox-color-hover: var(--sf-gold-hot);
+  --checkbox-border-color: var(--sf-line-hot);
+  --checkbox-border-color-hover: var(--sf-gold);
+  --checkbox-marker-color: #17110A;
+
+  --nav-item-color: var(--text-muted);
+  --nav-item-color-hover: var(--text-normal);
+  --nav-item-color-active: var(--sf-gold);
+  --nav-item-color-selected: var(--sf-gold);
+  --nav-item-background-hover: var(--background-modifier-hover);
+  --nav-item-background-active: rgba(var(--sf-gold-rgb), 0.12);
+  --nav-item-background-selected: rgba(var(--sf-gold-rgb), 0.12);
+  --nav-heading-color: var(--text-faint);
+  --nav-heading-color-hover: var(--sf-azure);
+  --nav-indentation-guide-color: var(--sf-line);
+  --nav-collapse-icon-color: var(--text-faint);
+  --nav-collapse-icon-color-collapsed: var(--sf-azure);
+
+  --indentation-guide-color: var(--sf-line);
+  --indentation-guide-color-active: var(--sf-gold);
+
+  --table-border-color: var(--sf-line);
+  --table-header-background: var(--sf-panel);
+  --table-header-background-hover: var(--sf-elevated);
+  --table-header-border-color: var(--sf-line-hot);
+  --table-header-color: var(--sf-gold);
+  --table-row-background-hover: rgba(var(--sf-azure-rgb), 0.06);
+  --table-row-alt-background: rgba(var(--mono-rgb-100), 0.02);
+  --table-selection: rgba(var(--sf-gold-rgb), 0.16);
+  --table-cell-vertical-alignment: top;
+
+  --tag-color: var(--sf-azure);
+  --tag-color-hover: #17110A;
+  --tag-background: rgba(var(--sf-azure-rgb), 0.1);
+  --tag-background-hover: var(--sf-azure);
+  --tag-border-color: rgba(var(--sf-azure-rgb), 0.55);
+  --tag-border-color-hover: var(--sf-azure);
+  --tag-border-width: 1px;
+  --tag-decoration: none;
+  --tag-decoration-hover: none;
+  --tag-padding-x: 0.55em;
+  --tag-padding-y: 0.18em;
+  --tag-weight: 600;
+  --tag-size: 0.82em;
+
+  --pill-color: var(--sf-azure);
+  --pill-color-hover: #17110A;
+  --pill-background: rgba(var(--sf-azure-rgb), 0.1);
+  --pill-background-hover: var(--sf-azure);
+  --pill-border-color: rgba(var(--sf-azure-rgb), 0.5);
+  --pill-border-color-hover: var(--sf-azure);
+  --pill-weight: 600;
+
+  --code-background: var(--sf-panel);
+  --code-normal: var(--text-normal);
+  --code-comment: var(--sf-text-faint);
+  --code-function: var(--sf-gold);
+  --code-important: var(--sf-signal);
+  --code-keyword: var(--sf-signal);
+  --code-operator: var(--sf-azure);
+  --code-property: var(--sf-azure);
+  --code-punctuation: var(--text-muted);
+  --code-string: var(--sf-verdant);
+  --code-tag: var(--sf-violet);
+  --code-value: var(--sf-flare);
+  --code-size: 0.88em;
+  --code-white-space: pre-wrap;
+
+  --embed-background: transparent;
+  --embed-border-left: 2px solid var(--sf-violet);
+  --embed-block-shadow-size: 0px;
+
+  --metadata-background: transparent;
+  --metadata-divider-color: var(--sf-line);
+  --metadata-label-color: var(--sf-azure);
+  --metadata-input-background: transparent;
+  --metadata-input-background-hover: var(--background-modifier-hover);
+  --metadata-input-background-active: rgba(var(--sf-gold-rgb), 0.1);
+  --metadata-input-border-color: transparent;
+  --metadata-property-background: transparent;
+  --metadata-property-background-hover: var(--background-modifier-hover);
+  --metadata-property-background-active: rgba(var(--sf-gold-rgb), 0.08);
+
+  --titlebar-background: var(--sf-night);
+  --titlebar-background-focused: var(--sf-panel);
+  --titlebar-border-width: 1px;
+  --titlebar-border-color: var(--sf-line);
+  --titlebar-text-color: var(--text-faint);
+  --titlebar-text-color-focused: var(--sf-gold);
+  --titlebar-text-color-highlighted: var(--sf-gold-hot);
+  --titlebar-text-weight: 700;
+
+  --ribbon-background: var(--sf-night);
+  --ribbon-background-collapsed: var(--sf-void);
+  --ribbon-width: 44px;
+  --ribbon-padding: var(--size-4-2) var(--size-4-1) var(--size-4-3);
+
+  --status-bar-background: var(--sf-night);
+  --status-bar-border-color: var(--sf-line);
+  --status-bar-border-width: 0px;
+  --status-bar-font-size: var(--font-ui-smaller);
+  --status-bar-text-color: var(--text-muted);
+
+  --tab-background-active: var(--background-primary);
+  --tab-container-background: var(--sf-night);
+  --tab-outline-color: var(--sf-line);
+  --tab-text-color: var(--text-faint);
+  --tab-text-color-active: var(--text-muted);
+  --tab-text-color-focused: var(--text-muted);
+  --tab-text-color-focused-active: var(--sf-gold);
+  --tab-text-color-focused-highlighted: var(--sf-azure);
+  --tab-text-color-focused-active-current: var(--sf-gold);
+
+  --modal-background: var(--sf-night);
+  --modal-border-width: 1px;
+  --modal-border-color: var(--sf-line-hot);
+
+  --prompt-border-color: var(--sf-line-hot);
+
+  --toggle-thumb-color: var(--sf-text);
+  --toggle-border-width: 1px;
+
+  --slider-track-background: var(--sf-line);
+  --slider-thumb-border-color: var(--sf-gold);
+  --slider-thumb-border-width: 2px;
+
+  --graph-line: rgba(var(--sf-azure-rgb), 0.35);
+  --graph-node: var(--sf-text);
+  --graph-node-focused: var(--sf-gold);
+  --graph-node-tag: var(--sf-signal);
+  --graph-node-attachment: var(--sf-violet);
+  --graph-node-unresolved: var(--sf-text-faint);
+  --graph-text: var(--sf-text);
+
+  --canvas-background: var(--sf-void);
+  --canvas-card-label-color: var(--sf-gold);
+  --canvas-dot-pattern: var(--sf-line);
+  --canvas-color-1: var(--sf-red-rgb);
+  --canvas-color-2: 255, 138, 31;
+  --canvas-color-3: var(--sf-gold-rgb);
+  --canvas-color-4: 156, 255, 46;
+  --canvas-color-5: var(--sf-azure-rgb);
+  --canvas-color-6: 177, 78, 255;
+
+  --input-focus-border-color: var(--sf-gold);
+  --input-focus-outline: 1px solid var(--sf-gold);
+  --input-unfocused-border-color: var(--sf-line);
+  --input-hover-border-color: var(--sf-line-hot);
+  --input-disabled-border-color: transparent;
+}
+
+
+/* ==========================================================================
+   05  WINDOW CHROME: HULL, RIBBON, STATUS BAR, BRACKETS, SCROLLBARS
+   The console model: panes are flush, every separation is a single hairline,
+   and the accent appears only as a rail or a bracket. Nothing floats.
+   ========================================================================== */
+
+/* Deep field backdrop: four star layers on a tiled grid plus a planet limb
+   rising from the bottom edge. Gradients only, fixed so it does not scroll. */
+.app-container {
+  background-color: var(--background-primary);
+  background-image:
+    radial-gradient(1px 1px at 34px 46px, var(--sf-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 178px 124px, var(--sf-star) 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 246px 58px, var(--sf-star-bright) 50%, transparent 51%),
+    radial-gradient(1px 1px at 92px 208px, var(--sf-star) 50%, transparent 51%),
+    radial-gradient(150% 62% at 50% 122%, var(--sf-limb) 0%, transparent 62%);
+  background-size:
+    290px 260px, 290px 260px, 430px 380px, 190px 240px, 100% 100%;
+  background-attachment: fixed;
+}
+
+/* Titlebar reads as a hull label */
+.titlebar {
+  border-bottom: var(--sf-hair) solid var(--sf-line);
+}
+
+.titlebar-inner {
+  text-transform: uppercase;
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  letter-spacing: var(--sf-tracking-ui);
+}
+
+.titlebar-button:hover {
+  background-color: rgba(var(--sf-gold-rgb), 0.14);
+  color: var(--sf-gold);
+}
+
+.titlebar-button.mod-close:hover {
+  background-color: var(--sf-rust);
+  color: #FFFFFF;
+}
+
+/* Ribbon: a bay of switches down the port side. The active tool lights an
+   gold rail along the outer edge of the whole ribbon, not a pill. */
+.workspace-ribbon {
+  border-right: var(--sf-hair) solid var(--sf-line);
+  background-color: var(--background-secondary);
+}
+
+.workspace-ribbon.mod-left.is-collapsed {
+  border-right: var(--sf-hair) solid var(--sf-line);
+}
+
+.side-dock-ribbon-action {
+  position: relative;
+  border-radius: var(--radius-s);
+  margin: 1px 0;
+}
+
+.side-dock-ribbon-action:hover {
+  background-color: rgba(var(--sf-azure-rgb), 0.1);
+  color: var(--sf-azure);
+}
+
+.side-dock-ribbon-action.is-active {
+  color: var(--sf-gold);
+  background-color: transparent;
+}
+
+.side-dock-ribbon-action.is-active::after {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 5px;
+  bottom: 5px;
+  width: var(--sf-rail);
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-gold);
+  box-shadow: var(--sf-glow-gold);
+}
+
+/* Status bar: telemetry readout, mono, with a live node on the left */
+.status-bar {
+  border-top: var(--sf-hair) solid var(--sf-line);
+  background-color: var(--background-secondary);
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  font-family: var(--font-monospace-theme);
+}
+
+.status-bar::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 10px 0 2px;
+  align-self: center;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-gold);
+  box-shadow: var(--sf-glow-gold);
+}
+
+.status-bar-item {
+  padding-left: 12px;
+  margin-left: 0;
+}
+
+.status-bar-item + .status-bar-item {
+  border-left: var(--sf-hair) solid var(--sf-line);
+}
+
+.status-bar-item.mod-clickable:hover {
+  color: var(--sf-gold);
+}
+
+/* Panes sit flush against each other. Separation is one hairline, never a gap
+   and never a shadow. */
+.workspace-split.mod-left-split {
+  border-right: var(--sf-hair) solid var(--sf-line);
+  background-color: var(--background-secondary);
+  background-image: linear-gradient(
+    to bottom,
+    rgba(48, 76, 122, 0.22),
+    transparent 320px
+  );
+}
+
+.workspace-split.mod-right-split {
+  border-left: var(--sf-hair) solid var(--sf-line);
+  background-color: var(--background-secondary);
+  background-image: linear-gradient(
+    to bottom,
+    rgba(48, 76, 122, 0.22),
+    transparent 320px
+  );
+}
+
+.theme-light .workspace-split.mod-left-split,
+.theme-light .workspace-split.mod-right-split {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(215, 166, 75, 0.28),
+    transparent 320px
+  );
+}
+
+.workspace-split.mod-root {
+  background-color: var(--background-primary);
+}
+
+.workspace-leaf-resize-handle {
+  background-color: transparent;
+}
+
+.workspace-leaf-resize-handle:hover,
+.workspace-leaf-resize-handle.is-dragging {
+  background-color: var(--sf-gold);
+}
+
+.workspace-leaf-content {
+  background-color: transparent;
+}
+
+.workspace-leaf-content[data-type="markdown"] {
+  background-color: transparent;
+}
+
+/* The signature: the focused pane in the root split is framed by two curved
+   corner brackets, top left and bottom right. Asymmetric on purpose, so the
+   eye reads a viewport reticle rather than a box. */
+.workspace-split.mod-root .workspace-leaf > .workspace-leaf-content {
+  position: relative;
+}
+
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::before,
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::after {
+  content: "";
+  position: absolute;
+  width: var(--sf-bracket);
+  height: var(--sf-bracket);
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.85;
+}
+
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::before {
+  top: 6px;
+  left: 6px;
+  border-top: var(--sf-rail) solid var(--sf-gold);
+  border-left: var(--sf-rail) solid var(--sf-gold);
+  border-top-left-radius: var(--sf-bracket-curve);
+}
+
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::after {
+  bottom: 6px;
+  right: 6px;
+  border-bottom: var(--sf-rail) solid var(--sf-gold);
+  border-right: var(--sf-rail) solid var(--sf-gold);
+  border-bottom-right-radius: var(--sf-bracket-curve);
+}
+
+/* Sidebar view headers carry a label rule that runs to the pane edge */
+.nav-header,
+.workspace-tab-header-container-inner {
+  border-bottom: var(--sf-hair) solid var(--sf-line);
+}
+
+.view-header {
+  border-bottom: var(--sf-hair) solid var(--sf-line);
+}
+
+.nav-buttons-container {
+  border-bottom: none;
+}
+
+.view-header-title {
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-display);
+  font-family: var(--font-interface-theme);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.workspace-leaf.mod-active .view-header-title {
+  color: var(--sf-gold);
+}
+
+/* Scrollbars: a machined slider in a hairline channel */
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  background-clip: padding-box;
+  border-radius: var(--sf-radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(var(--sf-gold-rgb), 0.55);
+}
+
+
+/* ==========================================================================
+   06  TABS AND WORKSPACE: DOCKING SLOTS
+   Tabs are bays in a rack: equal segments, hairline dividers, and the docked
+   one lit by a rail across its top edge.
+   ========================================================================== */
+
+.workspace-tab-header-container {
+  border-bottom: var(--sf-hair) solid var(--sf-line);
+  background-color: var(--background-secondary);
+}
+
+.workspace-tab-header {
+  position: relative;
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  border-right: none;
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+  overflow: hidden;
+}
+
+.workspace-tab-header-inner {
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+}
+
+.workspace-tab-header:hover .workspace-tab-header-inner {
+  background-color: rgba(var(--sf-azure-rgb), 0.07);
+}
+
+/* Docked tab: gold rail on top, panel lifted to the editor surface */
+.workspace .mod-root .workspace-tab-header.is-active {
+  background-color: var(--background-primary);
+}
+
+.workspace .mod-root .workspace-tab-header.is-active::after {
+  content: "";
+  position: absolute;
+  inset: 0 8px auto 8px;
+  height: var(--sf-rail);
+  border-radius: 0 0 var(--sf-radius-pill) var(--sf-radius-pill);
+  background: var(--sf-gold);
+  box-shadow: var(--sf-glow-gold);
+}
+
+.workspace .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  color: var(--text-normal);
+  font-weight: 700;
+}
+
+.workspace-tab-header.is-active .workspace-tab-header-inner-icon {
+  color: var(--sf-gold);
+}
+
+/* Sidebar tab strip: icons only, azure underline on the docked one */
+.workspace-split.mod-left-split .workspace-tab-header.is-active,
+.workspace-split.mod-right-split .workspace-tab-header.is-active {
+  background-color: transparent;
+}
+
+.workspace-split.mod-left-split .workspace-tab-header.is-active::after,
+.workspace-split.mod-right-split .workspace-tab-header.is-active::after {
+  background: var(--sf-gold);
+  inset: auto 10px 0 10px;
+  border-radius: var(--sf-radius-pill) var(--sf-radius-pill) 0 0;
+}
+
+.workspace-tabs.mod-stacked .workspace-tab-header {
+  background-color: var(--sf-panel);
+  border-left: var(--sf-hair) solid var(--sf-line);
+  border-radius: 0;
+}
+
+.workspace-tabs.mod-stacked .workspace-tab-header.is-active {
+  background-color: var(--background-primary);
+}
+
+.workspace-drop-overlay::before {
+  background-color: rgba(var(--sf-gold-rgb), 0.1);
+  border: var(--sf-hair) dashed var(--sf-gold);
+  border-radius: var(--radius-l);
+}
+
+.workspace-drawer-active-tab-header,
+.titlebar-text {
+  color: var(--sf-gold);
+}
+
+
+/* ==========================================================================
+   07  NAVIGATION: MANIFEST LISTS, FOLDER RULES, TICK MARKERS
+   The explorer reads as a printed manifest: section labels with a rule that
+   runs to the pane edge, rows marked by a tick and an underline rather than
+   by a filled pill.
+   ========================================================================== */
+
+.nav-files-container,
+.nav-folder-children {
+  font-family: var(--font-interface-theme);
+}
+
+/* Control cluster at the head of the explorer: new note, new folder, sort,
+   collapse all. Treated as one recessed instrument track rather than four
+   loose icons, with the collapse control parked at the far end. */
+.nav-header {
+  padding: 7px 8px 8px;
+  border-bottom: var(--sf-hair) solid var(--sf-line);
+  background-color: transparent;
+}
+
+.nav-buttons-container {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-m);
+  background-color: rgba(48, 76, 122, 0.2);
+  box-shadow: inset 0 0 0 1px var(--sf-line);
+  border-bottom: none;
+}
+
+.theme-light .nav-buttons-container {
+  background-color: rgba(122, 92, 36, 0.1);
+}
+
+.nav-buttons-container .clickable-icon {
+  padding: 4px 7px;
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  transition: background-color 90ms linear, color 90ms linear;
+}
+
+.nav-buttons-container .clickable-icon:hover {
+  background-color: rgba(var(--sf-gold-rgb), 0.16);
+  color: var(--sf-gold);
+}
+
+.theme-light .nav-buttons-container .clickable-icon:hover {
+  background-color: rgba(var(--sf-gold-rgb), 0.34);
+  color: var(--sf-gold-deep);
+}
+
+.nav-buttons-container .clickable-icon:active,
+.nav-buttons-container .clickable-icon.is-active {
+  background-color: var(--sf-gold);
+  color: var(--text-on-accent);
+  box-shadow: var(--sf-glow-gold);
+}
+
+.nav-buttons-container .clickable-icon:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--sf-gold);
+}
+
+/* Collapse control sits at the far end, behind a hairline, so the three
+   creation actions read as one group */
+.nav-buttons-container > .clickable-icon:last-child {
+  margin-left: auto;
+  padding-left: 9px;
+}
+
+.nav-buttons-container > .clickable-icon:last-child::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 4px;
+  bottom: 4px;
+  width: var(--sf-hair);
+  background: var(--sf-line-hot);
+}
+
+.nav-buttons-container > .clickable-icon:last-child {
+  position: relative;
+}
+
+.nav-buttons-container > .clickable-icon:last-child:hover::before {
+  background: transparent;
+}
+
+/* Folder rows: label, then a hairline to the right margin */
+.nav-folder-title {
+  text-transform: uppercase;
+  font-size: calc(var(--nav-item-size) - 0.5px);
+  font-weight: 700;
+  letter-spacing: var(--sf-tracking-ui);
+  color: var(--sf-azure);
+  align-items: center;
+}
+
+.nav-folder > .nav-folder-title .nav-folder-title-content {
+  flex: 0 0 auto;
+}
+
+.nav-folder > .nav-folder-title::after {
+  content: "";
+  flex: 1 1 auto;
+  height: var(--sf-hair);
+  margin-left: 10px;
+  background: var(--sf-line);
+}
+
+.nav-folder.mod-root > .nav-folder-title {
+  color: var(--sf-gold);
+}
+
+.nav-folder-title:hover {
+  color: var(--sf-gold);
+}
+
+/* Rows: no pill. Hover underlines, active gets a tick and an gold wash that
+   falls off to the right, like a selected line in a readout. */
+.tree-item-self.is-clickable {
+  position: relative;
+  border-radius: var(--radius-m);
+  margin-right: 6px;
+}
+
+.nav-file-title:hover,
+.tree-item-self.is-clickable:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.nav-file-title.is-active,
+.tree-item-self.is-selected {
+  background-image: linear-gradient(
+    to right,
+    rgba(var(--sf-gold-rgb), 0.2),
+    rgba(var(--sf-gold-rgb), 0.04) 78%
+  );
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(var(--sf-gold-rgb), 0.3);
+}
+
+.nav-file-title.is-active::before,
+.tree-item-self.is-selected::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  margin-top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-gold);
+  box-shadow: var(--sf-glow-gold);
+}
+
+.nav-file-title.is-active .nav-file-title-content {
+  color: var(--sf-gold);
+  font-weight: 700;
+}
+
+.tree-item-self.has-focus {
+  box-shadow: inset 0 0 0 1px var(--sf-azure);
+}
+
+.nav-file-title.is-being-renamed input {
+  background-color: var(--sf-panel);
+  border: var(--sf-hair) solid var(--sf-gold);
+  border-radius: var(--radius-s);
+  color: var(--text-normal);
+}
+
+/* Indentation guides read as a ladder */
+.nav-folder-children .nav-folder-children {
+  border-left: var(--sf-hair) solid var(--sf-line);
+}
+
+.tree-item-icon svg {
+  color: var(--nav-collapse-icon-color);
+}
+
+.is-collapsed > .tree-item-self .tree-item-icon svg {
+  color: var(--nav-collapse-icon-color-collapsed);
+}
+
+.nav-file-title.is-being-dragged-over,
+.nav-folder-title.is-being-dragged-over {
+  background-color: rgba(var(--sf-gold-rgb), 0.14);
+  box-shadow: inset 0 0 0 1px var(--sf-gold);
+}
+
+/* Counters and flair read as instrument values */
+.tree-item-flair {
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  color: var(--sf-text-faint);
+  background-color: transparent;
+  border: var(--sf-hair) solid var(--sf-line);
+  border-radius: var(--sf-radius-pill);
+  padding: 0 7px;
+}
+
+.tag-pane-tag-count {
+  color: var(--sf-gold);
+  background-color: transparent;
+  border: var(--sf-hair) solid var(--sf-line);
+  border-radius: var(--sf-radius-pill);
+  font-family: var(--font-monospace-theme);
+}
+
+.tag-pane-tag.is-active .tag-pane-tag-text {
+  color: var(--sf-gold);
+}
+
+.outline .tree-item-self,
+.outgoing-link-item {
+  border-radius: var(--radius-m);
+}
+
+.outline .tree-item-self:hover {
+  color: var(--sf-gold);
+}
+
+.search-result-file-title {
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  font-weight: 700;
+  color: var(--sf-azure);
+}
+
+.backlink-pane .tree-item-self:hover,
+.search-result-file-title:hover {
+  color: var(--sf-gold);
+}
+
+
+/* ==========================================================================
+   08  SEARCH AND QUICK SWITCHER
+   ========================================================================== */
+
+.search-input-container input,
+.search-input-container input:focus {
+  background-color: var(--sf-panel);
+  border: 1px solid var(--sf-line);
+  border-radius: var(--input-radius);
+  font-family: var(--font-monospace-theme);
+}
+
+.search-input-container input:focus {
+  border-color: var(--sf-gold);
+  box-shadow: var(--sf-glow-gold);
+}
+
+.search-result-file-matched-text,
+.suggestion-highlight {
+  color: #17110A;
+  background-color: var(--sf-gold);
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.search-result-file-match {
+  border-left: 2px solid var(--sf-line);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  background-color: transparent;
+}
+
+.search-result-file-match:hover {
+  border-left-color: var(--sf-gold);
+  background-color: var(--background-modifier-hover);
+}
+
+.search-result-count,
+.search-info-more-matches {
+  color: var(--sf-text-faint);
+  font-family: var(--font-monospace-theme);
+}
+
+.search-empty-state {
+  color: var(--sf-text-faint);
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+}
+
+
+/* ==========================================================================
+   09  EDITOR TYPOGRAPHY: HEADINGS, INLINE TITLE, TEXT FORMATTING
+   ========================================================================== */
+
+body {
+  --h1-color: var(--sf-gold);
+  --h2-color: var(--sf-azure);
+  --h3-color: var(--sf-text);
+  --h4-color: var(--sf-signal);
+  --h5-color: var(--sf-violet);
+  --h6-color: var(--sf-text-dim);
+
+  --h1-size: 2.05em;
+  --h2-size: 1.6em;
+  --h3-size: 1.32em;
+  --h4-size: 1.12em;
+  --h5-size: 1em;
+  --h6-size: 0.9em;
+
+  --h1-weight: 800;
+  --h2-weight: 700;
+  --h3-weight: 700;
+  --h4-weight: 700;
+  --h5-weight: 700;
+  --h6-weight: 700;
+
+  --h1-line-height: 1.15;
+  --h2-line-height: 1.2;
+  --h3-line-height: 1.25;
+  --h4-line-height: 1.3;
+  --h5-line-height: 1.35;
+  --h6-line-height: 1.4;
+
+  --heading-spacing: calc(var(--p-spacing) * 2.2);
+  --heading-formatting: var(--sf-text-faint);
+
+  --inline-title-color: var(--sf-gold);
+  --inline-title-size: 2.3em;
+  --inline-title-weight: 800;
+  --inline-title-style: normal;
+  --inline-title-variant: normal;
+  --inline-title-line-height: 1.1;
+  --inline-title-margin-bottom: 0.4em;
+}
+
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3,
+.markdown-rendered h4,
+.markdown-rendered h5,
+.markdown-rendered h6,
+.HyperMD-header,
+.cm-header,
+.inline-title {
+  font-family: var(--font-interface-theme);
+  letter-spacing: var(--sf-tracking-display);
+}
+
+/* H1 and H2 are section labels on a readout: tracked-out caps, a hairline
+   that runs past the text, and a small gold node in the left margin. Swap
+   text-transform to none in a snippet if you prefer sentence case. */
+.markdown-rendered h1,
+.HyperMD-header-1,
+.cm-header-1,
+.inline-title {
+  text-transform: uppercase;
+}
+
+.markdown-rendered h2,
+.HyperMD-header-2,
+.cm-header-2 {
+  text-transform: uppercase;
+}
+
+.markdown-rendered h1 {
+  position: relative;
+  border-bottom: var(--sf-hair) solid var(--sf-line-hot);
+  box-shadow: 0 1px 0 rgba(var(--sf-gold-rgb), 0.35);
+  padding-bottom: 0.2em;
+}
+
+/* Registration node in the margin, reading view only so the cursor is never
+   pushed around while editing */
+.markdown-rendered h1::after {
+  content: "";
+  position: absolute;
+  left: -18px;
+  bottom: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-gold);
+  box-shadow: var(--sf-glow-gold);
+}
+
+.markdown-source-view.mod-cm6 .HyperMD-header-1 {
+  border-bottom: var(--sf-hair) solid var(--sf-line-hot);
+  box-shadow: 0 1px 0 rgba(var(--sf-gold-rgb), 0.35);
+  padding-bottom: 0.18em;
+}
+
+/* H2 is racked against a rounded rail rather than ruled underneath */
+.markdown-rendered h2,
+.markdown-source-view.mod-cm6 .HyperMD-header-2 {
+  border-left: 3px solid var(--sf-azure);
+  border-radius: 3px;
+  padding-left: 13px;
+  margin-left: -16px;
+}
+
+/* H3 carries a round tick, aligned to the same grid as the H1 node */
+.markdown-rendered h3::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  vertical-align: middle;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-flare);
+}
+
+.inline-title {
+  border-bottom: var(--sf-hair) solid var(--sf-line);
+  padding-bottom: 0.2em;
+  font-family: var(--font-interface-theme);
+}
+
+/* Section break: a hairline with three registration dots at the left */
+.markdown-rendered hr::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 30px;
+  height: 4px;
+  transform: translateY(-50%);
+  background-image:
+    radial-gradient(2px 2px at 2px 2px, var(--sf-gold) 50%, transparent 51%),
+    radial-gradient(2px 2px at 13px 2px, var(--sf-flare) 50%, transparent 51%),
+    radial-gradient(2px 2px at 24px 2px, var(--sf-signal) 50%, transparent 51%);
+}
+
+.markdown-rendered hr {
+  position: relative;
+  overflow: visible;
+}
+
+/* Text formatting: bold, italic, highlight, strikethrough */
+.markdown-rendered strong,
+.cm-strong {
+  color: var(--bold-color);
+  font-weight: var(--bold-weight);
+  letter-spacing: 0.01em;
+}
+
+.markdown-rendered em,
+.cm-em {
+  color: var(--italic-color);
+  font-style: italic;
+}
+
+.markdown-rendered mark,
+.cm-highlight {
+  background-color: var(--text-highlight-bg);
+  color: var(--text-normal);
+  padding: 0 3px;
+  border-radius: 3px;
+  box-shadow: inset 0 -1px 0 rgba(var(--sf-gold-rgb), 0.8);
+}
+
+.markdown-rendered del,
+.cm-strikethrough {
+  color: var(--sf-text-faint);
+  text-decoration-color: var(--sf-signal);
+  text-decoration-thickness: 1px;
+}
+
+/* Formatting marks in Live Preview */
+.cm-formatting,
+.cm-formatting-header,
+.cm-formatting-strong,
+.cm-formatting-em,
+.cm-formatting-list,
+.cm-formatting-quote {
+  color: var(--sf-text-faint);
+  opacity: 0.75;
+}
+
+/* Selection and cursor */
+.cm-editor .cm-cursor,
+.cm-editor .cm-dropCursor {
+  border-left: 2px solid var(--sf-gold);
+  box-shadow: var(--sf-glow-gold);
+}
+
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground,
+.markdown-rendered ::selection,
+.cm-line ::selection {
+  background-color: var(--text-selection);
+}
+
+.cm-active.cm-line,
+.cm-active.HyperMD-header {
+  background-color: rgba(var(--sf-gold-rgb), 0.035);
+}
+
+/* Vim mode fat cursor, harmless if vim is off */
+.cm-fat-cursor .cm-cursor,
+.cm-animate-fat-cursor {
+  background-color: rgba(var(--sf-gold-rgb), 0.55);
+}
+
+
+/* ==========================================================================
+   10  LINKS, TAGS, FOOTNOTES
+   ========================================================================== */
+
+.markdown-rendered a.internal-link,
+.cm-hmd-internal-link .cm-underline {
+  color: var(--link-color);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(var(--sf-azure-rgb), 0.35);
+  transition: color 90ms linear, border-color 90ms linear;
+}
+
+.markdown-rendered a.internal-link:hover,
+.cm-hmd-internal-link .cm-underline:hover {
+  color: var(--sf-gold);
+  border-bottom-color: var(--sf-gold);
+  text-shadow: 0 0 calc(10px * var(--sf-glow-strength))
+    rgba(var(--sf-gold-rgb), 0.5);
+}
+
+.markdown-rendered a.internal-link.is-unresolved,
+.cm-hmd-internal-link.is-unresolved {
+  color: var(--link-unresolved-color);
+  border-bottom: 1px dashed var(--link-unresolved-decoration-color);
+}
+
+.external-link,
+.cm-url,
+.cm-link {
+  color: var(--link-external-color);
+}
+
+.external-link:hover {
+  color: var(--sf-gold);
+}
+
+/* Tags: cargo labels, square slips with a leading node */
+.markdown-rendered a.tag,
+a.tag,
+.cm-hashtag {
+  font-family: var(--font-interface-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  border: var(--tag-border-width) solid var(--tag-border-color);
+  border-radius: var(--tag-radius);
+  transition: background-color 90ms linear, color 90ms linear;
+}
+
+.markdown-rendered a.tag:hover,
+a.tag:hover {
+  color: var(--tag-color-hover);
+  background-color: var(--tag-background-hover);
+  box-shadow: var(--sf-glow-azure);
+}
+
+/* Live Preview hashtags are split into begin and end spans */
+.cm-s-obsidian .cm-hashtag-begin,
+.cm-s-obsidian .cm-hashtag-end {
+  background-color: var(--tag-background);
+  color: var(--tag-color);
+  border-top: 1px solid var(--tag-border-color);
+  border-bottom: 1px solid var(--tag-border-color);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.cm-s-obsidian .cm-hashtag-begin {
+  border-left: 1px solid var(--tag-border-color);
+  border-radius: var(--sf-radius-pill) 0 0 var(--sf-radius-pill);
+  padding-left: 0.5em;
+}
+
+.cm-s-obsidian .cm-hashtag-end {
+  border-right: 1px solid var(--tag-border-color);
+  border-radius: 0 var(--sf-radius-pill) var(--sf-radius-pill) 0;
+  padding-right: 0.5em;
+}
+
+/* Footnotes */
+.markdown-rendered .footnote-ref a,
+.cm-footref {
+  color: var(--sf-signal);
+  font-weight: 700;
+}
+
+.footnotes {
+  border-top: 1px solid var(--sf-line);
+  color: var(--text-muted);
+}
+
+
+/* ==========================================================================
+   11  LISTS, BLOCKQUOTES, RULES, TABLES
+   ========================================================================== */
+
+.markdown-rendered ul > li::marker,
+.markdown-rendered ol > li::marker {
+  color: var(--list-marker-color);
+  font-weight: 700;
+}
+
+.HyperMD-list-line .cm-formatting-list {
+  color: var(--list-marker-color);
+  font-weight: 700;
+}
+
+.markdown-rendered blockquote,
+.markdown-source-view.mod-cm6 .cm-blockquote {
+  border-left: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  padding-left: 1em;
+  background: linear-gradient(
+    to right,
+    rgba(var(--sf-azure-rgb), 0.06),
+    transparent 60%
+  );
+}
+
+.markdown-rendered hr,
+.cm-hr {
+  border: none;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    var(--sf-gold),
+    var(--sf-signal) 45%,
+    transparent
+  );
+  opacity: 0.7;
+}
+
+/* Tables */
+.markdown-rendered table,
+.markdown-source-view table {
+  border: 1px solid var(--sf-line);
+  border-collapse: collapse;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  font-size: 0.94em;
+}
+
+.markdown-rendered th,
+.markdown-source-view th {
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  font-family: var(--font-interface-theme);
+  border-bottom: 2px solid var(--sf-gold);
+}
+
+.markdown-rendered td,
+.markdown-source-view td {
+  border: 1px solid var(--sf-line);
+}
+
+.markdown-rendered tbody tr:hover {
+  background-color: var(--table-row-background-hover);
+}
+
+/* Table editing controls in Live Preview */
+.table-cell-wrapper.is-active,
+.table-col-active,
+.table-row-active {
+  background-color: rgba(var(--sf-gold-rgb), 0.08);
+}
+
+.table-col-drag-handle:hover,
+.table-row-drag-handle:hover {
+  background-color: var(--sf-gold);
+}
+
+
+/* ==========================================================================
+   12  CODE: INLINE, BLOCKS, SYNTAX
+   ========================================================================== */
+
+.markdown-rendered code,
+.cm-inline-code {
+  background-color: var(--code-background);
+  color: var(--sf-azure);
+  border: 1px solid var(--sf-line);
+  border-radius: var(--radius-s);
+  padding: 0.1em 0.4em;
+  font-size: var(--code-size);
+}
+
+.markdown-rendered pre {
+  background-color: var(--sf-night);
+  border: 1px solid var(--sf-line);
+  border-left: 2px solid var(--sf-gold);
+  border-radius: var(--code-radius);
+  padding: 12px 14px;
+}
+
+.markdown-rendered pre code {
+  border: none;
+  background: transparent;
+  color: var(--code-normal);
+  padding: 0;
+}
+
+.markdown-source-view.mod-cm6 .HyperMD-codeblock {
+  background-color: var(--sf-night);
+  border-left: 2px solid var(--sf-gold);
+}
+
+.markdown-source-view.mod-cm6 .HyperMD-codeblock-begin {
+  border-top: 1px solid var(--sf-line);
+}
+
+.markdown-source-view.mod-cm6 .HyperMD-codeblock-end {
+  border-bottom: 1px solid var(--sf-line);
+}
+
+/* Language label on rendered code blocks */
+.markdown-rendered pre[class*="language-"]::before,
+.markdown-rendered .code-block-flair {
+  color: var(--sf-gold);
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  opacity: 0.75;
+}
+
+.copy-code-button {
+  background-color: transparent;
+  border: 1px solid var(--sf-line);
+  color: var(--text-muted);
+  border-radius: var(--radius-s);
+}
+
+.copy-code-button:hover {
+  color: #17110A;
+  background-color: var(--sf-gold);
+}
+
+/* Prism tokens (reading view) */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata { color: var(--code-comment); font-style: italic; }
+.token.punctuation { color: var(--code-punctuation); }
+.token.property,
+.token.symbol,
+.token.attr-name { color: var(--code-property); }
+.token.tag,
+.token.selector { color: var(--code-tag); }
+.token.boolean,
+.token.number,
+.token.constant { color: var(--code-value); }
+.token.string,
+.token.char,
+.token.attr-value { color: var(--code-string); }
+.token.operator,
+.token.entity,
+.token.url { color: var(--code-operator); }
+.token.keyword,
+.token.atrule,
+.token.rule { color: var(--code-keyword); font-weight: 600; }
+.token.function,
+.token.class-name { color: var(--code-function); }
+.token.important,
+.token.bold { color: var(--code-important); font-weight: 700; }
+.token.regex,
+.token.variable { color: var(--sf-flare); }
+.token.deleted { color: var(--sf-red); }
+.token.inserted { color: var(--sf-verdant); }
+
+/* CodeMirror tokens (editing view) */
+.cm-s-obsidian .cm-comment { color: var(--code-comment); font-style: italic; }
+.cm-s-obsidian .cm-keyword { color: var(--code-keyword); font-weight: 600; }
+.cm-s-obsidian .cm-string,
+.cm-s-obsidian .cm-string-2 { color: var(--code-string); }
+.cm-s-obsidian .cm-number { color: var(--code-value); }
+.cm-s-obsidian .cm-atom { color: var(--sf-flare); }
+.cm-s-obsidian .cm-def,
+.cm-s-obsidian .cm-variable-2 { color: var(--code-function); }
+.cm-s-obsidian .cm-variable,
+.cm-s-obsidian .cm-variable-3 { color: var(--code-normal); }
+.cm-s-obsidian .cm-operator { color: var(--code-operator); }
+.cm-s-obsidian .cm-property { color: var(--code-property); }
+.cm-s-obsidian .cm-tag { color: var(--code-tag); }
+.cm-s-obsidian .cm-attribute { color: var(--sf-gold); }
+.cm-s-obsidian .cm-meta { color: var(--sf-violet); }
+.cm-s-obsidian .cm-qualifier { color: var(--sf-signal); }
+.cm-s-obsidian .cm-builtin { color: var(--sf-azure); }
+.cm-s-obsidian .cm-error { color: var(--sf-red); text-decoration: underline wavy var(--sf-red); }
+
+
+/* ==========================================================================
+   13  CALLOUTS
+   ========================================================================== */
+
+body {
+  --callout-default: var(--sf-azure-rgb);
+  --callout-info: var(--sf-azure-rgb);
+  --callout-todo: var(--sf-azure-rgb);
+  --callout-abstract: 180, 140, 216;
+  --callout-summary: 180, 140, 216;
+  --callout-tip: var(--sf-gold-rgb);
+  --callout-success: 111, 174, 124;
+  --callout-question: 180, 140, 216;
+  --callout-warning: 224, 145, 63;
+  --callout-fail: var(--sf-red-rgb);
+  --callout-error: var(--sf-red-rgb);
+  --callout-bug: var(--sf-red-rgb);
+  --callout-example: 107, 63, 160;
+  --callout-quote: 179, 166, 140;
+  --callout-important: var(--sf-gold-rgb);
+}
+
+.callout {
+  background-color: rgba(var(--callout-color), 0.07);
+  border: var(--callout-border-width) solid rgba(var(--callout-color), var(--callout-border-opacity));
+  border-left-width: 3px;
+  border-radius: var(--callout-radius);
+}
+
+.callout-title {
+  font-family: var(--font-interface-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  color: rgb(var(--callout-color));
+}
+
+.callout-icon svg {
+  color: rgb(var(--callout-color));
+}
+
+.callout-content {
+  color: var(--text-normal);
+}
+
+/* Alerts get a heavier rail and an inner wash, no stripes */
+.callout[data-callout="warning"],
+.callout[data-callout="error"],
+.callout[data-callout="fail"],
+.callout[data-callout="danger"] {
+  border-left-width: 4px;
+  box-shadow: inset 0 0 24px rgba(var(--callout-color), 0.08);
+}
+
+.callout[data-callout="quote"],
+.callout[data-callout="cite"] {
+  font-style: italic;
+}
+
+
+/* ==========================================================================
+   14  PROPERTIES / FRONTMATTER, EMBEDS, FILE HEADER
+   ========================================================================== */
+
+.metadata-container {
+  border-bottom: 1px solid var(--sf-line);
+}
+
+.metadata-property-key-input {
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  font-family: var(--font-interface-theme);
+}
+
+.metadata-property:hover .metadata-property-key-input {
+  color: var(--sf-gold);
+}
+
+.metadata-add-button {
+  color: var(--sf-azure);
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+}
+
+.metadata-property[data-property-key="tags"] .multi-select-pill {
+  border-radius: var(--pill-radius);
+}
+
+/* Inline YAML block in source mode */
+.markdown-source-view .cm-hmd-frontmatter {
+  color: var(--sf-text-dim);
+  font-family: var(--font-monospace-theme);
+}
+
+.markdown-source-view .HyperMD-frontmatter {
+  background-color: rgba(var(--sf-azure-rgb), 0.04);
+}
+
+/* Embeds and transclusions */
+.markdown-embed {
+  border-left: var(--embed-border-left);
+  padding-left: 14px;
+}
+
+.markdown-embed-title {
+  color: var(--sf-violet);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+}
+
+.internal-embed .markdown-embed-link,
+.internal-embed .file-embed-link {
+  color: var(--sf-text-faint);
+}
+
+.internal-embed .markdown-embed-link:hover {
+  color: var(--sf-gold);
+}
+
+/* Block references */
+.markdown-rendered .block-language-none,
+.is-flashing {
+  background-color: rgba(var(--sf-gold-rgb), 0.2);
+}
+
+
+/* ==========================================================================
+   15  MODALS, MENUS, SUGGESTIONS, SETTINGS, NOTICES, TOOLTIPS
+   ========================================================================== */
+
+.modal,
+.prompt,
+.menu,
+.suggestion-container,
+.popover {
+  border: 1px solid var(--sf-line-hot);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l), 0 0 0 1px rgba(var(--sf-gold-rgb), 0.08);
+}
+
+.modal-bg,
+.prompt-bg {
+  background-color: var(--background-modifier-cover);
+  backdrop-filter: blur(2px);
+}
+
+.modal-title,
+.setting-item-heading .setting-item-name {
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-display);
+  color: var(--sf-gold);
+  font-weight: 800;
+}
+
+.modal-close-button:hover {
+  color: var(--sf-rust);
+}
+
+/* Quick switcher and command palette */
+.prompt-input,
+.prompt-input:focus {
+  background-color: var(--sf-panel);
+  border: 1px solid var(--sf-line);
+  border-radius: var(--input-radius);
+  font-family: var(--font-monospace-theme);
+  letter-spacing: 0.02em;
+}
+
+.prompt-input:focus {
+  border-color: var(--sf-gold);
+}
+
+.suggestion-item {
+  border-radius: var(--radius-m);
+  margin: 0 6px;
+}
+
+.suggestion-item.is-selected {
+  background-color: rgba(var(--sf-gold-rgb), 0.12);
+  color: var(--sf-gold);
+}
+
+.suggestion-item.is-selected .suggestion-title {
+  font-weight: 700;
+}
+
+.suggestion-hotkey,
+.suggestion-flair,
+.suggestion-aux {
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  color: var(--sf-text-faint);
+}
+
+.prompt-instructions {
+  border-top: 1px solid var(--sf-line);
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+}
+
+.prompt-instruction-command {
+  color: var(--sf-azure);
+  font-weight: 700;
+}
+
+/* Context menus */
+.menu {
+  padding: 6px;
+}
+
+.menu-item {
+  border-radius: var(--radius-s);
+}
+
+.menu-item:hover,
+.menu-item.selected {
+  background-color: rgba(var(--sf-gold-rgb), 0.12);
+  color: var(--sf-gold);
+}
+
+.menu-item.is-warning:hover {
+  background-color: rgba(var(--sf-red-rgb), 0.2);
+  color: var(--sf-red);
+}
+
+.menu-separator {
+  border-top: 1px solid var(--sf-line);
+}
+
+/* Settings */
+.vertical-tab-header {
+  border-right: 1px solid var(--sf-line);
+}
+
+.vertical-tab-header-group-title {
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  color: var(--sf-text-faint);
+  font-weight: 700;
+}
+
+.vertical-tab-nav-item {
+  border-radius: var(--radius-m);
+  margin: 1px 4px;
+}
+
+.vertical-tab-nav-item.is-active {
+  background-color: rgba(var(--sf-gold-rgb), 0.1);
+  color: var(--sf-gold);
+  font-weight: 700;
+}
+
+.setting-item {
+  border-top: 1px solid var(--sf-line);
+}
+
+.setting-item-name {
+  color: var(--text-normal);
+  font-weight: 600;
+}
+
+.setting-item-description {
+  color: var(--text-muted);
+}
+
+.community-item,
+.installed-plugins-container .setting-item {
+  border-radius: var(--radius-m);
+}
+
+/* Notices and tooltips */
+.notice {
+  background-color: var(--sf-night);
+  border: 1px solid var(--sf-gold);
+  border-left-width: 3px;
+  border-radius: var(--radius-m);
+  color: var(--text-normal);
+  box-shadow: var(--sf-glow-gold);
+  font-family: var(--font-interface-theme);
+}
+
+.tooltip {
+  border-radius: var(--radius-s);
+  border: 1px solid var(--sf-line-hot);
+  background-color: var(--sf-night);
+  color: var(--text-normal);
+  font-family: var(--font-interface-theme);
+  text-transform: uppercase;
+  font-size: var(--font-ui-smaller);
+  letter-spacing: var(--sf-tracking-ui);
+}
+
+.tooltip .tooltip-arrow {
+  border-bottom-color: var(--sf-line-hot);
+}
+
+/* Hover page preview */
+.popover.hover-popover {
+  border: 1px solid var(--sf-azure);
+  box-shadow: var(--sf-glow-azure);
+}
+
+
+/* ==========================================================================
+   16  FORM CONTROLS
+   ========================================================================== */
+
+button,
+.clickable-icon,
+input[type="button"],
+input[type="submit"] {
+  border-radius: var(--button-radius);
+  font-family: var(--font-interface-theme);
+  letter-spacing: var(--sf-tracking-ui);
+}
+
+button:not(.clickable-icon) {
+  border: 1px solid var(--sf-line-hot);
+  background-color: var(--interactive-normal);
+  text-transform: uppercase;
+  font-weight: 600;
+  transition: background-color 90ms linear, color 90ms linear;
+}
+
+button:not(.clickable-icon):hover {
+  border-color: var(--sf-gold);
+  color: var(--sf-gold);
+  background-color: var(--interactive-hover);
+}
+
+button.mod-cta,
+.mod-cta {
+  background-color: var(--sf-gold);
+  color: #17110A;
+  border: 1px solid var(--sf-gold);
+  font-weight: 700;
+  border-radius: var(--button-radius);
+}
+
+button.mod-cta:hover,
+.mod-cta:hover {
+  background-color: var(--sf-gold-hot);
+  color: #17110A;
+  box-shadow: var(--sf-glow-gold);
+}
+
+button.mod-warning {
+  background-color: var(--sf-rust);
+  color: #FFFFFF;
+  border-color: var(--sf-rust);
+}
+
+.clickable-icon:hover {
+  background-color: rgba(var(--sf-gold-rgb), 0.12);
+  color: var(--sf-gold);
+}
+
+.clickable-icon.is-active {
+  color: var(--sf-gold);
+  background-color: rgba(var(--sf-gold-rgb), 0.14);
+}
+
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+textarea,
+select,
+.dropdown {
+  border-radius: var(--input-radius);
+  border: 1px solid var(--sf-line);
+  background-color: var(--background-modifier-form-field);
+  font-family: var(--font-interface-theme);
+}
+
+input:focus,
+textarea:focus,
+select:focus,
+.dropdown:focus {
+  border-color: var(--sf-gold);
+  box-shadow: var(--sf-glow-gold);
+  outline: none;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--sf-text-faint);
+}
+
+/* Checkboxes and task lists */
+input[type="checkbox"] {
+  border-radius: var(--checkbox-radius);
+  border: 1px solid var(--checkbox-border-color);
+  background-color: transparent;
+  transition: background-color 80ms linear, box-shadow 80ms linear;
+}
+
+input[type="checkbox"]:hover {
+  border-color: var(--sf-gold);
+}
+
+input[type="checkbox"]:checked {
+  background-color: var(--sf-gold);
+  border-color: var(--sf-gold);
+  box-shadow: var(--sf-glow-gold);
+}
+
+.markdown-rendered li.task-list-item.is-checked,
+.markdown-source-view .task-list-item.is-checked {
+  color: var(--text-faint);
+  text-decoration: line-through;
+  text-decoration-color: rgba(var(--sf-gold-rgb), 0.5);
+}
+
+/* Toggles */
+.checkbox-container {
+  border-radius: var(--sf-radius-pill);
+  background-color: var(--sf-elevated);
+  border: 1px solid var(--sf-line);
+}
+
+.checkbox-container::after {
+  border-radius: var(--sf-radius-pill);
+}
+
+.checkbox-container.is-enabled {
+  background-color: var(--sf-gold);
+  border-color: var(--sf-gold);
+}
+
+.checkbox-container.is-enabled::after {
+  background-color: #17110A;
+}
+
+/* Sliders */
+input[type="range"]::-webkit-slider-thumb {
+  border-radius: var(--sf-radius-pill);
+  background-color: var(--sf-gold);
+  border: 1px solid #17110A;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--sf-gold),
+    var(--sf-line)
+  );
+  height: 4px;
+  border-radius: var(--sf-radius-pill);
+}
+
+/* Color swatches */
+input[type="color"] {
+  border-radius: var(--radius-s);
+  border: 1px solid var(--sf-line);
+}
+
+
+/* ==========================================================================
+   17  CORE PLUGINS: GRAPH, CANVAS, BOOKMARKS, SYNC
+   ========================================================================== */
+
+.graph-view.color-fill { color: var(--graph-node); }
+.graph-view.color-fill-focused { color: var(--graph-node-focused); }
+.graph-view.color-fill-tag { color: var(--graph-node-tag); }
+.graph-view.color-fill-attachment { color: var(--graph-node-attachment); }
+.graph-view.color-fill-unresolved { color: var(--graph-node-unresolved); opacity: 0.5; }
+.graph-view.color-line { color: var(--graph-line); }
+.graph-view.color-text { color: var(--graph-text); }
+.graph-view.color-circle { color: var(--sf-gold); }
+.graph-view.color-arrow { color: var(--sf-gold); }
+
+.graph-controls {
+  background-color: var(--sf-night);
+  border: 1px solid var(--sf-line);
+  border-radius: var(--radius-l);
+}
+
+.graph-controls .setting-item {
+  border-top-color: var(--sf-line);
+}
+
+/* Canvas */
+.canvas-wrapper {
+  background-color: var(--canvas-background);
+}
+
+.canvas-node-container,
+.canvas-node-content {
+  border-radius: var(--radius-m);
+}
+
+.canvas-node.is-focused .canvas-node-container {
+  box-shadow: 0 0 0 2px var(--sf-gold), var(--sf-glow-gold);
+}
+
+.canvas-node-label {
+  color: var(--canvas-card-label-color);
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  font-size: var(--font-ui-smaller);
+}
+
+.canvas-edge .canvas-path {
+  stroke: var(--sf-azure);
+}
+
+.canvas-card-menu,
+.canvas-control-item {
+  border-radius: var(--radius-m);
+  background-color: var(--sf-night);
+  border: 1px solid var(--sf-line);
+}
+
+/* Bookmarks */
+.bookmark .tree-item-self.is-active {
+  color: var(--sf-gold);
+}
+
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS: DATAVIEW, MERMAID, CHARTS, TASKS
+   ========================================================================== */
+
+/* Dataview tables inherit the core table treatment, then get an gold header */
+.block-language-dataview table.dataview,
+.block-language-dataviewjs table.dataview,
+table.dataview {
+  border: 1px solid var(--sf-line);
+  font-size: 0.9em;
+}
+
+.block-language-dataview th,
+table.dataview th {
+  color: var(--sf-gold);
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  border-bottom: 2px solid var(--sf-gold);
+  background-color: var(--sf-panel);
+}
+
+.block-language-dataview td,
+table.dataview td {
+  border: 1px solid var(--sf-line);
+}
+
+.block-language-dataview tbody tr:hover,
+table.dataview tbody tr:hover {
+  background-color: rgba(var(--sf-azure-rgb), 0.07);
+}
+
+.dataview.small-text,
+.dataview-error-box,
+.dataview.result-group {
+  font-family: var(--font-monospace-theme);
+}
+
+.dataview-error-box,
+.dataview-error {
+  border: 1px solid var(--sf-red);
+  background-color: rgba(var(--sf-red-rgb), 0.12);
+  color: var(--sf-red);
+  border-radius: var(--radius-m);
+}
+
+.dataview.inline-field-key {
+  color: var(--sf-azure);
+  background-color: rgba(var(--sf-azure-rgb), 0.1);
+  border-radius: var(--sf-radius-pill) 0 0 var(--sf-radius-pill);
+  padding: 0 0.4em;
+}
+
+.dataview.inline-field-value {
+  color: var(--sf-gold);
+  background-color: rgba(var(--sf-gold-rgb), 0.08);
+  border-radius: 0 var(--sf-radius-pill) var(--sf-radius-pill) 0;
+  padding: 0 0.4em;
+}
+
+/* Mermaid: schematics drawn on the hull surface */
+.mermaid {
+  --mermaid-font: var(--font-interface-theme);
+}
+
+.mermaid .node rect,
+.mermaid .node circle,
+.mermaid .node ellipse,
+.mermaid .node polygon,
+.mermaid .node path {
+  fill: var(--sf-panel) !important;
+  stroke: var(--sf-gold) !important;
+  stroke-width: 1.2px !important;
+}
+
+.mermaid .node .label,
+.mermaid .nodeLabel,
+.mermaid .edgeLabel,
+.mermaid text {
+  fill: var(--text-normal) !important;
+  color: var(--text-normal) !important;
+  font-family: var(--font-interface-theme) !important;
+}
+
+.mermaid .edgePath .path,
+.mermaid .flowchart-link {
+  stroke: var(--sf-azure) !important;
+  stroke-width: 1.2px !important;
+}
+
+.mermaid .arrowheadPath,
+.mermaid marker path {
+  fill: var(--sf-azure) !important;
+  stroke: var(--sf-azure) !important;
+}
+
+.mermaid .edgeLabel rect,
+.mermaid .labelBkg {
+  fill: var(--sf-void) !important;
+  background-color: var(--sf-void) !important;
+  opacity: 0.9 !important;
+}
+
+.mermaid .cluster rect {
+  fill: rgba(var(--sf-azure-rgb), 0.04) !important;
+  stroke: var(--sf-line-hot) !important;
+  stroke-dasharray: 4 3 !important;
+}
+
+/* Sequence and gantt variants */
+.mermaid .actor {
+  fill: var(--sf-panel) !important;
+  stroke: var(--sf-signal) !important;
+}
+
+.mermaid .messageLine0,
+.mermaid .messageLine1 {
+  stroke: var(--sf-gold) !important;
+}
+
+.mermaid .section0,
+.mermaid .section2 {
+  fill: rgba(var(--sf-azure-rgb), 0.08) !important;
+}
+
+.mermaid .task0,
+.mermaid .task1,
+.mermaid .task2,
+.mermaid .task3 {
+  fill: var(--sf-gold) !important;
+  stroke: var(--sf-gold-deep) !important;
+}
+
+/* Chart plugins (Chart.js canvases sit in a block container) */
+.block-language-chart,
+.block-language-chartsview {
+  background-color: var(--sf-panel);
+  border: 1px solid var(--sf-line);
+  border-left: 2px solid var(--sf-gold);
+  border-radius: var(--radius-m);
+  padding: 10px;
+}
+
+/* Tasks and kanban style plugins */
+.plugin-tasks-query-explanation,
+.tasks-count {
+  font-family: var(--font-monospace-theme);
+  color: var(--sf-text-faint);
+}
+
+.kanban-plugin__lane,
+.kanban-plugin__item {
+  border-radius: var(--radius-m) !important;
+  border-color: var(--sf-line) !important;
+}
+
+.kanban-plugin__lane-title {
+  color: var(--sf-gold);
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+}
+
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+   Add these to a note's cssclasses property, or to the body via a snippet.
+   ========================================================================== */
+
+/* cssclasses: sf-viewport  ::  frames the note itself in corner brackets and
+   drops a planet limb behind it. Static, no animation. */
+.sf-viewport .markdown-preview-view,
+.sf-viewport .markdown-source-view {
+  position: relative;
+}
+
+.sf-viewport .markdown-preview-view::before,
+.sf-viewport .markdown-source-view::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    150% 55% at 50% 118%,
+    var(--sf-limb) 0%,
+    transparent 62%
+  );
+}
+
+.sf-viewport .markdown-preview-view::after,
+.sf-viewport .markdown-source-view::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  z-index: 2;
+  border-top: var(--sf-rail) solid var(--sf-azure);
+  border-right: var(--sf-rail) solid var(--sf-azure);
+  opacity: 0.75;
+}
+
+/* cssclasses: sf-briefing  ::  mission briefing header. Centred title over a
+   double rail, lead paragraph set in tracked caps. */
+.sf-briefing .markdown-rendered h1,
+.sf-briefing .inline-title {
+  text-align: center;
+  border-bottom: var(--sf-rail) solid var(--sf-gold);
+  box-shadow: 0 4px 0 -2px rgba(var(--sf-gold-rgb), 0.45);
+}
+
+.sf-briefing .markdown-rendered h1::after {
+  display: none;
+}
+
+.sf-briefing .markdown-rendered > p:first-of-type {
+  text-transform: uppercase;
+  letter-spacing: var(--sf-tracking-ui);
+  font-family: var(--font-interface-theme);
+  font-size: 0.94em;
+  color: var(--text-muted);
+}
+
+/* cssclasses: sf-manifest  ::  the whole note as a printed manifest:
+   monospace, tighter measure, hairline under every heading */
+.sf-manifest .markdown-preview-view,
+.sf-manifest .markdown-source-view {
+  font-family: var(--font-monospace-theme);
+  font-size: 0.94em;
+  line-height: 1.7;
+}
+
+.sf-manifest .markdown-rendered h2,
+.sf-manifest .markdown-rendered h3,
+.sf-manifest .markdown-rendered h4 {
+  border-bottom: var(--sf-hair) solid var(--sf-line);
+  padding-bottom: 0.2em;
+}
+
+/* cssclasses: sf-wide      ::  full-width note, ignores readable line length */
+.sf-wide .markdown-preview-sizer,
+.sf-wide .cm-sizer,
+.sf-wide .cm-contentContainer {
+  max-width: none !important;
+}
+
+/* body class sf-soft       ::  rounds the console off if the hard geometry
+   is too much for long sessions */
+body.sf-soft {
+  --sf-round: 4;
+}
+
+/* body class sf-sharp      ::  zero radius everywhere, full instrument */
+body.sf-sharp {
+  --sf-round: 0;
+}
+
+/* cssclasses: sf-flat      ::  kills every glow and bloom */
+.sf-flat,
+body.sf-flat {
+  --sf-glow-strength: 0;
+}
+
+.sf-flat * {
+  text-shadow: none !important;
+}
+
+/* body class sf-no-stars   ::  removes the starfield and the planet limb */
+body.sf-no-stars .app-container {
+  background-image: none;
+}
+
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+   ========================================================================== */
+
+:focus-visible {
+  outline: 1px solid var(--sf-gold);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  body {
+    --sf-glow-strength: 0;
+  }
+
+  .markdown-preview-view {
+    color: #000000;
+    background: #FFFFFF;
+  }
+
+  .markdown-rendered h1,
+  .markdown-rendered h2 {
+    color: #000000;
+    border-bottom-color: #000000;
+  }
+}
+
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+   Instrument gold is a fill and a rail, not a text color. On bone panels it
+   is swapped for the deep gold or slate ink anywhere it would be set as type.
+   Placed last so class specificity wins over the shared body block.
+   ========================================================================== */
+
+.theme-light {
+  --h1-color: #23252E;
+  --h2-color: var(--sf-azure);
+  --h3-color: var(--sf-text);
+  --h4-color: var(--sf-signal);
+  --h5-color: var(--sf-violet);
+  --h6-color: var(--sf-text-dim);
+
+  --inline-title-color: #23252E;
+  --bold-color: var(--sf-gold-deep);
+  --italic-color: var(--sf-azure);
+
+  --list-marker-color: var(--sf-gold-deep);
+  --list-marker-color-hover: #23252E;
+
+  --nav-item-color-active: #23252E;
+  --nav-item-color-selected: #23252E;
+  --nav-item-background-active: transparent;
+  --nav-item-background-selected: transparent;
+
+  --tab-text-color-focused-active: #23252E;
+  --tab-text-color-focused-active-current: #23252E;
+  --titlebar-text-color-focused: #23252E;
+
+  --table-header-color: var(--sf-gold-deep);
+  --tag-color: var(--sf-azure);
+  --tag-color-hover: #FFFFFF;
+  --tag-background: rgba(var(--sf-azure-rgb), 0.1);
+
+  --code-function: var(--sf-gold-deep);
+  --code-string: var(--sf-verdant);
+  --code-keyword: var(--sf-signal);
+  --code-property: var(--sf-azure);
+  --code-operator: var(--sf-cobalt);
+  --code-tag: var(--sf-violet);
+
+  --callout-tip: 122, 78, 6;
+  --callout-important: 122, 78, 6;
+  --callout-default: var(--sf-azure-rgb);
+
+  --icon-color-hover: #23252E;
+  --icon-color-active: #23252E;
+
+  /* Gold is never type here. It fills, it rails, it marks. */
+  --link-color-hover: var(--sf-gold-deep);
+  --text-accent: var(--sf-gold-deep);
+  --nav-heading-color-hover: var(--sf-azure);
+  --nav-collapse-icon-color-collapsed: var(--sf-azure);
+  --list-marker-color: var(--sf-gold-rule);
+  --list-marker-color-collapsed: var(--sf-signal);
+  --scrollbar-thumb-bg: rgba(122, 92, 36, 0.26);
+  --scrollbar-active-thumb-bg: rgba(122, 92, 36, 0.55);
+  --graph-node: var(--sf-text);
+  --graph-node-focused: var(--sf-gold-deep);
+  --graph-line: rgba(122, 92, 36, 0.3);
+  --code-value: var(--sf-flare);
+  --code-comment: var(--sf-text-faint);
+  --titlebar-text-color-highlighted: #23252E;
+  --status-bar-text-color: var(--sf-text-dim);
+}
+
+/* Every remaining place the dark scheme paints gold as type or as a thin
+   line. Fills keep the instrument gold, rails drop to the rule gold, type
+   drops to the deep gold or to slate ink. */
+.theme-light .titlebar-button:hover,
+.theme-light .tag-pane-tag.is-active .tag-pane-tag-text,
+.theme-light .bookmark .tree-item-self.is-active,
+.theme-light .metadata-property:hover .metadata-property-key-input,
+.theme-light .workspace-sidedock-vault-profile:hover,
+.theme-light .workspace-drawer-vault-switcher:hover,
+.theme-light .workspace-drawer-active-tab-header:hover {
+  color: #23252E;
+}
+
+.theme-light .tag-pane-tag-count,
+.theme-light .dataview.inline-field-value {
+  color: var(--sf-gold-deep);
+}
+
+.theme-light .dataview.inline-field-value {
+  background-color: rgba(var(--sf-gold-rgb), 0.3);
+}
+
+.theme-light .markdown-rendered h1,
+.theme-light .markdown-source-view.mod-cm6 .HyperMD-header-1,
+.theme-light .markdown-rendered th,
+.theme-light .block-language-dataview th,
+.theme-light table.dataview th {
+  border-bottom-color: var(--sf-gold-rule);
+}
+
+.theme-light .markdown-rendered pre,
+.theme-light .markdown-source-view.mod-cm6 .HyperMD-codeblock,
+.theme-light .block-language-chart,
+.theme-light .block-language-chartsview {
+  border-left-color: var(--sf-gold-rule);
+}
+
+.theme-light .notice {
+  border-color: var(--sf-gold-rule);
+}
+
+.theme-light .nav-file-title.is-active::before,
+.theme-light .tree-item-self.is-selected::before,
+.theme-light .workspace .mod-root .workspace-tab-header.is-active::after,
+.theme-light .side-dock-ribbon-action.is-active::after,
+.theme-light .cm-editor .cm-cursor,
+.theme-light .cm-editor .cm-dropCursor {
+  background: var(--sf-gold-rule);
+  border-left-color: var(--sf-gold-rule);
+}
+
+.theme-light .markdown-rendered hr,
+.theme-light .cm-hr {
+  background: linear-gradient(
+    to right,
+    var(--sf-gold-rule),
+    var(--sf-signal) 45%,
+    transparent
+  );
+}
+
+.theme-light .markdown-rendered h3::before {
+  background: var(--sf-signal);
+}
+
+.theme-light .list-bullet,
+.theme-light .HyperMD-list-line .cm-formatting-list {
+  color: var(--sf-gold-rule);
+}
+
+.theme-light .markdown-rendered h1,
+.theme-light .inline-title,
+.theme-light .markdown-rendered a.internal-link:hover {
+  text-shadow: none;
+}
+
+.theme-light .markdown-rendered code,
+.theme-light .cm-inline-code {
+  color: var(--sf-azure-deep);
+}
+
+.theme-light .modal-title,
+.theme-light .setting-item-heading .setting-item-name,
+.theme-light .view-header-title,
+.theme-light .nav-folder.mod-root > .nav-folder-title,
+.theme-light .canvas-node-label,
+.theme-light .kanban-plugin__lane-title,
+.theme-light .block-language-dataview th,
+.theme-light table.dataview th,
+.theme-light .markdown-rendered th {
+  color: #23252E;
+}
+
+.theme-light .suggestion-item.is-selected,
+.theme-light .vertical-tab-nav-item.is-active,
+.theme-light .menu-item:hover,
+.theme-light .menu-item.selected,
+.theme-light .clickable-icon:hover,
+.theme-light .side-dock-ribbon-action:hover {
+  color: #23252E;
+  background-color: rgba(var(--sf-gold-rgb), 0.4);
+}
+
+.theme-light .nav-file-title.is-active .nav-file-title-content,
+.theme-light .workspace .mod-root .workspace-tab-header.is-active .workspace-tab-header-inner-title,
+.theme-light .status-bar-item.mod-clickable:hover,
+.theme-light .search-result-file-title:hover,
+.theme-light .outline .tree-item-self:hover,
+.theme-light .external-link:hover,
+.theme-light .markdown-embed-link:hover {
+  color: #23252E;
+}
+
+.theme-light .mermaid .node rect,
+.theme-light .mermaid .node circle,
+.theme-light .mermaid .node ellipse,
+.theme-light .mermaid .node polygon,
+.theme-light .mermaid .node path {
+  fill: #FFFBF3 !important;
+  stroke: #23252E !important;
+}
+
+.theme-light .mermaid .edgePath .path,
+.theme-light .mermaid .flowchart-link {
+  stroke: var(--sf-azure-deep) !important;
+}
+
+/* The viewport overlay needs a positioned ancestor in both schemes */
+.sf-viewport .markdown-preview-view,
+.sf-viewport .markdown-source-view {
+  position: relative;
+}
+
+/* ---- The tab bar and the window buttons ---- */
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* ---- end: the tab bar and the window buttons ---- */

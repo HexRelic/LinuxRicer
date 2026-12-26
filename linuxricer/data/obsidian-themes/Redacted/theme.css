@@ -1,0 +1,1357 @@
+/* ==========================================================================
+   REDACTED  ::  FOIA / declassified-document aesthetic
+   Old archival paper (light) and charcoal archive (dark), Courier
+   typewriter faces throughout, alert-red used strictly as stamp: fills and
+   rules only, never as body type (three-role accent rule).
+   Architecture: seated cards, tab groups read as paper sheets sitting in
+   the workspace gutter; focus shown by red rails, not elevation.
+   Paper overlay, three independent layers so each can be toggled off:
+     body::before           = fiber grain + foxing spots
+     .app-container::before = the three fold creases
+     body::after            = window vignette
+   All three are fixed, click-transparent, and sit above the UI.
+   Light = the document. Dark = the microfilm print.
+
+   Structure
+   01  Fonts and global non-color tokens
+   02  Raw palette (dark)  :: CHARCOAL ARCHIVE
+   03  Raw palette (light) :: OLD PAPER
+   04  Semantic mapping (shared)
+   05  Window chrome + paper texture
+   06  Tabs and workspace
+   07  Navigation
+   08  Search and quick switcher
+   09  Editor typography
+   10  Links, tags, footnotes
+   11  Lists, blockquotes, rules, tables
+   12  Code
+   13  Callouts
+   14  Properties, embeds, file header
+   15  Modals, menus, suggestions, settings, notices, tooltips
+   16  Form controls
+   17  Core plugins: graph, canvas
+   18  Community plugins: Dataview, Mermaid, charts, Kanban
+   19  Opt-in cssclasses
+   20  Motion, focus, print
+   21  Light mode legibility overrides
+
+   No remote assets are loaded. Fonts resolve from the local system.
+   ========================================================================== */
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+   ========================================================================== */
+body {
+  --font-interface-theme: 'Courier Prime', 'Courier New', Courier, 'American Typewriter', 'Nimbus Mono PS', monospace;
+  --font-text-theme: 'Courier Prime', 'Courier New', Courier, 'American Typewriter', 'Nimbus Mono PS', monospace;
+  --font-monospace-theme: 'Courier Prime', 'Courier New', Courier, monospace;
+  --font-text-size: 16px;
+  --line-height-normal: 1.65;
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 17px;
+  --bold-weight: 700;
+
+  /* one multiplier drives every radius */
+  --rd-round: 1;
+  --radius-s: calc(5px * var(--rd-round));
+  --radius-m: calc(8px * var(--rd-round));
+  --radius-l: calc(12px * var(--rd-round));
+  --radius-xl: calc(16px * var(--rd-round));
+  --rd-radius-pill: calc(999px * var(--rd-round));
+
+  /* architecture primitives */
+  --rd-hair: 1px;
+  --rd-rail: 2px;
+  --rd-pane-radius: var(--radius-l);
+  --rd-pane-gap: 7px;
+  --input-radius: var(--radius-s);
+  --button-radius: var(--radius-s);
+  --modal-radius: var(--radius-l);
+  --tab-radius: calc(7px * var(--rd-round));
+  --tab-radius-active: calc(7px * var(--rd-round));
+  --callout-radius: var(--radius-s);
+  --code-radius: var(--radius-s);
+  --checkbox-radius: calc(3px * var(--rd-round));
+  --toggle-radius: var(--rd-radius-pill);
+  --tag-radius: calc(3px * var(--rd-round));
+  --divider-width: 1px;
+  --divider-width-hover: 2px;
+  --border-width: 1px;
+
+  --file-line-width: 760px;
+  --file-margins: 32px 30px 44px 30px;
+  --nav-item-padding: 5px 10px 5px 16px;
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-weight-active: 700;
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 400;
+
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.55;
+  --callout-title-weight: 700;
+  --blockquote-border-thickness: 3px;
+  --hr-thickness: 2px;
+  --footnote-size: 0.85em;
+
+  /* theme-private knobs */
+  --rd-glow-strength: 0.35;
+  --rd-tracking-ui: 0.04em;
+  --rd-tracking-stamp: 0.10em;
+}
+
+/* ==========================================================================
+   02  RAW PALETTE (DARK)  ::  CHARCOAL ARCHIVE
+   Warm-neutral dark greys, not brown. Cream typewriter ink on top,
+   red survives as the stamp.
+   ========================================================================== */
+.theme-dark {
+  color-scheme: dark;
+
+  --rd-void: #141414;
+  --rd-night: #191918;
+  --rd-panel: #1E1E1C;
+  --rd-panel-alt: #242422;
+  --rd-elevated: #2A2A27;
+  --rd-line: #3B3B36;
+  --rd-line-strong: #54534B;
+  --rd-ink-rule: #DDD8C9;
+
+  --rd-accent-fill: #E81C1C;
+  --rd-accent-hot: #FF3B2B;
+  --rd-accent-deep: #FF6B52;
+  --rd-accent-rgb: 232, 28, 28;
+
+  --rd-text: #DDD8C9;
+  --rd-text-dim: #ABA696;
+  --rd-text-faint: #8A867A;
+
+  --rd-ink-bar: #DDD8C9;
+  --rd-ink-bar-text: #171716;
+
+  --rd-well: rgba(221, 216, 201, 0.05);
+  --rd-menu-bg: #0D0D0C;
+  --rd-menu-text: #DDD8C9;
+  --rd-menu-sep: rgba(221, 216, 201, 0.18);
+  --rd-status-bg: #0D0D0C;
+  --rd-status-text: #B8B3A2;
+  --rd-table-head-bg: #DDD8C9;
+  --rd-table-head-text: #171716;
+  --rd-code-inline-text: #DDD8C9;
+  --rd-paper-curl: inset 0 0 34px rgba(0, 0, 0, 0.4);
+
+  --color-base-00: var(--rd-void);
+  --color-base-05: var(--rd-night);
+  --color-base-10: var(--rd-panel);
+  --color-base-20: var(--rd-panel-alt);
+  --color-base-25: var(--rd-elevated);
+  --color-base-30: var(--rd-line);
+  --color-base-35: var(--rd-line-strong);
+  --color-base-40: #5E5D54;
+  --color-base-50: var(--rd-text-faint);
+  --color-base-60: #98948A;
+  --color-base-70: var(--rd-text-dim);
+  --color-base-100: var(--rd-text);
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  --color-red: #FF6B52;      --color-red-rgb: 255, 107, 82;
+  --color-orange: #E89A4E;   --color-orange-rgb: 232, 154, 78;
+  --color-yellow: #D9B44A;   --color-yellow-rgb: 217, 180, 74;
+  --color-green: #8FAE5A;    --color-green-rgb: 143, 174, 90;
+  --color-cyan: #5FB3AC;     --color-cyan-rgb: 95, 179, 172;
+  --color-blue: #6E9BD1;     --color-blue-rgb: 110, 155, 209;
+  --color-purple: #A98FD9;   --color-purple-rgb: 169, 143, 217;
+  --color-pink: #E08AA8;     --color-pink-rgb: 224, 138, 168;
+
+  /* true HSL of #E81C1C */
+  --accent-h: 0;
+  --accent-s: 81.6%;
+  --accent-l: 51%;
+
+  --background-primary: var(--rd-panel);
+  --background-primary-alt: var(--rd-panel-alt);
+  --background-secondary: var(--rd-night);
+  --background-secondary-alt: var(--rd-void);
+  --background-modifier-hover: rgba(221, 216, 201, 0.06);
+  --background-modifier-active-hover: rgba(221, 216, 201, 0.09);
+  --background-modifier-border: var(--rd-line);
+  --background-modifier-border-hover: var(--rd-line-strong);
+  --background-modifier-border-focus: var(--rd-accent-fill);
+  --background-modifier-error: rgba(232, 28, 28, 0.22);
+  --background-modifier-error-hover: rgba(232, 28, 28, 0.32);
+  --background-modifier-success: rgba(143, 174, 90, 0.2);
+  --background-modifier-message: rgba(255, 107, 82, 0.28);
+  --background-modifier-form-field: #101010;
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.6);
+  --background-modifier-cover: rgba(5, 5, 5, 0.65);
+
+  --text-normal: var(--rd-text);
+  --text-muted: var(--rd-text-dim);
+  --text-faint: var(--rd-text-faint);
+  --text-on-accent: #FFF6EC;
+  --text-error: #FF6B52;
+  --text-error-hover: #FF8A70;
+  --text-warning: #E8B84E;
+  --text-success: #A3C274;
+  --text-accent: var(--rd-accent-deep);
+  --text-accent-hover: #FF8A70;
+  --text-selection: rgba(255, 107, 82, 0.30);
+  --text-highlight-bg: #0A0A0A;
+  --text-blockquote: var(--rd-text-dim);
+  --interactive-normal: var(--rd-elevated);
+  --interactive-hover: #32322E;
+  --interactive-accent: var(--rd-accent-fill);
+  --interactive-accent-hover: #FF4130;
+
+  --code-background: #161615;
+  --rd-code-inline-bg: #161615;
+  --rd-code-border: #33332F;
+
+  --callout-info: 110, 155, 209;
+  --callout-tip: 143, 174, 90;
+  --callout-warning: 232, 154, 78;
+  --callout-error: 255, 107, 82;
+  --callout-success: 143, 174, 90;
+  --callout-question: 95, 179, 172;
+  --callout-quote: 178, 152, 104;
+  --callout-example: 169, 143, 217;
+  --callout-bug: 255, 107, 82;
+  --callout-todo: 255, 107, 82;
+
+  --rd-glow: 0 0 calc(16px * var(--rd-glow-strength)) rgba(var(--rd-accent-rgb), 0.4);
+}
+
+/* ==========================================================================
+   03  RAW PALETTE (LIGHT)  ::  OLD PAPER
+   Desaturated warm greige, aged archival paper, not manila yellow.
+   Hue family chosen first, stepped 3 to 5% apart, editor lightest.
+   ========================================================================== */
+.theme-light {
+  color-scheme: light;
+
+  --rd-void: #E8E1CC;
+  --rd-night: #D5CBB2;
+  --rd-panel: #E8E1CC;
+  --rd-panel-alt: #DFD7C0;
+  --rd-elevated: #CFC4A9;
+  --rd-line: #A79A7C;
+  --rd-line-strong: #8A7C5F;
+  --rd-ink-rule: #211C15;
+
+  --rd-accent-fill: #E81C1C;
+  --rd-accent-hot: #FF0000;
+  --rd-accent-deep: #A01313;
+  --rd-accent-rgb: 232, 28, 28;
+
+  --rd-text: #1F1A13;
+  --rd-text-dim: #4E483A;
+  --rd-text-faint: #665F4C;
+
+  --rd-ink-bar: #211C15;
+  --rd-ink-bar-text: #E8E1CC;
+
+  --rd-well: rgba(70, 64, 50, 0.06);
+  --rd-menu-bg: #211C15;
+  --rd-menu-text: #E8E1CC;
+  --rd-menu-sep: rgba(232, 225, 204, 0.2);
+  --rd-status-bg: #211C15;
+  --rd-status-text: #D8D2BE;
+  --rd-table-head-bg: #211C15;
+  --rd-table-head-text: #E8E1CC;
+  --rd-code-inline-text: #1F1A13;
+  --rd-paper-curl: inset 0 0 34px rgba(94, 85, 60, 0.12);
+
+  --color-base-00: #C9BEA3;
+  --color-base-05: var(--rd-night);
+  --color-base-10: var(--rd-void);
+  --color-base-20: var(--rd-panel-alt);
+  --color-base-25: var(--rd-elevated);
+  --color-base-30: var(--rd-line);
+  --color-base-35: var(--rd-line-strong);
+  --color-base-40: #756A52;
+  --color-base-50: var(--rd-text-faint);
+  --color-base-60: #57513F;
+  --color-base-70: var(--rd-text-dim);
+  --color-base-100: var(--rd-text);
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+
+  --color-red: #C41414;      --color-red-rgb: 196, 20, 20;
+  --color-orange: #B05E14;   --color-orange-rgb: 176, 94, 20;
+  --color-yellow: #8F6B14;   --color-yellow-rgb: 143, 107, 20;
+  --color-green: #446020;    --color-green-rgb: 68, 96, 32;
+  --color-cyan: #2E6E6A;     --color-cyan-rgb: 46, 110, 106;
+  --color-blue: #274B7A;     --color-blue-rgb: 39, 75, 122;
+  --color-purple: #5C4477;   --color-purple-rgb: 92, 68, 119;
+  --color-pink: #A84A6B;     --color-pink-rgb: 168, 74, 107;
+
+  --accent-h: 0;
+  --accent-s: 81.6%;
+  --accent-l: 51%;
+
+  --background-primary: var(--rd-panel);
+  --background-primary-alt: var(--rd-panel-alt);
+  --background-secondary: var(--rd-night);
+  --background-secondary-alt: #C9BEA3;
+  --background-modifier-hover: rgba(70, 64, 50, 0.07);
+  --background-modifier-active-hover: rgba(70, 64, 50, 0.13);
+  --background-modifier-border: var(--rd-line);
+  --background-modifier-border-hover: var(--rd-line-strong);
+  --background-modifier-border-focus: var(--rd-accent-fill);
+  --background-modifier-error: rgba(232, 28, 28, 0.14);
+  --background-modifier-error-hover: rgba(232, 28, 28, 0.22);
+  --background-modifier-success: rgba(68, 96, 32, 0.14);
+  --background-modifier-message: rgba(232, 28, 28, 0.22);
+  --background-modifier-form-field: #FFFFFF;
+  --background-modifier-box-shadow: rgba(70, 60, 35, 0.22);
+  --background-modifier-cover: rgba(60, 55, 42, 0.4);
+
+  --text-normal: var(--rd-text);
+  --text-muted: var(--rd-text-dim);
+  --text-faint: var(--rd-text-faint);
+  --text-on-accent: #FFFCF2;
+  --text-error: #B01212;
+  --text-error-hover: #D42B2B;
+  --text-warning: #7A5A10;
+  --text-success: #446020;
+  --text-accent: var(--rd-accent-deep);
+  --text-accent-hover: #C41414;
+  --text-selection: rgba(232, 28, 28, 0.26);
+  --text-highlight-bg: #211C15;
+  --text-blockquote: var(--rd-text-dim);
+  --interactive-normal: var(--rd-elevated);
+  --interactive-hover: #D9CFB5;
+  --interactive-accent: var(--rd-accent-fill);
+  --interactive-accent-hover: #C41414;
+
+  --code-background: #FFFFFF;
+  --rd-code-inline-bg: #FFFFFF;
+  --rd-code-border: #C6BBA0;
+
+  --callout-info: 39, 75, 122;
+  --callout-tip: 79, 107, 46;
+  --callout-warning: 143, 107, 20;
+  --callout-error: 196, 20, 20;
+  --callout-success: 68, 96, 32;
+  --callout-question: 46, 110, 106;
+  --callout-quote: 107, 96, 72;
+  --callout-example: 92, 68, 119;
+  --callout-bug: 168, 42, 42;
+  --callout-todo: 196, 20, 20;
+
+  --rd-glow: 0 0 calc(14px * var(--rd-glow-strength)) rgba(var(--rd-accent-rgb), 0.3);
+}
+
+/* ==========================================================================
+   04  SEMANTIC MAPPING (SHARED)
+   ========================================================================== */
+body {
+  --divider-color: var(--rd-line);
+  --icon-color: var(--text-muted);
+  --icon-color-hover: var(--text-normal);
+  --icon-color-active: var(--rd-accent-deep);
+  --icon-stroke: 1.5px;
+
+  /* pane-card shadow stack, one variable so toggles stay composable:
+     ring, then drop shadow, then the paper-curl inset */
+  --rd-card-shadow:
+    0 0 0 var(--rd-hair) var(--rd-line-strong),
+    0 10px 26px var(--background-modifier-box-shadow),
+    var(--rd-paper-curl);
+
+  --link-color: var(--rd-accent-deep);
+  --link-hover: var(--text-error);
+  --link-external-color: var(--text-normal);
+  --link-unresolved-color: var(--text-faint);
+  --link-unresolved-decoration-color: var(--rd-accent-deep);
+
+  --bold-color: var(--rd-text);
+  --italic-color: var(--rd-text-dim);
+
+  --h1-color: var(--rd-text);
+  --h2-color: var(--rd-text);
+  --h3-color: var(--rd-text);
+  --h4-color: var(--rd-text-dim);
+  --h5-color: var(--rd-text-dim);
+  --h6-color: var(--rd-text-faint);
+  --inline-title-color: var(--rd-text);
+  --heading-formatting: var(--text-faint);
+
+  --tag-color: var(--rd-accent-deep);
+  --tag-color-hover: var(--rd-accent-fill);
+  --tag-background: transparent;
+  --tag-background-hover: rgba(var(--rd-accent-rgb), 0.08);
+  --tag-border-color: currentColor;
+  --tag-border-width: 1px;
+  --tag-padding-x: 8px;
+  --tag-padding-y: 2px;
+  --tag-weight: 700;
+
+  --list-marker-color: var(--rd-accent-fill);
+  --blockquote-border-color: var(--rd-ink-rule);
+  --blockquote-background-color: var(--rd-well);
+  --hr-color: var(--rd-ink-rule);
+  --hr-thickness: 3px;
+
+  --table-border-color: var(--rd-line-strong);
+  --table-border-width: 1px;
+  --table-header-background: var(--rd-table-head-bg);
+  --table-header-color: var(--rd-table-head-text);
+  --table-row-background-hover: rgba(var(--rd-accent-rgb), 0.05);
+  --table-row-alt-background: var(--rd-well);
+
+  --metadata-label-color: var(--text-faint);
+  --metadata-divider-color: var(--rd-line);
+  --metadata-property-background-hover: var(--background-modifier-hover);
+
+  --embed-background: var(--background-primary-alt);
+  --embed-border-left: 3px solid var(--rd-accent-fill);
+  --embed-padding: 4px 18px;
+
+  --modal-background: var(--background-primary);
+  --modal-border-color: var(--rd-line-strong);
+  --modal-border-width: 1px;
+  --prompt-border-color: var(--rd-line-strong);
+
+  --checkbox-color: var(--rd-accent-fill);
+  --checkbox-border-color: var(--rd-ink-rule);
+  --checkbox-marker-color: #FFFCF2;
+  --toggle-thumb-color: #FFFCF2;
+  --slider-track-background: var(--rd-line-strong);
+  --slider-thumb-border-color: var(--rd-accent-fill);
+
+  --tab-background-active: var(--background-primary);
+  --tab-container-background: transparent;
+  --tab-divider-color: var(--rd-line);
+  --tab-text-color: var(--text-muted);
+  --tab-text-color-focused: var(--text-normal);
+  --tab-text-color-focused-active: var(--text-normal);
+
+  --nav-item-color: var(--text-normal);
+  --nav-item-color-hover: var(--text-normal);
+  --nav-item-color-active: var(--rd-ink-bar-text);
+  --nav-item-background-hover: var(--background-modifier-hover);
+  --nav-item-background-active: var(--rd-ink-bar);
+  --nav-heading-color: var(--text-faint);
+  --nav-collapse-icon-color: var(--text-faint);
+  --nav-collapse-icon-color-collapsed: var(--text-muted);
+  --nav-indentation-guide-color: var(--rd-line);
+
+  --scrollbar-bg: transparent;
+
+  --titlebar-background: var(--background-secondary-alt);
+  --titlebar-background-focused: var(--background-secondary-alt);
+  --titlebar-border-color: var(--rd-line);
+  --titlebar-border-width: 1px;
+  --titlebar-text-color: var(--text-muted);
+  --titlebar-text-color-focused: var(--text-normal);
+  --titlebar-text-weight: 700;
+
+  --ribbon-background: var(--background-secondary-alt);
+  --ribbon-background-collapsed: var(--background-secondary-alt);
+
+  --status-bar-background: var(--rd-status-bg);
+  --status-bar-border-color: var(--rd-line-strong);
+  --status-bar-border-width: 1px 0 0 1px;
+  --status-bar-font-size: 10px;
+  --status-bar-text-color: var(--rd-status-text);
+
+  --file-header-border: var(--rd-line);
+  --file-header-font-size: var(--font-ui-medium);
+  --file-header-font-weight: 700;
+
+  --graph-node-focused: var(--rd-accent-fill);
+  --graph-node-unresolved: var(--text-faint);
+
+  --canvas-card-label-color: var(--text-faint);
+
+  caret-color: var(--rd-accent-fill);
+}
+
+.theme-light {
+  --scrollbar-thumb-bg: rgba(70, 64, 50, 0.35);
+  --scrollbar-active-thumb-bg: rgba(70, 64, 50, 0.55);
+  --graph-line: rgba(70, 64, 50, 0.3);
+  --graph-node: #57513F;
+  --graph-node-focused: #E81C1C;
+  --graph-node-tag: #446020;
+  --graph-node-attachment: #274B7A;
+  --graph-text: var(--rd-text-dim);
+  --canvas-background: #DCD3BB;
+  --canvas-dot-pattern: rgba(70, 64, 50, 0.2);
+  --canvas-color-1: 196, 20, 20;
+  --canvas-color-2: 176, 94, 20;
+  --canvas-color-3: 143, 107, 20;
+  --canvas-color-4: 68, 96, 32;
+  --canvas-color-5: 46, 110, 106;
+  --canvas-color-6: 39, 75, 122;
+}
+.theme-dark {
+  --scrollbar-thumb-bg: rgba(221, 216, 201, 0.2);
+  --scrollbar-active-thumb-bg: rgba(221, 216, 201, 0.38);
+  --graph-line: rgba(221, 216, 201, 0.14);
+  --graph-node: #C6C1B0;
+  --graph-node-focused: #FF6B52;
+  --graph-node-tag: #8FAE5A;
+  --graph-node-attachment: #6E9BD1;
+  --graph-text: var(--rd-text-dim);
+  --canvas-background: #101010;
+  --canvas-card-label-color: #8A867A;
+  --canvas-dot-pattern: rgba(221, 216, 201, 0.1);
+  --canvas-color-1: 255, 107, 82;
+  --canvas-color-2: 232, 154, 78;
+  --canvas-color-3: 217, 180, 74;
+  --canvas-color-4: 143, 174, 90;
+  --canvas-color-5: 95, 179, 172;
+  --canvas-color-6: 110, 155, 209;
+}
+
+/* ==========================================================================
+   05  WINDOW CHROME + PAPER TEXTURE
+   Three independent layers, each switchable on its own:
+     body::before, fiber grain + foxing spots
+     .app-container::before, the three fold creases
+     body::after, window vignette
+   All fixed, pointer-events none, above the UI but never blocking input.
+   ========================================================================== */
+.app-container { background-color: var(--background-primary); }
+.horizontal-main-container, .workspace { background: transparent; }
+
+body::before, body::after, .app-container::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background-attachment: fixed;
+}
+
+/* --- layer 1: grain + foxing ------------------------------------------- */
+.theme-light::before {
+  background-image:
+    radial-gradient(3px 3px at 18% 22%, rgba(133, 100, 30, 0.12), transparent 75%),
+    radial-gradient(2px 2px at 72% 12%, rgba(133, 100, 30, 0.10), transparent 75%),
+    radial-gradient(4px 4px at 85% 64%, rgba(133, 100, 30, 0.09), transparent 75%),
+    radial-gradient(2px 2px at 30% 80%, rgba(133, 100, 30, 0.10), transparent 75%),
+    radial-gradient(3px 3px at 58% 42%, rgba(133, 100, 30, 0.08), transparent 75%),
+    radial-gradient(2px 2px at 92% 88%, rgba(133, 100, 30, 0.10), transparent 75%),
+    repeating-linear-gradient(0deg, rgba(94, 85, 60, 0.022) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(94, 85, 60, 0.018) 0 1px, transparent 1px 4px);
+}
+.theme-dark::before {
+  background-image:
+    radial-gradient(3px 3px at 18% 22%, rgba(221, 216, 201, 0.03), transparent 75%),
+    radial-gradient(2px 2px at 72% 12%, rgba(221, 216, 201, 0.025), transparent 75%),
+    radial-gradient(4px 4px at 85% 64%, rgba(0, 0, 0, 0.45), transparent 75%),
+    radial-gradient(2px 2px at 30% 80%, rgba(0, 0, 0, 0.4), transparent 75%),
+    radial-gradient(3px 3px at 58% 42%, rgba(221, 216, 201, 0.02), transparent 75%),
+    radial-gradient(2px 2px at 92% 88%, rgba(0, 0, 0, 0.4), transparent 75%),
+    repeating-linear-gradient(0deg, rgba(221, 216, 201, 0.014) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(221, 216, 201, 0.011) 0 1px, transparent 1px 4px);
+}
+
+/* --- layer 2: the three fold creases ----------------------------------- */
+.theme-light .app-container::before {
+  background-image:
+    /* vertical fold ~36%: shadow edge then light edge */
+    linear-gradient(90deg, transparent 35.8%, rgba(94, 85, 60, 0.07) 36%,
+      rgba(255, 253, 244, 0.55) 36.14%, transparent 36.4%),
+    /* horizontal fold ~58% */
+    linear-gradient(0deg, transparent 57.8%, rgba(94, 85, 60, 0.06) 58%,
+      rgba(255, 253, 244, 0.45) 58.12%, transparent 58.35%),
+    /* diagonal fold from the top-right corner */
+    linear-gradient(115deg, transparent 78%, rgba(94, 85, 60, 0.05) 78.4%,
+      rgba(255, 253, 244, 0.35) 78.55%, transparent 78.9%);
+}
+.theme-dark .app-container::before {
+  background-image:
+    linear-gradient(90deg, transparent 35.8%, rgba(0, 0, 0, 0.5) 36%,
+      rgba(255, 251, 240, 0.04) 36.14%, transparent 36.4%),
+    linear-gradient(0deg, transparent 57.8%, rgba(0, 0, 0, 0.45) 58%,
+      rgba(255, 251, 240, 0.035) 58.12%, transparent 58.35%),
+    linear-gradient(115deg, transparent 78%, rgba(0, 0, 0, 0.4) 78.4%,
+      rgba(255, 251, 240, 0.03) 78.55%, transparent 78.9%);
+}
+
+/* --- layer 3: vignette -------------------------------------------------- */
+.theme-light::after {
+  background-image:
+    radial-gradient(140% 125% at 50% 48%, transparent 62%, rgba(94, 85, 60, 0.12) 100%);
+}
+.theme-dark::after {
+  background-image:
+    radial-gradient(140% 125% at 50% 48%, transparent 62%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+.titlebar { letter-spacing: var(--rd-tracking-stamp); }
+.titlebar-text {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.status-bar {
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--rd-tracking-stamp);
+  gap: 14px;
+}
+
+.side-dock-ribbon, .workspace-ribbon { background: var(--ribbon-background); }
+.clickable-icon {
+  border-radius: var(--radius-s);
+  letter-spacing: var(--rd-tracking-ui);
+}
+.clickable-icon:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.clickable-icon.is-active {
+  color: var(--rd-accent-deep);
+  background: rgba(var(--rd-accent-rgb), 0.12);
+  box-shadow: inset 2px 0 0 var(--rd-accent-fill);
+  border-radius: var(--radius-s);
+}
+
+.workspace-leaf-resize-handle { background: transparent; border-color: var(--divider-color); }
+.workspace-leaf-resize-handle:hover { background: var(--rd-accent-fill); }
+
+.workspace-drop-overlay {
+  background: rgba(var(--rd-accent-rgb), 0.14);
+  border: 2px dashed var(--rd-accent-fill);
+  border-radius: var(--radius-m);
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  border-radius: var(--rd-radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ==========================================================================
+   06  TABS AND WORKSPACE  ::  seated paper sheets
+   ========================================================================== */
+.workspace-split.mod-root {
+  padding: var(--rd-pane-gap) calc(var(--rd-pane-gap) + 2px) calc(var(--rd-pane-gap) + 2px) 0;
+  background: transparent;
+}
+.workspace-split.mod-root .workspace-tabs {
+  background: var(--background-secondary);
+  border-radius: var(--rd-pane-radius);
+  box-shadow: var(--rd-card-shadow);
+  overflow: hidden;
+}
+.workspace-tab-header-container {
+  background: transparent;
+  border-bottom: var(--rd-hair) solid var(--rd-line);
+  padding-top: 5px;
+}
+.workspace-tab-header {
+  background: transparent;
+  border-radius: var(--tab-radius) var(--tab-radius) 0 0;
+  position: relative;
+}
+.workspace-tab-header:hover { background: var(--background-modifier-hover); }
+.workspace-tab-header.is-active {
+  background: var(--tab-background-active);
+  box-shadow: inset 0 var(--rd-rail) 0 0 var(--rd-line-strong);
+}
+.workspace-tab-header.is-active::after {
+  content: "";
+  position: absolute;
+  left: 16px; right: 16px; bottom: 3px;
+  height: var(--rd-rail);
+  border-radius: 2px;
+  background: var(--rd-accent-fill);
+}
+.workspace-tab-header-inner-title { letter-spacing: var(--rd-tracking-ui); }
+
+.workspace-tabs.mod-stacked .workspace-tab-header-container {
+  background: var(--background-secondary);
+  border-right: var(--rd-hair) solid var(--rd-line);
+}
+.workspace-tabs.mod-stacked .workspace-tab-header {
+  box-shadow: 0 0 0 var(--rd-hair) var(--rd-line);
+  border-radius: var(--tab-radius);
+}
+
+.workspace-split.mod-left-split, .workspace-split.mod-right-split {
+  background: var(--background-secondary);
+}
+.workspace-split.mod-left-split .workspace-tab-header-container,
+.workspace-split.mod-right-split .workspace-tab-header-container {
+  background: var(--background-secondary-alt);
+}
+
+.view-header { border-bottom: var(--rd-hair) solid var(--file-header-border); }
+.workspace-leaf.mod-active .view-header { border-bottom-color: var(--rd-accent-fill); }
+.view-header-title { letter-spacing: var(--rd-tracking-ui); }
+
+/* ==========================================================================
+   07  NAVIGATION
+   ========================================================================== */
+.nav-file-title, .nav-folder-title {
+  border-radius: var(--radius-s);
+  letter-spacing: var(--rd-tracking-ui);
+}
+.nav-file-title.is-active, .nav-folder-title.is-active {
+  font-weight: var(--nav-item-weight-active);
+  border-radius: var(--rd-radius-pill);
+}
+.nav-folder-title {
+  text-transform: uppercase;
+  font-size: 0.94em;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+}
+.nav-file-tag, .tree-item-flair {
+  font-family: var(--font-monospace-theme);
+  font-size: 10px;
+  color: var(--text-faint);
+  letter-spacing: 0.06em;
+  background: var(--rd-well);
+  border-radius: var(--radius-s);
+}
+.nav-buttons-container {
+  background: var(--rd-well);
+  border-radius: var(--radius-m);
+  padding: 2px;
+}
+.nav-buttons-container .clickable-icon { border-radius: var(--radius-s); }
+
+.tree-item-self { border-radius: var(--radius-s); letter-spacing: var(--rd-tracking-ui); }
+.tree-item-self.is-active {
+  background: rgba(var(--rd-accent-rgb), 0.1);
+  box-shadow: inset 2px 0 0 var(--rd-accent-fill);
+  color: var(--text-normal);
+}
+.nav-folder-children { border-left-color: var(--nav-indentation-guide-color); }
+
+/* vault switcher */
+.workspace-sidedock-vault-profile,
+.workspace-drawer-vault-switcher {
+  background: var(--background-secondary-alt);
+  border-top: var(--rd-hair) solid var(--rd-line);
+  letter-spacing: var(--rd-tracking-ui);
+}
+
+/* ==========================================================================
+   08  SEARCH AND QUICK SWITCHER
+   ========================================================================== */
+.search-input-container input, .document-search-container input {
+  background: var(--background-modifier-form-field);
+  border: var(--rd-hair) solid var(--rd-line-strong);
+  border-radius: var(--input-radius);
+}
+.search-result-file-match { border-radius: var(--radius-s); letter-spacing: var(--rd-tracking-ui); }
+.search-result-file-match:hover { background: var(--background-modifier-hover); }
+.search-result-file-matched-text { background: var(--background-modifier-message); border-radius: 2px; }
+
+.prompt {
+  background: var(--background-primary);
+  border: var(--rd-hair) solid var(--prompt-border-color);
+  border-radius: var(--radius-l);
+  box-shadow: 0 0 0 var(--rd-hair) var(--rd-line), 0 18px 50px var(--background-modifier-box-shadow);
+}
+.prompt-input-container input { background: transparent; letter-spacing: var(--rd-tracking-ui); }
+.suggestion-container {
+  background: var(--background-primary);
+  border: var(--rd-hair) solid var(--rd-line-strong);
+  border-radius: var(--radius-m);
+  box-shadow: 0 12px 32px var(--background-modifier-box-shadow);
+}
+.suggestion-item { border-radius: var(--radius-s); letter-spacing: var(--rd-tracking-ui); }
+.suggestion-item.is-selected {
+  background: rgba(var(--rd-accent-rgb), 0.1);
+  box-shadow: inset 3px 0 0 var(--rd-accent-fill);
+}
+
+/* ==========================================================================
+   09  EDITOR TYPOGRAPHY
+   ========================================================================== */
+.inline-title {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-bottom: 3px solid var(--rd-accent-fill);
+  padding-bottom: 6px;
+}
+
+.markdown-rendered h1, .HyperMD-header-1 {
+  letter-spacing: 0.08em;
+  border-bottom: 4px double var(--rd-ink-rule);
+  padding-bottom: 0.25em;
+}
+.markdown-rendered h2, .HyperMD-header-2 { position: relative; letter-spacing: 0.06em; }
+.markdown-rendered h2::before, .HyperMD-header-2::before {
+  content: "";
+  position: absolute;
+  left: -15px; top: 0.6em;
+  width: 7px; height: 7px;
+  background: var(--rd-accent-fill);
+}
+.markdown-rendered h3, .HyperMD-header-3 { position: relative; letter-spacing: 0.05em; }
+.markdown-rendered h3::before, .HyperMD-header-3::before {
+  content: "";
+  position: absolute;
+  left: -15px; top: 0.72em;
+  width: 9px; height: 2px;
+  background: var(--rd-accent-fill);
+}
+.markdown-rendered h4, .HyperMD-header-4 { letter-spacing: 0.05em; }
+.markdown-rendered h5, .HyperMD-header-5 { letter-spacing: 0.08em; }
+.markdown-rendered h6, .HyperMD-header-6 { letter-spacing: 0.12em; }
+.cm-heading-formatting { color: var(--heading-formatting); }
+
+strong { font-weight: var(--bold-weight); }
+del, s { color: var(--text-faint); }
+
+/* redaction bars: ==highlight== hides until hovered */
+.markdown-rendered mark, .cm-highlight {
+  background: var(--text-highlight-bg);
+  color: var(--text-highlight-bg);
+  border-radius: 2px;
+  padding: 0 3px;
+}
+.theme-dark .markdown-rendered mark, .theme-dark .cm-highlight {
+  box-shadow: 0 0 0 var(--rd-hair) rgba(221, 216, 201, 0.22);
+}
+.markdown-rendered mark:hover, .cm-highlight:hover { color: var(--background-primary); }
+.theme-dark .markdown-rendered mark:hover, .theme-dark .cm-highlight:hover { color: var(--rd-text); }
+
+/* ==========================================================================
+   10  LINKS, TAGS, FOOTNOTES
+   ========================================================================== */
+.internal-link { text-decoration: none; }
+.internal-link:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.external-link { text-decoration: underline; text-decoration-thickness: 1px; }
+.internal-link.is-unresolved { text-decoration: underline dashed; text-underline-offset: 3px; }
+
+.tag {
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--rd-tracking-stamp);
+  font-size: 0.84em;
+}
+.tag:hover { background: var(--tag-background-hover); }
+/* Live Preview tag faces */
+.cm-hashtag-begin, .cm-hashtag-end {
+  color: var(--tag-color);
+  letter-spacing: var(--rd-tracking-stamp);
+  text-transform: uppercase;
+}
+
+.footnotes, .footnote-ref, .footnote-link { font-size: var(--footnote-size); color: var(--text-muted); }
+
+/* ==========================================================================
+   11  LISTS, BLOCKQUOTES, RULES, TABLES
+   ========================================================================== */
+ul, ol { letter-spacing: var(--rd-tracking-ui); }
+li::marker { font-weight: 700; }
+.list-bullet, .list-collapse-indicator { color: var(--list-marker-color); }
+
+blockquote { border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+
+hr {
+  width: 62%;
+  margin-left: auto;
+  margin-right: auto;
+  border: none;
+  border-top: var(--hr-thickness) solid var(--hr-color);
+}
+
+th {
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--rd-tracking-stamp);
+  font-size: 0.86em;
+}
+table { border-collapse: collapse; }
+
+/* tasks */
+.markdown-preview-view input[type=checkbox],
+.HyperMD-task-line input[type=checkbox] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px; height: 15px;
+  border: 1.5px solid var(--checkbox-border-color);
+  border-radius: var(--checkbox-radius);
+  background: transparent;
+  vertical-align: -2px;
+}
+.markdown-preview-view input[type=checkbox]:checked,
+.HyperMD-task-line input[type=checkbox]:checked {
+  background: var(--checkbox-color);
+  border-color: var(--checkbox-color);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFCF2' stroke-width='4'%3E%3Cpath d='M4 13l5 5L20 7'/%3E%3C/svg%3E");
+  background-size: 11px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.task-list-item.is-checked { color: var(--text-faint); text-decoration: line-through; }
+.HyperMD-task-line[data-task="x"] { color: var(--text-faint); text-decoration: line-through; }
+
+/* ==========================================================================
+   12  CODE
+   ========================================================================== */
+.cm-inline-code {
+  color: var(--rd-code-inline-text);
+  background: var(--rd-code-inline-bg);
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.markdown-rendered :not(pre) > code {
+  background: var(--rd-code-inline-bg);
+  border: var(--rd-hair) solid var(--rd-code-border);
+  color: var(--rd-code-inline-text);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.markdown-rendered pre {
+  background: var(--code-background);
+  border: var(--rd-hair) solid var(--rd-code-border);
+  border-radius: var(--code-radius);
+  padding: 14px 16px;
+}
+.theme-light {
+  --code-normal: #1F1A13;
+  --code-comment: #7A6F52;
+  --code-function: #274B7A;
+  --code-important: #B01212;
+  --code-keyword: #A01313;
+  --code-operator: #4E483A;
+  --code-property: #5C4477;
+  --code-punctuation: #665F4C;
+  --code-string: #446020;
+  --code-tag: #A01313;
+  --code-value: #B05E14;
+  --code-size: 0.9em;
+}
+.theme-dark {
+  --code-normal: #DDD8C9;
+  --code-comment: #8A867A;
+  --code-function: #6E9BD1;
+  --code-important: #FF6B52;
+  --code-keyword: #FF6B52;
+  --code-operator: #C6C1B0;
+  --code-property: #A98FD9;
+  --code-punctuation: #ABA696;
+  --code-string: #A3B86A;
+  --code-tag: #FF6B52;
+  --code-value: #E89A4E;
+  --code-size: 0.9em;
+}
+.copy-code-button {
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--rd-tracking-stamp);
+  font-size: 10px;
+  background: var(--background-modifier-hover);
+  border-radius: var(--radius-s);
+}
+/* Live Preview codeblock lines */
+.HyperMD-codeblock { color: var(--code-normal); }
+
+/* ==========================================================================
+   13  CALLOUTS
+   ========================================================================== */
+.callout {
+  border: var(--callout-border-width) solid rgba(var(--callout-color), var(--callout-border-opacity));
+  border-left: 3px solid rgb(var(--callout-color));
+  background: rgba(var(--callout-color), 0.06);
+  border-radius: var(--callout-radius);
+}
+.callout-title { letter-spacing: 0.06em; }
+.callout-title-inner {
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  font-size: 0.92em;
+}
+.callout-fold { color: rgb(var(--callout-color)); }
+
+/* ==========================================================================
+   14  PROPERTIES, EMBEDS, FILE HEADER
+   ========================================================================== */
+.metadata-container, .frontmatter-container {
+  background: var(--rd-well);
+  border: var(--rd-hair) dashed var(--rd-line-strong);
+  border-radius: var(--radius-m);
+}
+.metadata-property-key, .frontmatter-key {
+  color: var(--metadata-label-color);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px;
+}
+.metadata-input, .metadata-property-value input {
+  background: transparent;
+  border-radius: var(--radius-s);
+}
+.metadata-property:hover { background: var(--metadata-property-background-hover); }
+
+.internal-embed .markdown-embed {
+  border: var(--rd-hair) solid var(--rd-line);
+  border-left: var(--embed-border-left);
+  border-radius: var(--radius-s);
+}
+
+/* ==========================================================================
+   15  MODALS, MENUS, SUGGESTIONS, SETTINGS, NOTICES, TOOLTIPS
+   ========================================================================== */
+.modal { box-shadow: 0 18px 50px var(--background-modifier-box-shadow); }
+.modal-title {
+  text-transform: uppercase;
+  letter-spacing: var(--rd-tracking-stamp);
+  font-weight: 700;
+}
+.modal-close-button { color: var(--text-faint); }
+.modal-close-button:hover { color: var(--rd-accent-deep); }
+.modal-sidebar {
+  background: var(--background-secondary);
+  border-right: var(--rd-hair) solid var(--rd-line);
+}
+.vertical-tab-header-group-title {
+  text-transform: uppercase;
+  letter-spacing: var(--rd-tracking-stamp);
+  color: var(--text-faint);
+  font-size: 10px;
+}
+.vertical-tab-header-item { border-radius: var(--radius-s); letter-spacing: var(--rd-tracking-ui); }
+.vertical-tab-header-item.is-active {
+  background: var(--rd-ink-bar);
+  color: var(--rd-ink-bar-text);
+  font-weight: 700;
+  border-radius: var(--rd-radius-pill);
+}
+.setting-item-name { letter-spacing: var(--rd-tracking-ui); }
+.setting-item-description { letter-spacing: var(--rd-tracking-ui); }
+.setting-hotkey {
+  font-family: var(--font-monospace-theme);
+  background: var(--rd-well);
+  border: var(--rd-hair) solid var(--rd-line);
+  border-radius: var(--radius-s);
+}
+
+.menu {
+  background: var(--rd-menu-bg);
+  border: var(--rd-hair) solid var(--rd-line-strong);
+  border-radius: var(--radius-m);
+  padding: 4px;
+  box-shadow: 0 12px 32px var(--background-modifier-box-shadow);
+}
+.menu-item {
+  color: var(--rd-menu-text);
+  border-radius: var(--radius-s);
+  letter-spacing: var(--rd-tracking-ui);
+}
+.menu-item:hover:not(.is-disabled):not(.is-label) {
+  background: var(--rd-accent-fill);
+  color: var(--text-on-accent);
+}
+.menu-item.is-disabled { color: rgba(128, 124, 110, 0.5); }
+.menu-separator { background: var(--rd-menu-sep); }
+
+.notice {
+  background: var(--rd-menu-bg);
+  color: var(--rd-menu-text);
+  border: var(--rd-hair) solid var(--rd-line-strong);
+  border-left: 3px solid var(--rd-accent-fill);
+  border-radius: var(--radius-m);
+  font-family: var(--font-monospace-theme);
+  letter-spacing: var(--rd-tracking-ui);
+}
+
+.tooltip {
+  background: var(--rd-menu-bg);
+  color: var(--rd-menu-text);
+  font-family: var(--font-monospace-theme);
+  letter-spacing: var(--rd-tracking-ui);
+  border-radius: var(--radius-s);
+}
+.tooltip .tooltip-arrow { border-top-color: var(--rd-menu-bg); }
+
+.hover-popover {
+  background: var(--background-primary);
+  border: var(--rd-hair) solid var(--rd-line-strong);
+  border-radius: var(--radius-l);
+  box-shadow: 0 14px 40px var(--background-modifier-box-shadow);
+}
+
+.empty-state-title {
+  text-transform: uppercase;
+  letter-spacing: var(--rd-tracking-stamp);
+  color: var(--text-faint);
+}
+
+/* ==========================================================================
+   16  FORM CONTROLS
+   ========================================================================== */
+button {
+  background: var(--interactive-normal);
+  border: var(--rd-hair) solid var(--rd-line-strong);
+  color: var(--text-normal);
+  border-radius: var(--button-radius);
+  letter-spacing: 0.06em;
+  font-family: var(--font-interface-theme);
+}
+button:hover { background: var(--interactive-hover); }
+button.mod-cta {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border: none;
+  font-weight: 700;
+  text-transform: uppercase;
+  box-shadow: var(--rd-glow);
+}
+button.mod-cta:hover { background: var(--interactive-accent-hover); }
+button.mod-warning { color: var(--text-error); }
+
+input[type='text'], input[type='search'], input[type='number'],
+textarea, .dropdown {
+  background: var(--background-modifier-form-field);
+  border: var(--rd-hair) solid var(--rd-line-strong);
+  border-radius: var(--input-radius);
+  letter-spacing: var(--rd-tracking-ui);
+}
+input:focus, textarea:focus, .dropdown:focus {
+  border-color: var(--rd-accent-fill);
+  box-shadow: 0 0 0 2px rgba(var(--rd-accent-rgb), 0.22);
+}
+.dropdown { padding: 4px 8px; }
+
+.checkbox-container {
+  background: var(--rd-line-strong);
+  border-radius: var(--toggle-radius);
+}
+.checkbox-container.is-enabled { background: var(--rd-accent-fill); }
+
+input[type=range] { background: var(--slider-track-background); height: 3px; }
+input[type=range]::-webkit-slider-thumb {
+  background: var(--rd-accent-fill);
+  border: 2px solid var(--slider-thumb-border-color);
+  border-radius: 50%;
+  width: 14px; height: 14px;
+}
+
+/* ==========================================================================
+   17  CORE PLUGINS: GRAPH, CANVAS
+   ========================================================================== */
+.graph-view.color-line { color: var(--graph-line); }
+.graph-view.color-fill { color: var(--graph-node); }
+.graph-view.color-fill-focused { color: var(--graph-node-focused); }
+.graph-view.color-fill-tag { color: var(--graph-node-tag); }
+.graph-view.color-fill-attachment { color: var(--graph-node-attachment); }
+.graph-view.color-fill-unresolved { color: var(--graph-node-unresolved); }
+.graph-view.color-text { color: var(--graph-text); }
+.graph-controls {
+  background: var(--background-primary);
+  border: var(--rd-hair) solid var(--rd-line-strong);
+  border-radius: var(--radius-m);
+}
+
+.canvas-node .markdown-preview-view { background: var(--background-primary); }
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS
+   ========================================================================== */
+/* Dataview */
+table.dataview th, .block-language-dataview th {
+  background: var(--rd-table-head-bg);
+  color: var(--rd-table-head-text);
+  text-transform: uppercase;
+  letter-spacing: var(--rd-tracking-stamp);
+}
+.dataview.inline-field-key {
+  color: var(--text-faint);
+  letter-spacing: 0.06em;
+  font-family: var(--font-monospace-theme);
+}
+.dataview.inline-field-value {
+  color: var(--rd-accent-deep);
+  border-bottom: 1px dotted var(--rd-accent-deep);
+}
+.dataview-error-box {
+  border: var(--rd-hair) dashed var(--rd-accent-fill);
+  color: var(--text-error);
+  border-radius: var(--radius-s);
+  padding: 10px;
+  font-family: var(--font-monospace-theme);
+}
+
+/* Mermaid, inlines its own styles, so !important is required here only */
+.mermaid .node rect, .mermaid .node circle, .mermaid .node polygon, .mermaid .node path {
+  fill: var(--background-primary-alt) !important;
+  stroke: var(--rd-ink-rule) !important;
+  stroke-width: 1px !important;
+}
+.mermaid .edgePath .path { stroke: var(--rd-line-strong) !important; }
+.mermaid .edgeLabel rect { fill: var(--background-primary) !important; }
+.mermaid .edgeLabel span { color: var(--text-muted) !important; background: var(--background-primary); }
+.mermaid .cluster rect { fill: var(--rd-well) !important; stroke: var(--rd-line) !important; }
+.mermaid .actor { fill: var(--background-primary-alt) !important; stroke: var(--rd-ink-rule) !important; }
+.mermaid text { fill: var(--text-normal) !important; }
+
+/* Kanban */
+.kanban-plugin { background: var(--background-secondary); }
+.kanban-plugin__lane {
+  background: var(--background-primary-alt);
+  border: var(--rd-hair) solid var(--rd-line);
+  border-radius: var(--radius-m);
+}
+.kanban-plugin__lane-title {
+  text-transform: uppercase;
+  letter-spacing: var(--rd-tracking-stamp);
+  font-size: 0.9em;
+}
+.kanban-plugin__item {
+  background: var(--background-primary);
+  border: var(--rd-hair) solid var(--rd-line);
+  border-left: 3px solid var(--rd-accent-fill);
+  border-radius: var(--radius-s);
+}
+
+/* Charts */
+.block-language-chart, .block-language-chartsview {
+  background: var(--background-primary-alt);
+  border: var(--rd-hair) solid var(--rd-line);
+  border-radius: var(--radius-m);
+}
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+   The paper overlays live at window level, outside any note, so cssclasses
+   frontmatter cannot reach them. These body classes work if a body-class
+   plugin applies them.
+   ========================================================================== */
+body.rd-sharp { --rd-round: 0; }
+body.rd-soft { --rd-round: 1.7; }
+body.rd-flat { --rd-glow-strength: 0; }
+body.rd-flat * { text-shadow: none !important; }
+
+/* paper-overlay switches, one per layer, independent of each other */
+body.rd-no-creases .app-container::before { display: none; }
+body.rd-no-vignette::after { display: none; }
+body.rd-no-texture::before,
+body.rd-no-texture::after,
+body.rd-no-texture .app-container::before { display: none; }
+
+/* pane-card shadow switches, composable */
+body.rd-no-curl { --rd-paper-curl: 0 0 0 0 transparent; }
+body.rd-no-rings {
+  --rd-card-shadow: 0 10px 26px var(--background-modifier-box-shadow), var(--rd-paper-curl);
+}
+body.rd-no-rings .workspace-tabs.mod-stacked .workspace-tab-header { box-shadow: none; }
+
+.rd-wide .markdown-preview-sizer,
+.rd-wide .cm-sizer,
+.rd-wide .cm-contentContainer { max-width: none !important; }
+
+/* restore ordinary highlights instead of redaction bars */
+body.rd-no-redact .markdown-rendered mark,
+body.rd-no-redact .cm-highlight {
+  background: rgba(var(--rd-accent-rgb), 0.25);
+  color: inherit;
+  box-shadow: none;
+}
+body.rd-no-redact .markdown-rendered mark:hover,
+body.rd-no-redact .cm-highlight:hover { color: inherit; }
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+   ========================================================================== */
+:focus-visible {
+  outline: 2px solid var(--rd-accent-fill);
+  outline-offset: 1px;
+}
+.cm-cursor { border-left-color: var(--rd-accent-fill) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  body { --rd-glow-strength: 0; }
+  body::before, body::after, .app-container::before { display: none; }
+  .markdown-preview-view { color: #000000; background: #FFFFFF; }
+  .markdown-rendered mark { background: #000000; color: #FFFFFF; }
+}
+
+/* ==========================================================================
+   MOBILE GUARD
+   ========================================================================== */
+.is-mobile .workspace-split.mod-root { padding: 0; }
+.is-mobile .workspace-split.mod-root .workspace-tabs {
+  border-radius: 0;
+  box-shadow: none;
+}
+.is-mobile .workspace-tab-header.is-active::after { display: none; }
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+   Fill token is never set as type; any red text uses --rd-accent-deep.
+   ========================================================================== */
+.theme-light {
+  --text-accent: #A01313;
+  --text-accent-hover: #B01212;
+  --link-color: #A01313;
+  --link-hover: #B01212;
+  --nav-item-color-active: #E8E1CC;   /* sits on the ink pill */
+}
+.theme-light .nav-file-title.is-active,
+.theme-light .nav-folder-title.is-active {
+  background: #211C15;
+  color: #E8E1CC;
+}
+.theme-light .cm-hashtag-begin, .theme-light .cm-hashtag-end { color: #A01313; }
+.theme-light .internal-link { color: #A01313; }
+.theme-light .tag { color: #A01313; }
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 6px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { padding-top: 6px; }
+/* ---- end: the tab bar and the window buttons ---- */

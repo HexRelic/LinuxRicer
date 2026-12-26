@@ -1,0 +1,1210 @@
+/* ==========================================================================
+   HALLOWTIDE  ::  candlelit All Hallows' Eve for Obsidian
+   Atmosphere: a moonlit purple-black night; the note pane is the one lit
+   surface, like paper held up to a candle. Chrome is a recessed shelf:
+   dimmed edgeless sidebars, rounded seated pane, warm glow on focus.
+   Accent logic: blood red owns H1 and titles, pumpkin orange owns H2 and
+   every structural element, and a neon witch-eye green glows only in
+   small places (caret, H3 tick, code strings).
+   Structure
+   01 Fonts and global non-color tokens
+   02 Raw palette (dark)  :: All Hallows' Night
+   03 Raw palette (light) :: October Morning Fog
+   04 Semantic mapping (shared)
+   05 Window chrome: titlebar, ribbon, status bar, splits, scrollbars
+   06 Tabs and workspace
+   07 Navigation: file explorer, folders, tag pane, outline, backlinks
+   08 Search and quick switcher
+   09 Editor typography: headings, inline title, text formatting
+   10 Links, tags, footnotes
+   11 Lists, blockquotes, rules, tables
+   12 Code: inline, blocks, syntax
+   13 Callouts
+   14 Properties / frontmatter, embeds, file header
+   15 Modals, menus, suggestions, settings, notices, tooltips
+   16 Form controls: buttons, inputs, toggles, sliders, checkboxes
+   17 Core plugins: graph, canvas, bookmarks
+   18 Community plugins: Dataview, Mermaid, charts, Kanban
+   19 Opt-in cssclasses
+   20 Motion, focus, print
+   21 Light mode legibility overrides
+   No remote assets are loaded. Fonts resolve from the local system.
+========================================================================== */
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+========================================================================== */
+body {
+  --font-interface-theme: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-text-theme: "Charter", "Iowan Old Style", "Palatino", Georgia, serif;
+  --font-monospace-theme: "JetBrains Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --font-text-size: 16px;
+  --line-height-normal: 1.65;
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 17px;
+  --bold-weight: 700;
+
+  /* One multiplier drives every radius */
+  --xx-round: 1;
+  --radius-s: calc(6px * var(--xx-round));
+  --radius-m: calc(9px * var(--xx-round));
+  --radius-l: calc(14px * var(--xx-round));
+  --radius-xl: calc(20px * var(--xx-round));
+  --xx-radius-pill: calc(999px * var(--xx-round));
+
+  /* Architecture primitives */
+  --xx-hair: 1px;
+  --xx-rail: 2px;
+  --xx-pane-radius: var(--radius-l);
+  --xx-pane-gap: 7px;
+
+  --input-radius: var(--radius-m);
+  --button-radius: var(--radius-m);
+  --modal-radius: var(--radius-xl);
+  --tag-radius: var(--xx-radius-pill);
+  --pill-radius: var(--xx-radius-pill);
+  --checkbox-radius: var(--radius-s);
+  --toggle-radius: var(--xx-radius-pill);
+  --code-radius: var(--radius-m);
+  --callout-radius: var(--radius-m);
+  --tab-radius: var(--radius-m);
+  --tab-radius-active: var(--radius-m);
+  --divider-width: 1px;
+  --divider-width-hover: 3px;
+  --file-line-width: 740px;
+  --file-margins: 32px 28px 44px 28px;
+  --nav-item-padding: 5px 10px 5px 16px;
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-weight-active: 700;
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 600;
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.55;
+  --callout-title-weight: 700;
+  --blockquote-border-thickness: 2px;
+  --hr-thickness: 1px;
+  --footnote-size: 0.85em;
+
+  /* Theme-private knobs */
+  --xx-glow-strength: 0.5;
+  --xx-tracking-ui: 0.05em;
+  --xx-tracking-display: 0.1em;
+}
+
+/* ==========================================================================
+   02  RAW PALETTE (DARK)  ::  All Hallows' Night
+   Community-classic Halloween hues: pumpkin, midnight violet, witch-eye
+   neon green, candle gold, blood red. Accent = pumpkin #FF7A1F.
+========================================================================== */
+.theme-dark {
+  --xx-void:      #0F0C13;  /* furthest surface: app backdrop, sidebar base */
+  --xx-night:     #161220;  /* sidebars, tab containers */
+  --xx-panel:     #1E1729;  /* the lit note pane */
+  --xx-panel-alt: #251D33;
+  --xx-elevated:  #2C2340;  /* modals, menus, popovers */
+  --xx-line:      #372C4A;
+  --xx-line-hot:  #4A3A63;
+
+  --xx-accent:      #FF7A1F;  /* fill only: buttons, washes, highlights */
+  --xx-accent-hot:  #FFA65C;
+  --xx-accent-rule: #E8681A;  /* 1-3px rails and lines */
+  --xx-accent-deep: #FF9D4D;  /* the only orange ever set as type */
+  --xx-accent-rgb:  255, 122, 31;
+
+  --xx-text:      #F2E9DC;  /* parchment, faintly candlelit */
+  --xx-text-dim:  #B9AFC2;
+  --xx-text-faint:#91869E;
+
+  --xx-moon:   #8FA3D9;          /* cold moonlight blue */
+  --xx-witch:  #B48CE0;          /* tags, rails */
+  --xx-neon:   #A8FF3E;          /* witch's-eye green */
+  --xx-spirit: #A8FF3E;          /* strings, success, graph tags */
+  --xx-candle: #F0C674;          /* candle gold: numbers, tip */
+  --xx-blood:  #E5484D;          /* fill red: errors, bug callouts */
+  --xx-blood-bright: #F0565C;    /* the only red ever set as type (5.1:1) */
+  --xx-caret:  var(--xx-neon);   /* the witch watches you type */
+
+  color-scheme: dark;
+
+  --color-base-00: var(--xx-void);
+  --color-base-05: var(--xx-night);
+  --color-base-10: var(--xx-panel);
+  --color-base-20: var(--xx-panel-alt);
+  --color-base-25: var(--xx-elevated);
+  --color-base-30: var(--xx-line);
+  --color-base-35: var(--xx-line-hot);
+  --color-base-40: #5A4A75;
+  --color-base-50: var(--xx-text-faint);
+  --color-base-60: #B9AFC2;
+  --color-base-70: #D6CCDE;
+  --color-base-100: var(--xx-text);
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  --color-red:    #E5484D; --color-red-rgb:    229, 72, 77;
+  --color-orange: #FF7A1F; --color-orange-rgb: 255, 122, 31;
+  --color-yellow: #F0C674; --color-yellow-rgb: 240, 198, 116;
+  --color-green:  #A8FF3E; --color-green-rgb:  168, 255, 62;
+  --color-cyan:   #7AD3C0; --color-cyan-rgb:   122, 211, 192;
+  --color-blue:   #8FA3D9; --color-blue-rgb:   143, 163, 217;
+  --color-purple: #B48CE0; --color-purple-rgb: 180, 140, 224;
+  --color-pink:   #E08AC0; --color-pink-rgb:   224, 138, 192;
+
+  /* True HSL of #FF7A1F */
+  --accent-h: 24;
+  --accent-s: 100%;
+  --accent-l: 56%;
+
+  --background-primary: var(--xx-panel);
+  --background-primary-alt: var(--xx-panel-alt);
+  --background-secondary: var(--xx-night);
+  --background-secondary-alt: var(--xx-void);
+
+  --background-modifier-hover: rgba(180, 140, 224, 0.09);
+  --background-modifier-active-hover: rgba(var(--xx-accent-rgb), 0.12);
+  --background-modifier-border: var(--xx-line);
+  --background-modifier-border-hover: var(--xx-line-hot);
+  --background-modifier-border-focus: var(--xx-accent-rule);
+  --background-modifier-error: rgba(229, 72, 77, 0.25);
+  --background-modifier-error-hover: rgba(229, 72, 77, 0.35);
+  --background-modifier-success: rgba(168, 255, 62, 0.18);
+  --background-modifier-message: rgba(var(--xx-accent-rgb), 0.25);
+  --background-modifier-form-field: rgba(0, 0, 0, 0.3);
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.5);
+  --background-modifier-cover: rgba(10, 8, 14, 0.7);
+
+  --text-normal: var(--xx-text);
+  --text-muted: var(--xx-text-dim);
+  --text-faint: var(--xx-text-faint);
+  --text-on-accent: #1C1208;
+  --text-error: #F27F83;
+  --text-warning: var(--xx-candle);
+  --text-success: var(--xx-neon);
+  --text-accent: var(--xx-accent-deep);
+  --text-accent-hover: var(--xx-accent-hot);
+  --text-selection: rgba(var(--xx-accent-rgb), 0.28);
+  --text-highlight-bg: rgba(var(--xx-accent-rgb), 0.32);
+  --text-blockquote: var(--xx-text-dim);
+
+  --interactive-normal: var(--xx-panel-alt);
+  --interactive-hover: var(--xx-elevated);
+  --interactive-accent: var(--xx-accent);
+  --interactive-accent-hover: var(--xx-accent-hot);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: #3E3352;
+  --scrollbar-active-thumb-bg: #55456F;
+
+  --xx-glow: 0 0 calc(16px * var(--xx-glow-strength))
+             rgba(var(--xx-accent-rgb), 0.4);
+}
+
+/* ==========================================================================
+   03  RAW PALETTE (LIGHT)  ::  October Morning Fog
+   Its own hue family: cool lavender-bone fog, stepped 3-5% apart, never
+   derived by darkening a white. Accent fill darkened so ink can sit on it.
+========================================================================== */
+.theme-light {
+  --xx-void:      #F1EDF4;  /* editor, lightest */
+  --xx-night:     #E7E1EC;  /* sidebars */
+  --xx-panel:     #DFD7E6;
+  --xx-panel-alt: #D5CBDD;
+  --xx-elevated:  #FAF8FB;  /* fields, popovers: the one crisp neutral */
+  --xx-line:      #C4B8D0;
+  --xx-line-hot:  #A896BC;
+
+  --xx-accent:      #E8681A;  /* fill only */
+  --xx-accent-hot:  #D55C10;
+  --xx-accent-rule: #C2570E;  /* rails and lines, >=2:1 on paper */
+  --xx-accent-deep: #96400A;  /* the only orange set as type, 6:1 */
+  --xx-accent-rgb:  232, 104, 26;
+
+  --xx-text:      #2B2433;  /* plum ink, warmed to the paper */
+  --xx-text-dim:  #5A5066;
+  --xx-text-faint:#6F6580;
+
+  --xx-moon:   #4C63B4;
+  --xx-witch:  #6B47A8;
+  --xx-neon:   #3E7A2E;         /* witch green darkened to pass on paper */
+  --xx-spirit: #3E7A2E;
+  --xx-candle: #8A6A1F;
+  --xx-blood:  #C22B31;         /* fill red */
+  --xx-blood-deep: #A8242A;     /* red as type on paper (6.2:1) */
+  --xx-caret:  var(--xx-accent-rule);
+
+  color-scheme: light;
+
+  --color-base-00: #FFFFFF;
+  --color-base-05: var(--xx-elevated);
+  --color-base-10: var(--xx-void);
+  --color-base-20: var(--xx-night);
+  --color-base-25: var(--xx-panel);
+  --color-base-30: var(--xx-panel-alt);
+  --color-base-35: var(--xx-line);
+  --color-base-40: var(--xx-line-hot);
+  --color-base-50: #8A7F98;
+  --color-base-60: #6F6580;
+  --color-base-70: #5A5066;
+  --color-base-100: var(--xx-text);
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+
+  --color-red:    #C22B31; --color-red-rgb:    194, 43, 49;
+  --color-orange: #C2570E; --color-orange-rgb: 194, 87, 14;
+  --color-yellow: #8A6A1F; --color-yellow-rgb: 138, 106, 31;
+  --color-green:  #3E7A2E; --color-green-rgb:  62, 122, 46;
+  --color-cyan:   #1F7A68; --color-cyan-rgb:   31, 122, 104;
+  --color-blue:   #4C63B4; --color-blue-rgb:   76, 99, 180;
+  --color-purple: #6B47A8; --color-purple-rgb: 107, 71, 168;
+  --color-pink:   #A83E82; --color-pink-rgb:   168, 62, 130;
+
+  /* True HSL of #E8681A */
+  --accent-h: 23;
+  --accent-s: 82%;
+  --accent-l: 51%;
+
+  --background-primary: var(--xx-void);
+  --background-primary-alt: var(--xx-night);
+  --background-secondary: var(--xx-night);
+  --background-secondary-alt: var(--xx-panel);
+
+  --background-modifier-hover: rgba(107, 71, 168, 0.08);
+  --background-modifier-active-hover: rgba(var(--xx-accent-rgb), 0.1);
+  --background-modifier-border: var(--xx-line);
+  --background-modifier-border-hover: var(--xx-line-hot);
+  --background-modifier-border-focus: var(--xx-accent-rule);
+  --background-modifier-error: rgba(194, 43, 49, 0.16);
+  --background-modifier-error-hover: rgba(194, 43, 49, 0.24);
+  --background-modifier-success: rgba(62, 122, 46, 0.16);
+  --background-modifier-message: rgba(var(--xx-accent-rgb), 0.2);
+  --background-modifier-form-field: #FFFFFF;
+  --background-modifier-box-shadow: rgba(70, 55, 90, 0.25);
+  --background-modifier-cover: rgba(90, 80, 105, 0.35);
+
+  --text-normal: var(--xx-text);
+  --text-muted: var(--xx-text-dim);
+  --text-faint: var(--xx-text-faint);
+  --text-on-accent: #2B1503;
+  --text-error: #A8242A;
+  --text-warning: var(--xx-candle);
+  --text-success: var(--xx-neon);
+  --text-accent: var(--xx-accent-deep);
+  --text-accent-hover: var(--xx-accent-hot);
+  --text-selection: rgba(var(--xx-accent-rgb), 0.22);
+  --text-highlight-bg: rgba(240, 198, 116, 0.45);
+  --text-blockquote: var(--xx-text-dim);
+
+  --interactive-normal: #E2DCE9;
+  --interactive-hover: #D5CBDD;
+  --interactive-accent: var(--xx-accent);
+  --interactive-accent-hover: var(--xx-accent-hot);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: #C9BDD6;
+  --scrollbar-active-thumb-bg: #AC9CC0;
+
+  --xx-glow: 0 0 calc(12px * var(--xx-glow-strength))
+             rgba(var(--xx-accent-rgb), 0.25);
+}
+
+/* ==========================================================================
+   04  SEMANTIC MAPPING (SHARED)
+========================================================================== */
+body {
+  --divider-color: var(--xx-line);
+  --titlebar-background: var(--xx-night);
+  --titlebar-background-focused: var(--xx-night);
+  --titlebar-border-color: var(--xx-line);
+  --titlebar-border-width: var(--xx-hair);
+  --titlebar-text-color: var(--xx-text-dim);
+  --titlebar-text-color-focused: var(--xx-text);
+  --titlebar-text-weight: 600;
+
+  --ribbon-background: var(--xx-void);
+  --ribbon-background-collapsed: var(--xx-void);
+  --ribbon-width: 44px;
+  --ribbon-padding: 8px 4px;
+
+  --status-bar-background: var(--xx-night);
+  --status-bar-border-color: var(--xx-line);
+  --status-bar-border-width: var(--xx-hair) 0 0 0;
+  --status-bar-font-size: var(--font-ui-smaller);
+  --status-bar-text-color: var(--xx-text-faint);
+
+  --tab-background-active: var(--xx-panel);
+  --tab-container-background: transparent;
+  --tab-divider-color: transparent;
+  --tab-outline-color: transparent;
+  --tab-text-color: var(--xx-text-faint);
+  --tab-text-color-focused-active: var(--xx-text);
+
+  --nav-item-color: var(--xx-text-dim);
+  --nav-item-color-hover: var(--xx-text);
+  --nav-item-color-active: var(--xx-text);
+  --nav-item-background-hover: var(--background-modifier-hover);
+  --nav-item-background-active: rgba(var(--xx-accent-rgb), 0.14);
+  --nav-heading-color: var(--xx-text-faint);
+  --nav-collapse-icon-color: var(--xx-text-faint);
+  --nav-collapse-icon-color-collapsed: var(--xx-line-hot);
+  --nav-indentation-guide-color: var(--xx-line);
+
+  --icon-color: var(--xx-text-faint);
+  --icon-color-hover: var(--xx-text-dim);
+  --icon-color-active: var(--xx-accent-deep);
+  --icon-stroke: 1.75px;
+
+  --link-color: var(--xx-accent-deep);
+  --link-color-hover: var(--xx-accent-hot);
+  --link-decoration-color: rgba(var(--xx-accent-rgb), 0.35);
+  --link-external-color: var(--xx-moon);
+  --link-external-color-hover: var(--xx-moon);
+  --link-unresolved-color: var(--xx-text-faint);
+  --link-unresolved-decoration-color: var(--xx-line-hot);
+
+  --bold-color: var(--xx-text);
+  --italic-color: var(--xx-text);
+
+  --tag-color: var(--xx-witch);
+  --tag-color-hover: var(--xx-accent-deep);
+  --tag-background: rgba(180, 140, 224, 0.12);
+  --tag-background-hover: rgba(var(--xx-accent-rgb), 0.14);
+  --tag-border-color: rgba(180, 140, 224, 0.25);
+  --tag-border-width: var(--xx-hair);
+  --tag-padding-x: 10px;
+  --tag-padding-y: 3px;
+  --tag-weight: 600;
+  --tag-size: 0.85em;
+
+  --list-marker-color: var(--xx-accent-rule);
+  --list-indent: 2em;
+
+  --blockquote-border-color: var(--xx-witch);
+  --blockquote-background-color: rgba(180, 140, 224, 0.06);
+  --hr-color: var(--xx-line-hot);
+
+  --table-border-color: var(--xx-line);
+  --table-border-width: var(--xx-hair);
+  --table-header-background: rgba(180, 140, 224, 0.08);
+  --table-header-color: var(--xx-text);
+  --table-row-background-hover: var(--background-modifier-hover);
+  --table-row-alt-background: rgba(180, 140, 224, 0.04);
+  --table-selection: rgba(var(--xx-accent-rgb), 0.15);
+
+  --code-background: rgba(0, 0, 0, 0.28);
+  --code-normal: var(--xx-text-dim);
+  --code-comment: #77698A;
+  --code-function: #C9A5FF;
+  --code-important: var(--xx-candle);
+  --code-keyword: var(--xx-accent-deep);
+  --code-operator: #7AD3C0;
+  --code-property: #8FB8E8;
+  --code-punctuation: var(--xx-text-faint);
+  --code-string: var(--xx-spirit);
+  --code-tag: var(--xx-accent-deep);
+  --code-value: var(--xx-candle);
+  --code-size: 0.875em;
+
+  --metadata-label-color: var(--xx-text-faint);
+  --metadata-divider-color: var(--xx-line);
+  --metadata-input-height: 30px;
+
+  --embed-background: transparent;
+  --embed-border-left: var(--xx-rail) solid var(--xx-line-hot);
+  --embed-padding: 0 0 0 var(--xx-pane-gap);
+
+  --modal-background: var(--xx-elevated);
+  --modal-border-color: var(--xx-line);
+  --modal-border-width: var(--xx-hair);
+  --prompt-border-color: var(--xx-line);
+
+  --checkbox-color: var(--xx-accent);
+  --checkbox-border-color: var(--xx-line-hot);
+  --checkbox-marker-color: #1C1208;
+
+  --graph-line: var(--xx-line);
+  --graph-node: var(--xx-accent);
+  --graph-node-focused: var(--xx-witch);
+  --graph-node-tag: var(--xx-spirit);
+  --graph-node-attachment: var(--xx-candle);
+  --graph-node-unresolved: var(--xx-line-hot);
+  --graph-text: var(--xx-text-dim);
+
+  --canvas-background: var(--xx-void);
+  --canvas-card-label-color: var(--xx-text-faint);
+  --canvas-dot-pattern: var(--xx-line);
+  --canvas-color-1: 143, 163, 217;
+  --canvas-color-2: 180, 140, 224;
+  --canvas-color-3: 255, 122, 31;
+  --canvas-color-4: 240, 198, 116;
+  --canvas-color-5: 168, 255, 62;
+  --canvas-color-6: 229, 72, 77;
+}
+
+/* ==========================================================================
+   05  WINDOW CHROME: recessed shelf, candlelit pane
+========================================================================== */
+.app-container {
+  background-color: var(--xx-void);
+}
+.theme-dark .app-container {
+  background-image:
+    radial-gradient(1100px 700px at 88% -8%, rgba(143, 163, 217, 0.10), transparent 60%),
+    radial-gradient(800px 620px at -6% 108%, rgba(var(--xx-accent-rgb), 0.06), transparent 55%),
+    radial-gradient(2px 2px at 18% 22%, rgba(242, 233, 220, 0.20), transparent 100%),
+    radial-gradient(1.5px 1.5px at 62% 12%, rgba(242, 233, 220, 0.16), transparent 100%),
+    radial-gradient(2px 2px at 83% 46%, rgba(242, 233, 220, 0.12), transparent 100%),
+    radial-gradient(1.5px 1.5px at 34% 68%, rgba(242, 233, 220, 0.10), transparent 100%);
+  background-attachment: fixed;
+}
+.theme-light .app-container {
+  background-image:
+    radial-gradient(1100px 700px at 88% -8%, rgba(76, 99, 180, 0.06), transparent 60%),
+    radial-gradient(800px 620px at -6% 108%, rgba(var(--xx-accent-rgb), 0.05), transparent 55%);
+  background-attachment: fixed;
+}
+
+/* The lit pane: only surface with a ring, seated on the dark */
+.workspace-split.mod-root {
+  padding: 4px var(--xx-pane-gap) var(--xx-pane-gap) 0;
+  background: transparent;
+}
+.workspace-split.mod-root .workspace-tabs {
+  background: transparent;
+}
+.workspace-split.mod-root .workspace-leaf-content {
+  border-radius: var(--xx-pane-radius);
+  overflow: hidden;
+  background-color: var(--background-primary);
+  box-shadow: 0 0 0 var(--xx-hair) var(--xx-line),
+              0 14px 40px rgba(0, 0, 0, 0.45);
+}
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content {
+  box-shadow: 0 0 0 var(--xx-hair) var(--xx-line-hot),
+              var(--xx-glow),
+              0 18px 44px rgba(0, 0, 0, 0.5);
+}
+
+/* Sidebars stay dim and edgeless, depth from tonal steps alone */
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+  background-color: var(--background-secondary);
+}
+.workspace-split.mod-left-split .workspace-leaf-content,
+.workspace-split.mod-right-split .workspace-leaf-content {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.workspace-leaf-resize-handle,
+.workspace-split.mod-vertical > * > .workspace-leaf-resize-handle {
+  background-color: transparent;
+  border-color: transparent;
+}
+.workspace-leaf-resize-handle:hover,
+.workspace-split.mod-vertical > * > .workspace-leaf-resize-handle:hover {
+  background-color: rgba(var(--xx-accent-rgb), 0.35);
+}
+
+/* Scrollbars: slim, rounded, tinted to the family */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-bg);
+  border-radius: var(--xx-radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-active-thumb-bg); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* Drop overlay */
+.workspace-drop-overlay { background-color: rgba(var(--xx-accent-rgb), 0.12); }
+
+/* ==========================================================================
+   06  TABS AND WORKSPACE
+========================================================================== */
+.workspace-tab-header-container {
+  background-color: transparent;
+  border-bottom: var(--xx-hair) solid var(--xx-line);
+  padding-top: 6px;
+}
+.workspace-tab-header {
+  border-radius: var(--tab-radius);
+  color: var(--tab-text-color);
+}
+.workspace-tab-header:hover { color: var(--xx-text-dim); }
+.workspace-tab-header.is-active {
+  background-color: var(--tab-background-active);
+  box-shadow: 0 0 0 var(--xx-hair) var(--xx-line);
+  position: relative;
+}
+/* Short centred pumpkin rail under the active tab */
+.workspace-tab-header.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  width: 22px;
+  height: var(--xx-rail);
+  border-radius: var(--xx-radius-pill);
+  background-color: var(--xx-accent-rule);
+}
+.workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  color: var(--tab-text-color-focused-active);
+  font-weight: var(--tab-font-weight);
+}
+/* Stacked mode keeps the ring */
+.workspace-tabs.mod-stacked .workspace-tab-header-container-inner {
+  background-color: transparent;
+}
+
+/* ==========================================================================
+   07  NAVIGATION: explorer, folders, tag pane, outline, backlinks
+========================================================================== */
+.nav-file-title,
+.nav-folder-title {
+  border-radius: var(--radius-m);
+  color: var(--nav-item-color);
+}
+.nav-file-title:hover,
+.nav-folder-title:hover {
+  background-color: var(--nav-item-background-hover);
+  color: var(--nav-item-color-hover);
+}
+.nav-file-title.is-active,
+.nav-folder-title.is-active {
+  background-color: var(--nav-item-background-active);
+  color: var(--nav-item-color-active);
+  font-weight: var(--nav-item-weight-active);
+  box-shadow: 0 0 0 var(--xx-hair) rgba(var(--xx-accent-rgb), 0.18);
+}
+.nav-folder-title.is-active::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-right: 7px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background-color: var(--xx-accent-rule);
+}
+.nav-file-tag {
+  background-color: var(--tag-background);
+  color: var(--xx-text-faint);
+  border-radius: var(--xx-radius-pill);
+  font-size: 9px;
+  letter-spacing: var(--xx-tracking-ui);
+  text-transform: uppercase;
+}
+.nav-buttons-container {
+  background-color: rgba(0, 0, 0, 0.14);
+  border-radius: var(--radius-m);
+  margin: 4px 8px;
+  padding: 2px;
+  justify-content: flex-start;
+}
+.theme-light .nav-buttons-container { background-color: rgba(107, 71, 168, 0.07); }
+.nav-buttons-container .clickable-icon { border-radius: var(--radius-s); }
+.nav-buttons-container .clickable-icon:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+/* Vault switcher (selector varies between builds) */
+.workspace-sidedock-vault-profile,
+.workspace-drawer-vault-switcher {
+  background-color: var(--xx-night);
+  border-top: var(--xx-hair) solid var(--xx-line);
+  color: var(--xx-text-dim);
+}
+.workspace-sidedock-vault-profile:hover { color: var(--xx-text); }
+
+/* ==========================================================================
+   08  SEARCH AND QUICK SWITCHER
+========================================================================== */
+.search-result-file-matched-text {
+  background-color: var(--text-highlight-bg);
+  border-radius: 3px;
+  color: var(--xx-text);
+}
+.search-result-file-title { color: var(--xx-text-dim); }
+.search-result-hover { background-color: var(--background-modifier-hover); }
+.document-search-container {
+  background-color: var(--xx-night);
+  border-radius: var(--radius-m);
+}
+
+/* ==========================================================================
+   09  EDITOR TYPOGRAPHY
+   Heading roles: H1 blood, H2 pumpkin, H3 carries the witch tick.
+========================================================================== */
+.theme-dark {
+  --h1-color: var(--xx-blood-bright);  /* 5.1:1 on pane */
+  --h2-color: var(--xx-accent);        /* 6.7:1 on pane */
+  --inline-title-color: var(--xx-blood-bright);
+}
+.theme-light {
+  --h1-color: var(--xx-blood-deep);    /* 6.2:1 on paper */
+  --h2-color: var(--xx-accent-deep);   /* 6.0:1 on paper */
+  --inline-title-color: var(--xx-blood-deep);
+}
+
+.inline-title {
+  color: var(--inline-title-color);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.markdown-preview-view h1,
+.markdown-rendered h1,
+.HyperMD-header-1 {
+  color: var(--h1-color);
+  font-weight: 800;
+  letter-spacing: 0.005em;
+}
+/* Faint blood bloom on H1 in the dark; x-flat kills all text-shadows */
+.theme-dark .markdown-rendered h1,
+.theme-dark .HyperMD-header-1 {
+  text-shadow: 0 0 18px rgba(229, 72, 77, 0.25);
+}
+.markdown-preview-view h2,
+.markdown-rendered h2,
+.HyperMD-header-2 {
+  color: var(--h2-color);
+  font-weight: 700;
+}
+.markdown-preview-view h3, .markdown-rendered h3, .HyperMD-header-3,
+.markdown-preview-view h4, .markdown-rendered h4, .HyperMD-header-4,
+.markdown-preview-view h5, .markdown-rendered h5, .HyperMD-header-5,
+.markdown-preview-view h6, .markdown-rendered h6, .HyperMD-header-6 {
+  color: var(--xx-text-dim);
+  font-weight: 700;
+}
+/* Registration mark: blood diamond before H1, reading view only
+   (keeps the Live Preview caret untouched) */
+.markdown-rendered h1::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  transform: rotate(45deg) translateY(-1px);
+  border-radius: 1.5px;
+  background-color: var(--h1-color);
+  pointer-events: none;
+}
+/* H2 rail: pumpkin, painted as background, no layout shift */
+.markdown-rendered h2 {
+  background-image: linear-gradient(var(--xx-accent-rule), var(--xx-accent-rule));
+  background-size: 44px var(--xx-rail);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 7px;
+}
+/* H3 tick: the glowing witch eye, reading view */
+.markdown-rendered h3::before {
+  content: "›";
+  margin-right: 7px;
+  color: var(--xx-neon);
+  pointer-events: none;
+}
+.theme-dark .markdown-rendered h3::before {
+  text-shadow: 0 0 8px rgba(168, 255, 62, 0.55);
+}
+
+.markdown-preview-view strong, .cm-strong { color: var(--bold-color); font-weight: var(--bold-weight); }
+.markdown-preview-view em, .cm-em { color: var(--italic-color); }
+.markdown-preview-view del, .cm-strikethrough { color: var(--xx-text-faint); }
+.markdown-preview-view mark, .cm-highlight {
+  background-color: var(--text-highlight-bg);
+  color: var(--xx-text);
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+::selection, .markdown-preview-view ::selection, .cm-editor ::selection {
+  background-color: var(--text-selection);
+}
+.markdown-preview-view, .cm-editor { caret-color: var(--xx-caret); }
+
+/* ==========================================================================
+   10  LINKS, TAGS, FOOTNOTES
+========================================================================== */
+.internal-link { color: var(--link-color); text-decoration-color: var(--link-decoration-color); }
+.internal-link:hover { color: var(--link-color-hover); }
+.external-link { color: var(--link-external-color); }
+.internal-link.is-unresolved { color: var(--link-unresolved-color); }
+.internal-link.is-unresolved:hover { color: var(--link-color-hover); }
+
+.tag, .cm-hashtag {
+  color: var(--tag-color);
+  background-color: var(--tag-background);
+  border: var(--tag-border-width) solid var(--tag-border-color);
+  border-radius: var(--tag-radius);
+  padding: var(--tag-padding-y) var(--tag-padding-x);
+  font-size: var(--tag-size);
+  font-weight: var(--tag-weight);
+}
+.tag:hover {
+  color: var(--tag-color-hover);
+  background-color: var(--tag-background-hover);
+  border-color: rgba(var(--xx-accent-rgb), 0.35);
+}
+/* Raw hashtag half in editor keeps the pill edge */
+.cm-hashtag-begin { border-radius: var(--tag-radius) 0 0 var(--tag-radius); }
+.cm-hashtag-end { border-radius: 0 var(--tag-radius) var(--tag-radius) 0; }
+
+.footnote-ref, .footnote-backref { color: var(--xx-accent-deep); font-size: var(--footnote-size); }
+.footnotes { color: var(--xx-text-dim); font-size: var(--footnote-size); }
+
+/* ==========================================================================
+   11  LISTS, BLOCKQUOTES, RULES, TABLES
+========================================================================== */
+.markdown-preview-view ul > li::marker,
+.cm-formatting-list { color: var(--list-marker-color); }
+.markdown-preview-view ol > li::marker { color: var(--list-marker-color); font-weight: 700; }
+
+input[type="checkbox"].task-list-item-checkbox {
+  border-radius: var(--checkbox-radius);
+  border-color: var(--checkbox-border-color);
+}
+input[type="checkbox"].task-list-item-checkbox:checked {
+  background-color: var(--checkbox-color);
+  border-color: var(--checkbox-color);
+}
+input[type="checkbox"].task-list-item-checkbox:checked::after {
+  color: var(--checkbox-marker-color);
+}
+.HyperMD-task-line[data-task="x"] { color: var(--xx-text-dim); }
+
+.markdown-preview-view blockquote, .HyperMD-quote {
+  border-left: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  background-color: var(--blockquote-background-color);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  color: var(--text-blockquote);
+}
+
+.markdown-rendered hr {
+  border: none;
+  height: var(--hr-thickness);
+  background: linear-gradient(90deg, transparent, var(--xx-line-hot), transparent);
+  position: relative;
+  margin: 2.2em 0;
+}
+/* Three dots ornament (Chromium pseudo on hr, visually verified only there) */
+.markdown-rendered hr::after {
+  content: "• • •";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--background-primary);
+  padding: 0 12px;
+  color: var(--xx-accent-rule);
+  font-size: 9px;
+  letter-spacing: 7px;
+}
+
+.markdown-rendered table { border-collapse: separate; border-spacing: 0; }
+.markdown-rendered th, .cm-table-widget th {
+  background-color: var(--table-header-background);
+  color: var(--table-header-color);
+  font-weight: 700;
+  letter-spacing: var(--xx-tracking-ui);
+}
+.markdown-rendered th, .markdown-rendered td {
+  border: var(--table-border-width) solid var(--table-border-color);
+  padding: 6px 12px;
+}
+.markdown-rendered tr:nth-child(2n) td { background-color: var(--table-row-alt-background); }
+.markdown-rendered tr:hover td { background-color: var(--table-row-background-hover); }
+
+/* ==========================================================================
+   12  CODE: inline, blocks, syntax
+========================================================================== */
+.markdown-rendered code:not(pre code),
+.cm-inline-code {
+  background-color: var(--code-background);
+  color: var(--xx-candle);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--code-radius);
+  padding: 2px 5px;
+  font-size: var(--code-size);
+}
+.markdown-preview-view pre,
+.HyperMD-codeblock-bg {
+  background-color: rgba(0, 0, 0, 0.3);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--code-radius);
+}
+.theme-light .markdown-preview-view pre,
+.theme-light .HyperMD-codeblock-bg {
+  background-color: rgba(90, 75, 110, 0.07);
+}
+.markdown-preview-view pre code { color: var(--code-normal); }
+
+/* Syntax tokens (CodeMirror + Prism spellings) */
+.cm-keyword, .token.keyword { color: var(--code-keyword); }
+.cm-string, .token.string { color: var(--code-string); }
+.cm-comment, .token.comment { color: var(--code-comment); font-style: italic; }
+.cm-def, .cm-callee, .token.function { color: var(--code-function); }
+.cm-number, .token.number, .cm-atom, .token.boolean { color: var(--code-value); }
+.cm-operator, .token.operator { color: var(--code-operator); }
+.cm-property, .token.property { color: var(--code-property); }
+.cm-tag, .token.tag { color: var(--code-tag); }
+.cm-punctuation, .token.punctuation { color: var(--code-punctuation); }
+.cm-builtin, .token.class-name { color: var(--code-important); }
+
+/* ==========================================================================
+   13  CALLOUTS: hues tuned to the night
+========================================================================== */
+.callout { border-radius: var(--callout-radius); }
+.callout-title { font-weight: var(--callout-title-weight); letter-spacing: 0.01em; }
+.theme-dark {
+  --callout-info:     143, 163, 217;
+  --callout-tip:      240, 198, 116;
+  --callout-warning:  255, 122, 31;
+  --callout-error:    229, 72, 77;
+  --callout-success:  168, 255, 62;
+  --callout-question: 180, 140, 224;
+  --callout-quote:    145, 134, 158;
+  --callout-example:  201, 165, 255;
+  --callout-bug:      229, 72, 77;
+  --callout-todo:     122, 211, 192;
+}
+.theme-light {
+  --callout-info:     76, 99, 180;
+  --callout-tip:      138, 106, 31;
+  --callout-warning:  194, 87, 14;
+  --callout-error:    194, 43, 49;
+  --callout-success:  62, 122, 46;
+  --callout-question: 107, 71, 168;
+  --callout-quote:    111, 101, 128;
+  --callout-example:  107, 71, 168;
+  --callout-bug:      194, 43, 49;
+  --callout-todo:     31, 122, 104;
+}
+
+/* ==========================================================================
+   14  PROPERTIES / FRONTMATTER, EMBEDS, FILE HEADER
+========================================================================== */
+.metadata-container {
+  background-color: rgba(0, 0, 0, 0.14);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-m);
+}
+.theme-light .metadata-container { background-color: rgba(107, 71, 168, 0.05); }
+.metadata-property-key { color: var(--metadata-label-color); letter-spacing: var(--xx-tracking-ui); }
+.metadata-property-value input {
+  background-color: transparent;
+  border-radius: var(--radius-s);
+}
+.internal-embed { border-radius: var(--radius-s); }
+.view-header {
+  border-bottom: var(--xx-hair) solid var(--xx-line);
+  background-color: transparent;
+}
+
+/* ==========================================================================
+   15  MODALS, MENUS, SUGGESTIONS, SETTINGS, NOTICES, TOOLTIPS
+========================================================================== */
+.modal, .prompt, .suggestion-container, .menu {
+  border-radius: var(--modal-radius);
+  border: var(--xx-hair) solid var(--xx-line);
+  box-shadow: 0 0 0 var(--xx-hair) rgba(0, 0, 0, 0.2),
+              0 24px 64px rgba(0, 0, 0, 0.55);
+}
+.modal-sidebar, .modal.mod-settings .vertical-tab-header {
+  background-color: var(--xx-night);
+}
+.vertical-tab-header-group-title,
+.setting-item-name { letter-spacing: var(--xx-tracking-ui); }
+.vertical-tab-nav-item { border-radius: var(--radius-m); color: var(--xx-text-dim); }
+.vertical-tab-nav-item:hover { background-color: var(--background-modifier-hover); color: var(--xx-text); }
+.vertical-tab-nav-item.is-active {
+  background-color: rgba(var(--xx-accent-rgb), 0.16);
+  color: var(--xx-text);
+  font-weight: 700;
+}
+.menu-item { border-radius: var(--radius-s); }
+.menu-item:hover { background-color: var(--background-modifier-hover); }
+.menu-separator { background-color: var(--xx-line); }
+.suggestion-item.is-selected {
+  background-color: rgba(var(--xx-accent-rgb), 0.12);
+  border-radius: var(--radius-s);
+}
+.notice {
+  background-color: var(--xx-night);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-m);
+  color: var(--xx-text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.tooltip { border-radius: var(--radius-s); }
+.popover { border-radius: var(--radius-l); border: var(--xx-hair) solid var(--xx-line); }
+
+/* ==========================================================================
+   16  FORM CONTROLS
+========================================================================== */
+button {
+  border-radius: var(--button-radius);
+  letter-spacing: var(--xx-tracking-ui);
+}
+button.mod-cta {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: 700;
+}
+button.mod-cta:hover { background-color: var(--interactive-accent-hover); }
+button.mod-warning { background-color: var(--color-red); color: #FFFFFF; }
+input[type="text"], input[type="search"], input[type="number"],
+textarea, select {
+  background-color: var(--background-modifier-form-field);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--input-radius);
+  color: var(--text-normal);
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--xx-accent-rule);
+  box-shadow: 0 0 0 1px var(--xx-accent-rule);
+}
+input[type="range"] { background-color: var(--xx-line); }
+input[type="range"]::-webkit-slider-thumb {
+  background-color: var(--xx-accent);
+  border-radius: 50%;
+}
+.checkbox-container { border-radius: var(--toggle-radius); background-color: var(--xx-line); }
+.checkbox-container.is-enabled { background-color: var(--xx-accent); }
+.checkbox-container .checkbox-handle { background-color: #FFFFFF; border-radius: 50%; }
+.theme-dark .checkbox-container.is-enabled .checkbox-handle { background-color: #1C1208; }
+.color-swatch { border-radius: var(--radius-s); }
+
+/* ==========================================================================
+   17  CORE PLUGINS: graph, canvas, bookmarks
+========================================================================== */
+.graph-controls {
+  background-color: var(--xx-elevated);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-m);
+}
+.graph-view.color-line { color: var(--graph-line); }
+.graph-view.color-fill { color: var(--graph-node); }
+.graph-view.color-fill-focused { color: var(--graph-node-focused); }
+.graph-view.color-fill-tag { color: var(--graph-node-tag); }
+.graph-view.color-fill-attachment { color: var(--graph-node-attachment); }
+.graph-view.color-fill-unresolved { color: var(--graph-node-unresolved); }
+.graph-view.color-text { color: var(--graph-text); }
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS
+========================================================================== */
+/* Dataview */
+table.dataview { border-radius: var(--radius-m); }
+.block-language-dataview th {
+  background-color: var(--table-header-background);
+  color: var(--table-header-color);
+  letter-spacing: var(--xx-tracking-ui);
+}
+.dataview.inline-field-key {
+  color: var(--xx-text-faint);
+  background-color: var(--tag-background);
+  border-radius: 4px 0 0 4px;
+  padding: 1px 6px;
+}
+.dataview.inline-field-value {
+  color: var(--xx-accent-deep);
+  background-color: rgba(var(--xx-accent-rgb), 0.1);
+  border-radius: 0 4px 4px 0;
+  padding: 1px 6px;
+}
+.dataview-error-box {
+  border: var(--xx-hair) solid var(--color-red);
+  border-radius: var(--radius-m);
+  color: var(--text-error);
+}
+
+/* Mermaid inlines its own styles, !important required here only */
+.mermaid .node rect,
+.mermaid .node circle,
+.mermaid .node polygon,
+.mermaid .node path {
+  fill: var(--xx-panel-alt) !important;
+  stroke: var(--xx-line-hot) !important;
+}
+.mermaid .edgePath .path { stroke: var(--xx-line-hot) !important; }
+.mermaid .edgeLabel rect { fill: var(--xx-panel) !important; }
+.mermaid .cluster rect { fill: rgba(180, 140, 224, 0.06) !important; stroke: var(--xx-line) !important; }
+.mermaid .actor { fill: var(--xx-panel-alt) !important; stroke: var(--xx-line-hot) !important; }
+.mermaid text { fill: var(--xx-text-dim) !important; }
+
+/* Charts */
+.block-language-chart, .block-language-chartsview {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-m);
+}
+
+/* Kanban */
+.kanban-plugin { background-color: var(--xx-void); }
+.kanban-plugin__lane {
+  background-color: var(--xx-night);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-l);
+}
+.kanban-plugin__lane-title { letter-spacing: var(--xx-tracking-ui); font-weight: 700; }
+.kanban-plugin__item {
+  background-color: var(--xx-panel);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-m);
+}
+.kanban-plugin__item:hover { border-color: var(--xx-line-hot); }
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+========================================================================== */
+body.xx-sharp { --xx-round: 0; }
+body.xx-soft  { --xx-round: 1.8; }
+.xx-flat, body.xx-flat { --xx-glow-strength: 0; }
+.xx-flat * { text-shadow: none !important; }
+body.xx-no-texture .app-container { background-image: none; }
+.xx-wide .markdown-preview-sizer,
+.xx-wide .cm-sizer,
+.xx-wide .cm-contentContainer { max-width: none !important; }
+
+/* Thematic: x-dropcap, blood drop cap on the first paragraph */
+.xx-dropcap .markdown-preview-view > .markdown-preview-sizer div > p:first-of-type::first-letter {
+  float: left;
+  font-size: 3.1em;
+  line-height: 0.9;
+  padding-right: 8px;
+  font-weight: 800;
+  color: var(--h1-color);
+}
+/* Thematic: x-frame, corner brackets around the note */
+.xx-frame .markdown-preview-view { position: relative; }
+.xx-frame .markdown-preview-view::before,
+.xx-frame .markdown-preview-view::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  border-color: var(--xx-accent-rule);
+  opacity: 0.7;
+}
+.xx-frame .markdown-preview-view::before {
+  top: 10px; left: 10px;
+  border-top: var(--xx-rail) solid;
+  border-left: var(--xx-rail) solid;
+  border-top-left-radius: 12px;
+}
+.xx-frame .markdown-preview-view::after {
+  bottom: 10px; right: 10px;
+  border-bottom: var(--xx-rail) solid;
+  border-right: var(--xx-rail) solid;
+  border-bottom-right-radius: 12px;
+}
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+========================================================================== */
+:focus-visible {
+  outline: 1px solid var(--xx-accent-rule);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+@media print {
+  body { --xx-glow-strength: 0; }
+  .markdown-preview-view { color: #000000; background: #FFFFFF; }
+}
+
+/* Mobile: no chassis to seat a pane in, revert the geometry */
+.is-mobile .workspace-split.mod-root { padding: 0; }
+.is-mobile .workspace-split.mod-root .workspace-leaf-content {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+   H1/H2 roles are already set per scheme in section 09; this block only
+   carries the remaining light corrections.
+========================================================================== */
+.theme-light {
+  --h3-color: #463B55;
+  --h4-color: #463B55;
+  --h5-color: #5A5066;
+  --h6-color: #5A5066;
+  --code-normal: #3D3450;
+  --code-comment: #8A7F98;
+  --code-function: #6B47A8;
+  --code-keyword: var(--xx-accent-deep);
+  --code-string: var(--xx-neon);
+  --code-value: var(--xx-candle);
+  --code-operator: #1F7A68;
+  --code-property: #4C63B4;
+  --code-tag: var(--xx-accent-deep);
+  --code-background: rgba(90, 75, 110, 0.09);
+}
+.theme-light .markdown-rendered code:not(pre code),
+.theme-light .cm-inline-code { color: #7A4108; }
+.theme-light .workspace-tab-header.is-active { box-shadow: 0 0 0 var(--xx-hair) var(--xx-line); }
+.theme-light .workspace-split.mod-root .workspace-leaf-content {
+  box-shadow: 0 0 0 var(--xx-hair) var(--xx-line),
+              0 10px 30px rgba(70, 55, 90, 0.16);
+}
+.theme-light .workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content {
+  box-shadow: 0 0 0 var(--xx-hair) var(--xx-line-hot),
+              var(--xx-glow),
+              0 12px 34px rgba(70, 55, 90, 0.2);
+}
+.theme-light .graph-view.color-fill-unresolved { color: var(--xx-line-hot); }
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 4px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* ---- end: the tab bar and the window buttons ---- */

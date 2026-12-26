@@ -1,0 +1,1269 @@
+/* ==========================================================================
+   JADE PAVILION  ::  pale jade, garden stone, soft green porcelain
+   Calm east-Asian minimalism. Chrome: recessed shelf, sidebars dimmed and
+   edgeless, the note pane the only lit surface; focus shown by a short jade
+   rail, never by heavy elevation. Accent logic: jade is a fill/rail tone;
+   only the deep jade token is ever set as type. Rust (#A85A46 family) is
+   the secondary "seal" tone, spent on links and small marks.
+   Structure
+   01  Fonts and global non-color tokens
+   02  Raw palette (dark)  ::  Night Garden
+   03  Raw palette (light) ::  Porcelain Morning
+   04  Semantic mapping (shared)
+   05  Window chrome      06  Tabs and workspace
+   07  Navigation         08  Search and quick switcher
+   09  Editor typography  10  Links, tags, footnotes
+   11  Lists, quotes, rules, tables
+   12  Code               13  Callouts
+   14  Properties, embeds, file header
+   15  Overlays           16  Form controls
+   17  Graph, canvas, bookmarks
+   18  Community plugins  19  Opt-in cssclasses
+   20  Motion, focus, print
+   21  Light mode legibility overrides
+   No remote assets are loaded. Fonts resolve from the local system.
+========================================================================== */
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+========================================================================== */
+body {
+  --font-interface-theme: "Avenir Next", "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", "Noto Sans", sans-serif;
+  --font-text-theme: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Hiragino Mincho ProN", "Songti SC", "Noto Serif CJK SC", serif;
+  --font-monospace-theme: "Cascadia Code", "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --font-text-size: 16.5px;
+  --line-height-normal: 1.65;
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 17px;
+  --bold-weight: 700;
+
+  /* One multiplier drives every radius */
+  --jd-round: 1;
+  --radius-s: calc(6px * var(--jd-round));
+  --radius-m: calc(10px * var(--jd-round));
+  --radius-l: calc(14px * var(--jd-round));
+  --radius-xl: calc(18px * var(--jd-round));
+  --jd-radius-pill: calc(999px * var(--jd-round));
+
+  /* Architecture primitives */
+  --jd-hair: 1px;
+  --jd-rail: 2px;
+  --jd-pane-radius: var(--radius-l);
+
+  --input-radius: var(--radius-m);
+  --button-radius: var(--radius-m);
+  --modal-radius: var(--radius-xl);
+  --tag-radius: var(--jd-radius-pill);
+  --checkbox-radius: calc(5px * var(--jd-round));
+  --toggle-radius: var(--jd-radius-pill);
+  --code-radius: var(--radius-m);
+  --callout-radius: var(--radius-m);
+  --tab-radius: var(--radius-m);
+  --tab-radius-active: var(--radius-m);
+
+  --divider-width: 1px;
+  --divider-width-hover: 2px;
+  --file-line-width: 740px;
+  --file-margins: 34px 40px 56px 40px;
+  --nav-item-padding: 4px 10px 4px 14px;
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-weight-active: 700;
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 500;
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.35;
+  --callout-title-weight: 700;
+  --blockquote-border-thickness: 2px;
+  --hr-thickness: 1px;
+  --footnote-size: 0.85em;
+
+  /* Heading scale */
+  --h1-size: 1.85em;
+  --h2-size: 1.45em;
+  --h3-size: 1.22em;
+  --h4-size: 1.08em;
+  --h5-size: 1em;
+  --h6-size: 0.88em;
+  --h1-weight: 700;
+  --h2-weight: 700;
+  --h3-weight: 600;
+  --h4-weight: 600;
+  --h5-weight: 600;
+  --h6-weight: 600;
+  --inline-title-size: 2em;
+  --inline-title-weight: 700;
+
+  /* Theme-private knobs */
+  --jd-glow-strength: 0.4;
+  --jd-tracking-ui: 0.02em;
+  --jd-tracking-display: 0.06em;
+}
+
+/* ==========================================================================
+   02  RAW PALETTE (DARK)  ::  NIGHT GARDEN
+   Deep green slate, like garden stone after rain. Jade brightened for
+   fills; the pale mint deep token is the only jade ever set as type.
+========================================================================== */
+.theme-dark {
+  --jd-void: #0F1512;
+  --jd-night: #131B17;
+  --jd-panel: #182420;
+  --jd-panel-alt: #1D2B25;
+  --jd-elevated: #223129;
+  --jd-line: #2A3B33;
+  --jd-line-hot: #3D554A;
+
+  --jd-accent: #57B095;        /* fills only */
+  --jd-accent-hot: #6EC4A9;
+  --jd-accent-rule: #4E9A82;   /* hairlines and rails */
+  --jd-accent-deep: #8FD6BF;   /* the only jade set as type */
+  --jd-accent-rgb: 87, 176, 149;
+  --jd-accent-soft: rgba(87, 176, 149, 0.13);
+  --jd-zebra: rgba(87, 176, 149, 0.05);
+
+  --jd-text: #D8E4DD;
+  --jd-text-dim: #9DB2A8;
+  --jd-text-faint: #7E948A;
+  --jd-link: #D28D77;
+  --jd-link-hover: #E3A78F;
+  --jd-selection: rgba(87, 176, 149, 0.28);
+  --jd-highlight: rgba(217, 192, 107, 0.32);
+
+  --jd-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --jd-shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.45), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --jd-glow: 0 0 calc(12px * var(--jd-glow-strength)) rgba(87, 176, 149, 0.35);
+
+  color-scheme: dark;
+
+  --color-base-00: var(--jd-void);
+  --color-base-05: var(--jd-night);
+  --color-base-10: var(--jd-panel);
+  --color-base-20: var(--jd-panel-alt);
+  --color-base-25: var(--jd-elevated);
+  --color-base-30: var(--jd-line);
+  --color-base-35: var(--jd-line-hot);
+  --color-base-40: #4E6A5D;
+  --color-base-50: var(--jd-text-faint);
+  --color-base-60: #8FA39A;
+  --color-base-70: var(--jd-text-dim);
+  --color-base-100: var(--jd-text);
+
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  /* Named hues */
+  --color-red: #E0796B;      --color-red-rgb: 224, 121, 107;
+  --color-orange: #E0A26B;   --color-orange-rgb: 224, 162, 107;
+  --color-yellow: #D9C06B;   --color-yellow-rgb: 217, 192, 107;
+  --color-green: #6EBF8B;    --color-green-rgb: 110, 191, 139;
+  --color-cyan: #6BB8BF;     --color-cyan-rgb: 107, 184, 191;
+  --color-blue: #6B9FD9;     --color-blue-rgb: 107, 159, 217;
+  --color-purple: #A78BD9;   --color-purple-rgb: 167, 139, 217;
+  --color-pink: #D98BB0;     --color-pink-rgb: 217, 139, 176;
+
+  /* True HSL of #57B095 */
+  --accent-h: 162;
+  --accent-s: 36%;
+  --accent-l: 52%;
+
+  --background-primary: var(--jd-panel);
+  --background-primary-alt: var(--jd-night);
+  --background-secondary: var(--jd-night);
+  --background-secondary-alt: var(--jd-panel-alt);
+  --background-modifier-hover: rgba(87, 176, 149, 0.09);
+  --background-modifier-active-hover: rgba(87, 176, 149, 0.14);
+  --background-modifier-border: var(--jd-line);
+  --background-modifier-border-hover: var(--jd-line-hot);
+  --background-modifier-border-focus: rgba(87, 176, 149, 0.6);
+  --background-modifier-error: rgba(224, 121, 107, 0.18);
+  --background-modifier-error-hover: rgba(224, 121, 107, 0.26);
+  --background-modifier-success: rgba(110, 191, 139, 0.16);
+  --background-modifier-message: rgba(15, 21, 18, 0.92);
+  --background-modifier-form-field: var(--jd-void);
+  --background-modifier-box-shadow: var(--jd-shadow);
+  --background-modifier-cover: rgba(8, 12, 10, 0.65);
+
+  --text-normal: var(--jd-text);
+  --text-muted: var(--jd-text-dim);
+  --text-faint: var(--jd-text-faint);
+  --text-on-accent: #0E1411;
+  --text-error: #E0796B;
+  --text-warning: #E0A26B;
+  --text-success: #6EBF8B;
+  --text-accent: var(--jd-accent-deep);
+  --text-accent-hover: var(--jd-accent-hot);
+  --text-selection: var(--jd-selection);
+  --text-highlight-bg: var(--jd-highlight);
+  --text-blockquote: var(--jd-text-dim);
+
+  --interactive-normal: var(--jd-panel-alt);
+  --interactive-hover: var(--jd-elevated);
+  --interactive-accent: var(--jd-accent);
+  --interactive-accent-hover: var(--jd-accent-hot);
+
+  /* Headings */
+  --h1-color: #D8E4DD;
+  --h2-color: #8FD6BF;
+  --h3-color: #9DB2A8;
+  --h4-color: #9DB2A8;
+  --h5-color: #8FA39A;
+  --h6-color: #7E948A;
+  --inline-title-color: #E6F0EA;
+  --bold-color: #E6F0EA;
+  --italic-color: var(--jd-text);
+
+  /* Code, dark */
+  --code-background: #13201A;
+  --code-normal: #B9CFC5;
+  --code-comment: #7E948A;
+  --code-function: #7FB8D9;
+  --code-important: #E0A28C;
+  --code-keyword: #6EC4A9;
+  --code-operator: #9DB2A8;
+  --code-property: #8FD6BF;
+  --code-punctuation: #83998F;
+  --code-string: #D6B382;
+  --code-tag: #E0A28C;
+  --code-value: #E0A28C;
+
+  /* Callout triplets, dark */
+  --callout-info: 107, 184, 191;
+  --callout-tip: 110, 196, 169;
+  --callout-warning: 217, 192, 107;
+  --callout-error: 224, 121, 107;
+  --callout-success: 110, 191, 139;
+  --callout-question: 167, 139, 217;
+  --callout-quote: 157, 178, 168;
+  --callout-example: 122, 143, 196;
+  --callout-bug: 224, 140, 107;
+  --callout-todo: 130, 160, 190;
+
+  /* Graph, dark */
+  --graph-line: var(--jd-line);
+  --graph-node: var(--jd-accent);
+  --graph-node-focused: var(--jd-accent-deep);
+  --graph-node-tag: #D9C06B;
+  --graph-node-attachment: var(--jd-link);
+  --graph-node-unresolved: var(--jd-text-faint);
+  --graph-text: var(--jd-text-dim);
+
+  /* Canvas, dark */
+  --canvas-background: var(--jd-void);
+  --canvas-dot-pattern: var(--jd-line);
+  --canvas-color-1: 224, 121, 107;
+  --canvas-color-2: 224, 162, 107;
+  --canvas-color-3: 217, 192, 107;
+  --canvas-color-4: 110, 191, 139;
+  --canvas-color-5: 107, 184, 191;
+  --canvas-color-6: 167, 139, 217;
+}
+
+/* ==========================================================================
+   03  RAW PALETTE (LIGHT)  ::  PORCELAIN MORNING
+   Pale celadon paper. Faint/muted pushed to 4.5:1
+   against the paper; h2 deepened from the fill hue to #357A66 so heading
+   type clears contrast (three-role rule).
+========================================================================== */
+.theme-light {
+  --jd-void: #E7EFEA;
+  --jd-night: #E6EEE9;
+  --jd-panel: #F2F6F3;
+  --jd-panel-alt: #D9E5DE;
+  --jd-elevated: #FAFCFA;
+  --jd-line: #CBDAD2;
+  --jd-line-hot: #AFC6BB;
+
+  --jd-accent: #3D8B74;        /* fills only */
+  --jd-accent-hot: #2F725F;
+  --jd-accent-rule: #2F725F;   /* rails and hairlines */
+  --jd-accent-deep: #2E6E5B;   /* the only jade set as type */
+  --jd-accent-rgb: 61, 139, 116;
+  --jd-accent-soft: rgba(61, 139, 116, 0.11);
+  --jd-zebra: rgba(61, 139, 116, 0.045);
+
+  --jd-text: #24322C;
+  --jd-text-dim: #5D7469;
+  --jd-text-faint: #667C71;
+  --jd-link: #A85A46;
+  --jd-link-hover: #C06A54;
+  --jd-selection: #CDE5D9;
+  --jd-highlight: #F1E5B8;
+
+  --jd-shadow: 0 1px 2px rgba(36, 50, 44, 0.06), 0 6px 20px rgba(36, 50, 44, 0.08);
+  --jd-shadow-lift: 0 2px 8px rgba(36, 50, 44, 0.1), 0 18px 44px rgba(36, 50, 44, 0.14);
+  --jd-glow: 0 0 calc(12px * var(--jd-glow-strength)) rgba(61, 139, 116, 0.3);
+
+  color-scheme: light;
+
+  --color-base-00: var(--jd-void);
+  --color-base-05: var(--jd-night);
+  --color-base-10: var(--jd-panel);
+  --color-base-20: var(--jd-panel-alt);
+  --color-base-25: var(--jd-elevated);
+  --color-base-30: var(--jd-line);
+  --color-base-35: var(--jd-line-hot);
+  --color-base-40: #9FB5AA;
+  --color-base-50: var(--jd-text-faint);
+  --color-base-60: #7E948A;
+  --color-base-70: var(--jd-text-dim);
+  --color-base-100: var(--jd-text);
+
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+
+  /* Named hues */
+  --color-red: #B04A3A;      --color-red-rgb: 176, 74, 58;
+  --color-orange: #B06A2F;   --color-orange-rgb: 176, 106, 47;
+  --color-yellow: #967D2A;   --color-yellow-rgb: 150, 125, 42;
+  --color-green: #2F725F;    --color-green-rgb: 47, 114, 95;
+  --color-cyan: #2F7380;     --color-cyan-rgb: 47, 115, 128;
+  --color-blue: #3A6EA5;     --color-blue-rgb: 58, 110, 165;
+  --color-purple: #6F5AA8;   --color-purple-rgb: 111, 90, 168;
+  --color-pink: #A8547E;     --color-pink-rgb: 168, 84, 126;
+
+  /* True HSL of #3D8B74 */
+  --accent-h: 162;
+  --accent-s: 39%;
+  --accent-l: 39%;
+
+  --background-primary: var(--jd-panel);
+  --background-primary-alt: var(--jd-night);
+  --background-secondary: var(--jd-night);
+  --background-secondary-alt: var(--jd-panel-alt);
+  --background-modifier-hover: #CFDFD6;
+  --background-modifier-active-hover: #C3D8CD;
+  --background-modifier-border: var(--jd-line);
+  --background-modifier-border-hover: var(--jd-line-hot);
+  --background-modifier-border-focus: rgba(61, 139, 116, 0.6);
+  --background-modifier-error: rgba(176, 74, 58, 0.12);
+  --background-modifier-error-hover: rgba(176, 74, 58, 0.18);
+  --background-modifier-success: rgba(47, 114, 95, 0.12);
+  --background-modifier-message: rgba(36, 50, 44, 0.92);
+  --background-modifier-form-field: #EDF3EF;
+  --background-modifier-box-shadow: var(--jd-shadow);
+  --background-modifier-cover: rgba(52, 70, 62, 0.4);
+
+  --text-normal: var(--jd-text);
+  --text-muted: var(--jd-text-dim);
+  --text-faint: var(--jd-text-faint);
+  --text-on-accent: #FFFFFF;
+  --text-error: #B04A3A;
+  --text-warning: #B06A2F;
+  --text-success: #2F725F;
+  --text-accent: #357A66;
+  --text-accent-hover: #2F725F;
+  --text-selection: var(--jd-selection);
+  --text-highlight-bg: var(--jd-highlight);
+  --text-blockquote: var(--jd-text-dim);
+
+  --interactive-normal: #EDF3EF;
+  --interactive-hover: var(--jd-elevated);
+  --interactive-accent: var(--jd-accent);
+  --interactive-accent-hover: var(--jd-accent-hot);
+
+  /* Headings */
+  --h1-color: #2A5747;
+  --h2-color: #357A66;
+  --h3-color: #5D7469;
+  --h4-color: #5D7469;
+  --h5-color: #667C71;
+  --h6-color: #667C71;
+  --inline-title-color: #22413643;
+  --inline-title-color: #224136;
+  --bold-color: #1C2A23;
+  --italic-color: var(--jd-text);
+
+  /* Code, light */
+  --code-background: #E4EEE7;
+  --code-normal: #315244;
+  --code-comment: #7E948A;
+  --code-function: #2C6E8F;
+  --code-important: #96503D;
+  --code-keyword: #2F725F;
+  --code-operator: #4A6357;
+  --code-property: #2A5747;
+  --code-punctuation: #667C71;
+  --code-string: #7C6238;
+  --code-tag: #96503D;
+  --code-value: #96503D;
+
+  /* Callout triplets, light */
+  --callout-info: 58, 124, 165;
+  --callout-tip: 61, 139, 116;
+  --callout-warning: 176, 130, 42;
+  --callout-error: 176, 74, 58;
+  --callout-success: 47, 114, 95;
+  --callout-question: 111, 90, 168;
+  --callout-quote: 100, 123, 112;
+  --callout-example: 90, 110, 160;
+  --callout-bug: 168, 90, 70;
+  --callout-todo: 100, 128, 154;
+
+  /* Graph, light */
+  --graph-line: var(--jd-line);
+  --graph-node: var(--jd-accent);
+  --graph-node-focused: #2A5747;
+  --graph-node-tag: #967D2A;
+  --graph-node-attachment: var(--jd-link);
+  --graph-node-unresolved: var(--jd-text-faint);
+  --graph-text: var(--jd-text-dim);
+
+  /* Canvas, light */
+  --canvas-background: var(--jd-void);
+  --canvas-dot-pattern: var(--jd-line-hot);
+  --canvas-color-1: 176, 74, 58;
+  --canvas-color-2: 176, 106, 47;
+  --canvas-color-3: 150, 125, 42;
+  --canvas-color-4: 47, 114, 95;
+  --canvas-color-5: 47, 115, 128;
+  --canvas-color-6: 111, 90, 168;
+}
+
+/* ==========================================================================
+   04  SEMANTIC MAPPING (SHARED)
+========================================================================== */
+body {
+  --divider-color: var(--jd-line);
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: var(--jd-line-hot);
+  --scrollbar-active-thumb-bg: var(--jd-accent-rule);
+
+  --titlebar-background: var(--jd-night);
+  --titlebar-background-focused: var(--jd-night);
+  --titlebar-border-color: var(--jd-line);
+  --titlebar-border-width: 1px;
+  --titlebar-text-color: var(--jd-text-dim);
+  --titlebar-text-color-focused: var(--jd-text);
+
+  --ribbon-background: var(--jd-night);
+  --ribbon-background-collapsed: var(--jd-night);
+
+  --status-bar-background: var(--jd-panel-alt);
+  --status-bar-border-color: var(--jd-line);
+  --status-bar-border-width: 1px 0 0 0;
+  --status-bar-font-size: var(--font-ui-smaller);
+  --status-bar-text-color: var(--jd-text-dim);
+
+  --tab-background-active: var(--background-primary);
+  --tab-container-background: transparent;
+  --tab-divider-color: transparent;
+  --tab-text-color: var(--jd-text-dim);
+  --tab-text-color-focused: var(--jd-text);
+  --tab-text-color-focused-active: var(--jd-text);
+
+  --nav-item-color: var(--jd-text-dim);
+  --nav-item-color-hover: var(--jd-text);
+  --nav-item-color-active: var(--jd-accent-deep);
+  --nav-item-background-hover: var(--background-modifier-hover);
+  --nav-item-background-active: var(--jd-accent-soft);
+  --nav-heading-color: var(--jd-text-faint);
+  --nav-collapse-icon-color: var(--jd-text-faint);
+  --nav-collapse-icon-color-collapsed: var(--jd-accent-rule);
+  --nav-indentation-guide-color: var(--jd-line);
+
+  --icon-color: var(--jd-text-faint);
+  --icon-color-hover: var(--jd-text-dim);
+  --icon-color-active: var(--jd-accent-deep);
+
+  --link-color: var(--jd-link);
+  --link-color-hover: var(--jd-link-hover);
+  --link-external-color: var(--jd-link);
+  --link-external-color-hover: var(--jd-link-hover);
+  --link-unresolved-color: var(--jd-text-faint);
+  --link-unresolved-decoration-color: rgba(var(--jd-accent-rgb), 0.4);
+
+  --tag-color: var(--jd-accent-deep);
+  --tag-color-hover: var(--jd-accent-deep);
+  --tag-background: var(--jd-accent-soft);
+  --tag-background-hover: var(--jd-accent-soft);
+  --tag-border-color: rgba(var(--jd-accent-rgb), 0.25);
+  --tag-border-width: 1px;
+  --tag-padding-x: 0.7em;
+  --tag-padding-y: 0.25em;
+  --tag-radius: var(--jd-radius-pill);
+  --tag-weight: 600;
+  --tag-size: 0.82em;
+
+  --list-marker-color: var(--jd-accent-rule);
+  --list-indent: 2em;
+  --blockquote-border-color: var(--jd-accent-rule);
+  --blockquote-background-color: rgba(var(--jd-accent-rgb), 0.05);
+  --hr-color: var(--jd-line);
+
+  --table-border-color: var(--background-modifier-border);
+  --table-border-width: 1px;
+  --table-header-background: var(--jd-zebra);
+  --table-header-color: var(--jd-text-dim);
+  --table-row-background-hover: var(--background-modifier-hover);
+  --table-row-alt-background: var(--jd-zebra);
+  --table-selection: rgba(var(--jd-accent-rgb), 0.18);
+
+  --checkbox-color: var(--jd-accent);
+  --checkbox-border-color: var(--jd-line-hot);
+  --checkbox-marker-color: var(--text-on-accent);
+  --toggle-thumb-color: var(--jd-elevated);
+  --slider-track-background: var(--jd-line);
+  --slider-thumb-border-color: var(--jd-accent);
+
+  --metadata-label-color: var(--jd-text-faint);
+  --metadata-divider-color: var(--background-modifier-border);
+  --metadata-input-height: 28px;
+
+  --embed-background: transparent;
+  --embed-border-left: 2px solid rgba(var(--jd-accent-rgb), 0.5);
+  --embed-padding: 0 0 0 16px;
+
+  --modal-background: var(--background-primary);
+  --modal-border-color: var(--background-modifier-border);
+  --modal-border-width: 1px;
+  --prompt-border-color: var(--background-modifier-border);
+
+  --callout-padding: 12px 16px;
+  --callout-title-size: 1em;
+  --callout-blend-mode: normal;
+}
+
+/* ==========================================================================
+   05  WINDOW CHROME: recessed shelf: dimmed edgeless docks, one lit pane
+========================================================================== */
+.app-container {
+  background-color: var(--background-primary);
+  background-image:
+    radial-gradient(1200px 800px at 85% -10%, rgba(var(--jd-accent-rgb), 0.05), transparent 60%),
+    radial-gradient(900px 700px at -10% 110%, rgba(var(--jd-accent-rgb), 0.04), transparent 55%);
+  background-attachment: fixed;
+}
+
+.titlebar {
+  background: var(--titlebar-background);
+  border-bottom: var(--titlebar-border-width) solid var(--titlebar-border-color);
+}
+.titlebar-text { letter-spacing: var(--jd-tracking-ui); }
+.titlebar-button { border-radius: var(--radius-s); }
+.titlebar-button:hover {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+}
+
+.workspace-ribbon,
+.workspace-ribbon.mod-left.is-collapsed {
+  background: var(--ribbon-background);
+  border-right: none;
+}
+.workspace-ribbon.mod-right { border-left: none; }
+
+.side-dock-ribbon .clickable-icon,
+.workspace-drawer .clickable-icon {
+  border-radius: calc(9px * var(--jd-round));
+}
+.clickable-icon[aria-checked="true"],
+.clickable-icon.is-active {
+  color: var(--icon-color-active);
+  background-color: var(--jd-accent-soft);
+}
+
+.status-bar {
+  font-family: var(--font-monospace-theme);
+  letter-spacing: var(--jd-tracking-ui);
+  border-radius: var(--radius-s) 0 0 0;
+}
+
+.workspace-leaf-resize-handle { background: var(--divider-color); }
+.workspace-leaf-resize-handle:hover { background: rgba(var(--jd-accent-rgb), 0.5); }
+
+.workspace-drop-overlay,
+.workspace-fake-target-overlay {
+  background-color: rgba(var(--jd-accent-rgb), 0.16);
+  border-radius: var(--jd-pane-radius);
+}
+
+/* Scrollbars, thin, quiet */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb-bg);
+  border-radius: var(--jd-radius-pill);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-active-thumb-bg); }
+
+/* ==========================================================================
+   06  TABS AND WORKSPACE
+========================================================================== */
+.workspace-tab-header { position: relative; }
+.workspace-tab-container-before,
+.workspace-tab-container-after { display: none; }
+
+.workspace .mod-root .workspace-tab-header {
+  border-radius: var(--tab-radius);
+  background: transparent;
+  box-shadow: none;
+}
+.workspace .mod-root .workspace-tab-header:hover {
+  background: var(--background-modifier-hover);
+}
+.workspace .mod-root .workspace-tab-header.is-active {
+  background: var(--background-primary);
+}
+/* short centred jade rail on the active tab */
+.workspace .mod-root .workspace-tab-header.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 26%;
+  right: 26%;
+  height: var(--jd-rail);
+  border-radius: 0 0 3px 3px;
+  background: var(--jd-accent-rule);
+}
+.workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  color: var(--tab-text-color-focused-active);
+  font-weight: 600;
+}
+
+/* stacked tabs */
+.workspace .mod-root .workspace-tabs.mod-stacked .workspace-tab-header {
+  border-bottom: var(--jd-hair) solid var(--background-modifier-border);
+}
+.workspace .mod-root .workspace-tabs.mod-stacked .workspace-tab-header.is-active {
+  background: var(--jd-accent-soft);
+  box-shadow: inset 0 0 0 1px rgba(var(--jd-accent-rgb), 0.3);
+}
+
+/* sidebar tab strips */
+.workspace .mod-left-split .workspace-tab-header.is-active,
+.workspace .mod-right-split .workspace-tab-header.is-active {
+  background: var(--background-primary);
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border);
+}
+
+/* focused pane: the view header hairline warms to jade */
+.workspace-split.mod-root .workspace-leaf.mod-active .view-header {
+  border-bottom: 1px solid rgba(var(--jd-accent-rgb), 0.55);
+}
+.view-header-title { font-weight: 600; }
+
+/* ==========================================================================
+   07  NAVIGATION: file explorer, tag pane, outline, backlinks
+========================================================================== */
+.nav-file-title,
+.nav-folder-title,
+.tree-item-self {
+  border-radius: var(--radius-m);
+  color: var(--nav-item-color);
+}
+.nav-file-title:hover,
+.nav-folder-title:hover,
+.tree-item-self:hover {
+  background: var(--nav-item-background-hover);
+  color: var(--nav-item-color-hover);
+}
+.nav-file-title.is-active,
+.nav-folder-title.is-active,
+.tree-item-self.is-active {
+  background: var(--nav-item-background-active);
+  color: var(--nav-item-color-active);
+  font-weight: var(--nav-item-weight-active);
+  box-shadow: inset 0 0 0 1px rgba(var(--jd-accent-rgb), 0.25);
+}
+.nav-file-title.has-focus,
+.nav-folder-title.has-focus {
+  background: var(--nav-item-background-hover);
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border-focus);
+}
+.nav-folder.mod-root > .nav-folder-title {
+  color: var(--nav-heading-color);
+  font-size: var(--font-ui-smaller);
+  font-weight: 700;
+  letter-spacing: var(--jd-tracking-display);
+  text-transform: none;
+}
+.nav-folder-collapse-indicator { color: var(--nav-collapse-icon-color); }
+.nav-folder.is-collapsed .nav-folder-collapse-indicator {
+  color: var(--nav-collapse-icon-color-collapsed);
+}
+.nav-indentation-guide { background: var(--nav-indentation-guide-color); }
+
+/* explorer toolbar, one recessed well */
+.nav-buttons-container {
+  background: rgba(var(--jd-accent-rgb), 0.07);
+  border-radius: var(--radius-m);
+  padding: 3px;
+  margin: 6px 8px;
+}
+.nav-buttons-container .clickable-icon { border-radius: var(--radius-s); }
+.nav-buttons-container .clickable-icon:hover {
+  background: var(--background-modifier-hover);
+}
+
+/* tag pane / outline / backlinks rows inherit tree-item styling above */
+.tag-pane-tag-text { color: var(--tag-color); }
+.search-result-file-title { color: var(--text-normal); }
+.search-result-file-matches {
+  border-left: var(--jd-rail) solid rgba(var(--jd-accent-rgb), 0.4);
+}
+.search-result-file-match:hover {
+  background: var(--background-modifier-hover);
+}
+
+/* vault switcher */
+.workspace-sidedock-vault-profile,
+.workspace-drawer-vault-profile {
+  background: rgba(var(--jd-accent-rgb), 0.06);
+  border-radius: var(--radius-m);
+}
+
+/* ==========================================================================
+   08  SEARCH, QUICK SWITCHER, COMMAND PALETTE
+========================================================================== */
+.prompt {
+  border-radius: var(--radius-l);
+  border: 1px solid var(--prompt-border-color);
+  box-shadow: var(--jd-shadow-lift);
+}
+.suggestion-item.is-selected {
+  background: var(--jd-accent-soft);
+  color: var(--text-normal);
+}
+.suggestion-item .suggestion-flair,
+.suggestion-item .suggestion-note {
+  color: var(--text-faint);
+}
+.suggestion-container,
+.menu {
+  border-radius: var(--radius-l);
+  border: 1px solid var(--background-modifier-border);
+  box-shadow: var(--jd-shadow-lift);
+}
+
+/* ==========================================================================
+   09  EDITOR TYPOGRAPHY
+========================================================================== */
+.inline-title {
+  color: var(--inline-title-color);
+  letter-spacing: 0.01em;
+}
+
+/* H1: rust seal square parked in the left margin */
+.markdown-rendered h1,
+.HyperMD-header-1 {
+  position: relative;
+  color: var(--h1-color);
+}
+.markdown-rendered h1::before,
+.HyperMD-header-1::before {
+  content: "";
+  position: absolute;
+  left: -18px;
+  top: 0.58em;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--jd-link);
+  opacity: 0.85;
+}
+
+/* H2: short jade rail beneath, both views */
+.markdown-rendered h2,
+.HyperMD-header-2 {
+  position: relative;
+  padding-bottom: 6px;
+  color: var(--h2-color);
+}
+.markdown-rendered h2::after,
+.HyperMD-header-2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 34px;
+  height: var(--jd-rail);
+  border-radius: 2px;
+  background: var(--jd-accent-rule);
+}
+
+.markdown-rendered h3, .HyperMD-header-3 { color: var(--h3-color); }
+.markdown-rendered h4, .HyperMD-header-4 { color: var(--h4-color); }
+.markdown-rendered h5, .HyperMD-header-5 { color: var(--h5-color); }
+.markdown-rendered h6, .HyperMD-header-6 {
+  color: var(--h6-color);
+  letter-spacing: var(--jd-tracking-display);
+}
+
+/* Live Preview heading tokens */
+.cm-header-1 { color: var(--h1-color); }
+.cm-header-2 { color: var(--h2-color); }
+.cm-header-3 { color: var(--h3-color); }
+.cm-header-4 { color: var(--h4-color); }
+.cm-header-5 { color: var(--h5-color); }
+.cm-header-6 { color: var(--h6-color); }
+
+.markdown-rendered strong, .cm-strong { color: var(--bold-color); }
+.markdown-rendered em, .cm-em { color: var(--italic-color); }
+.markdown-rendered del, .cm-strikethrough { color: var(--text-faint); }
+mark, .markdown-rendered mark {
+  background: var(--text-highlight-bg);
+  color: var(--text-normal);
+  border-radius: 3px;
+  padding: 0 3px;
+}
+::selection { background: var(--text-selection); }
+.cm-sizer ::selection,
+.cm-content::selection { background: var(--text-selection); }
+
+/* ==========================================================================
+   10  LINKS, TAGS, FOOTNOTES
+========================================================================== */
+.internal-link, .cm-hmd-internal-link { color: var(--link-color); }
+.internal-link:hover, .cm-hmd-internal-link:hover { color: var(--link-color-hover); }
+.internal-link.is-unresolved { color: var(--link-unresolved-color); opacity: 0.75; }
+.external-link, .cm-link { color: var(--link-external-color); }
+
+.tag, .cm-hashtag-begin, .cm-hashtag-end {
+  color: var(--tag-color);
+  background: var(--tag-background);
+  border: var(--tag-border-width) solid var(--tag-border-color);
+  font-size: var(--tag-size);
+  font-weight: var(--tag-weight);
+}
+.tag { padding: var(--tag-padding-y) var(--tag-padding-x); border-radius: var(--tag-radius); }
+.tag:hover { background: var(--tag-background-hover); }
+.cm-hashtag-begin {
+  padding: 2px 0 2px 8px;
+  border-radius: var(--tag-radius) 0 0 var(--tag-radius);
+  border-right: none;
+}
+.cm-hashtag-end {
+  padding: 2px 8px 2px 0;
+  border-radius: 0 var(--tag-radius) var(--tag-radius) 0;
+  border-left: none;
+}
+
+.footnotes {
+  font-size: var(--footnote-size);
+  color: var(--text-muted);
+  border-top: var(--jd-hair) solid var(--background-modifier-border);
+  margin-top: 2.5em;
+  padding-top: 1em;
+}
+
+/* ==========================================================================
+   11  LISTS, BLOCKQUOTES, RULES, TABLES
+========================================================================== */
+.markdown-rendered ul > li::marker,
+.markdown-rendered ol > li::marker,
+.cm-formatting-list { color: var(--list-marker-color); }
+
+/* tasks */
+.markdown-rendered input[type="checkbox"],
+.HyperMD-task-line input[type="checkbox"] {
+  border-radius: var(--checkbox-radius);
+  border-color: var(--checkbox-border-color);
+}
+.markdown-rendered li.is-checked,
+.HyperMD-task-line[data-task="x"],
+.HyperMD-task-line[data-task="X"] {
+  color: var(--text-faint);
+  text-decoration: line-through;
+  text-decoration-color: rgba(var(--jd-accent-rgb), 0.5);
+}
+
+.markdown-rendered blockquote,
+.HyperMD-quote {
+  border-left: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  background: var(--blockquote-background-color);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  padding: 6px 16px;
+  color: var(--text-blockquote);
+}
+
+/* hr, stepping stones: three jade dots over a hairline (reading view) */
+.markdown-rendered hr {
+  border: none;
+  height: 14px;
+  margin: 2.2em auto;
+  position: relative;
+}
+.markdown-rendered hr::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: var(--jd-hair);
+  background: var(--hr-color);
+}
+.markdown-rendered hr::after {
+  content: "•  •  •";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  color: var(--jd-accent-rule);
+  background: var(--background-primary);
+  padding: 0 12px;
+}
+
+/* tables */
+.markdown-rendered table {
+  border-collapse: collapse;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+.markdown-rendered th {
+  background: var(--table-header-background);
+  color: var(--table-header-color);
+  font-weight: 700;
+  letter-spacing: var(--jd-tracking-ui);
+  border-bottom: var(--jd-rail) solid rgba(var(--jd-accent-rgb), 0.5);
+}
+.markdown-rendered td { border-color: var(--table-border-color); }
+.markdown-rendered tbody tr:nth-child(even) { background: var(--table-row-alt-background); }
+.markdown-rendered tbody tr:hover { background: var(--table-row-background-hover); }
+
+/* ==========================================================================
+   12  CODE
+========================================================================== */
+.markdown-rendered :not(pre) > code,
+.cm-inline-code {
+  color: var(--code-normal);
+  background: var(--code-background);
+  border-radius: calc(5px * var(--jd-round));
+  padding: 0.15em 0.4em;
+  font-size: 0.88em;
+}
+.markdown-rendered pre {
+  background: var(--code-background);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--code-radius);
+  padding: 14px 16px;
+}
+.markdown-rendered pre code { color: var(--code-normal); font-size: 0.86em; }
+.copy-code-button {
+  color: var(--text-faint);
+  background: transparent;
+  border-radius: var(--radius-s);
+  padding: 2px 8px;
+  font-size: var(--font-ui-smaller);
+}
+.copy-code-button:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+
+/* ==========================================================================
+   13  CALLOUTS
+========================================================================== */
+.callout {
+  border: var(--callout-border-width) solid rgba(var(--callout-color), var(--callout-border-opacity));
+  background: rgba(var(--callout-color), 0.07);
+  border-radius: var(--callout-radius);
+}
+.callout-title {
+  color: rgb(var(--callout-color));
+  font-weight: var(--callout-title-weight);
+}
+.callout-icon { color: rgb(var(--callout-color)); }
+.callout[data-callout="quote"] .callout-content { font-style: italic; }
+
+/* ==========================================================================
+   14  PROPERTIES, EMBEDS, FILE HEADER
+========================================================================== */
+.metadata-container {
+  background: var(--background-secondary);
+  border-radius: var(--radius-m);
+  border: 1px solid var(--background-modifier-border);
+}
+.metadata-property {
+  border-radius: var(--radius-s);
+}
+.metadata-property:hover { background: var(--background-modifier-hover); }
+.metadata-property-key { color: var(--metadata-label-color); }
+
+.markdown-embed {
+  background: var(--embed-background);
+  border-left: var(--embed-border-left);
+  padding: var(--embed-padding);
+}
+
+.view-header { border-bottom: 1px solid var(--background-modifier-border); }
+
+/* ==========================================================================
+   15  MODALS, SETTINGS, NOTICES, TOOLTIPS, POPOVERS
+========================================================================== */
+.modal {
+  border-radius: var(--modal-radius);
+  border: var(--modal-border-width) solid var(--modal-border-color);
+  box-shadow: var(--jd-shadow-lift);
+}
+.modal.mod-settings { width: 90vw; max-width: 1100px; }
+.vertical-tab-header {
+  background: var(--background-secondary);
+  border-radius: var(--modal-radius) 0 0 var(--modal-radius);
+}
+.vertical-tab-header-item {
+  position: relative;
+  border-radius: var(--radius-m);
+  margin: 1px 6px;
+}
+.vertical-tab-header-item.is-active {
+  background: var(--jd-accent-soft);
+  color: var(--jd-accent-deep);
+  font-weight: 600;
+}
+.vertical-tab-header-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  width: var(--jd-rail);
+  border-radius: 2px;
+  background: var(--jd-accent-rule);
+}
+.setting-item { border-top: 1px solid var(--background-modifier-border); }
+.setting-item-name { color: var(--text-normal); }
+
+.menu-item:hover { background: var(--background-modifier-hover); }
+.menu-separator { border-color: var(--background-modifier-border); }
+
+.notice {
+  background: var(--background-modifier-message);
+  color: var(--text-normal);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--jd-shadow);
+}
+
+.tooltip {
+  background: var(--jd-elevated);
+  color: var(--text-normal);
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-smaller);
+}
+
+.popover.hover-popover {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--jd-shadow-lift);
+}
+
+/* ==========================================================================
+   16  FORM CONTROLS
+========================================================================== */
+button {
+  border-radius: var(--button-radius);
+  border: 1px solid var(--background-modifier-border);
+}
+button:hover { border-color: var(--background-modifier-border-hover); }
+button.mod-cta {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border: none;
+  font-weight: 600;
+}
+button.mod-cta:hover { background: var(--interactive-accent-hover); }
+
+input[type="text"],
+input[type="search"],
+input[type="number"],
+textarea,
+.dropdown {
+  border-radius: var(--input-radius);
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-modifier-form-field);
+}
+input:focus, textarea:focus, .dropdown:focus {
+  border-color: var(--background-modifier-border-focus);
+  box-shadow: var(--jd-glow);
+}
+
+.checkbox-container {
+  background: var(--jd-line-hot);
+  border-radius: var(--toggle-radius);
+}
+.checkbox-container::after { background: var(--toggle-thumb-color); }
+.checkbox-container.is-enabled { background: var(--interactive-accent); }
+
+input[type="range"] {
+  background: var(--slider-track-background);
+  border-radius: var(--jd-radius-pill);
+}
+input[type="range"]::-webkit-slider-thumb {
+  border: 2px solid var(--slider-thumb-border-color);
+  background: var(--background-primary);
+  border-radius: 50%;
+}
+
+/* ==========================================================================
+   17  GRAPH, CANVAS, BOOKMARKS
+========================================================================== */
+.graph-controls {
+  background: var(--jd-elevated);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--jd-shadow);
+}
+.graph-view.color-line { color: var(--graph-line); }
+.graph-view.color-fill { color: var(--graph-node); }
+.graph-view.color-fill-focused { color: var(--graph-node-focused); }
+.graph-view.color-fill-tag { color: var(--graph-node-tag); }
+.graph-view.color-fill-attachment { color: var(--graph-node-attachment); }
+.graph-view.color-fill-unresolved { color: var(--graph-node-unresolved); }
+.graph-view.color-text { color: var(--graph-text); }
+
+/* bookmarks reuse tree items (section 07) */
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS
+========================================================================== */
+/* Dataview */
+table.dataview th,
+.block-language-dataview th {
+  border-bottom: var(--jd-rail) solid rgba(var(--jd-accent-rgb), 0.5);
+  color: var(--table-header-color);
+}
+.dataview.inline-field-key {
+  color: var(--text-muted);
+  font-family: var(--font-monospace-theme);
+  padding: 0 4px;
+}
+.dataview.inline-field-value {
+  color: var(--jd-accent-deep);
+  font-family: var(--font-monospace-theme);
+  background: var(--jd-accent-soft);
+  border-radius: var(--radius-s);
+  padding: 0 5px;
+}
+.dataview-error-box {
+  border: 1px solid var(--text-error);
+  color: var(--text-error);
+  border-radius: var(--radius-m);
+  padding: 8px 12px;
+}
+
+/* Mermaid, inlines its own styles, so !important is required here */
+.theme-dark .mermaid .node rect,
+.theme-dark .mermaid .node circle,
+.theme-dark .mermaid .node polygon,
+.theme-dark .mermaid .node path,
+.theme-dark .mermaid .actor { fill: #1D2B25 !important; stroke: #3D554A !important; }
+.theme-dark .mermaid .edgePath .path { stroke: #4E9A82 !important; }
+.theme-dark .mermaid .edgeLabel rect { fill: #131B17 !important; }
+.theme-dark .mermaid .cluster rect { fill: #14201B !important; stroke: #2A3B33 !important; }
+.theme-light .mermaid .node rect,
+.theme-light .mermaid .node circle,
+.theme-light .mermaid .node polygon,
+.theme-light .mermaid .node path,
+.theme-light .mermaid .actor { fill: #E6EEE9 !important; stroke: #AFC6BB !important; }
+.theme-light .mermaid .edgePath .path { stroke: #2F725F !important; }
+.theme-light .mermaid .edgeLabel rect { fill: #F2F6F3 !important; }
+.theme-light .mermaid .cluster rect { fill: #EDF3EF !important; stroke: #CBDAD2 !important; }
+
+/* Charts */
+.block-language-chart,
+.block-language-chartsview {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: 10px;
+}
+
+/* Kanban */
+.kanban-plugin__lane {
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+}
+.kanban-plugin__item {
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+.kanban-plugin__lane-title { color: var(--text-muted); font-weight: 700; }
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+   jd-flat / jd-sharp / jd-soft / jd-no-texture  → body classes
+   jd-wide / jd-dropcap / jd-seal                 → note cssclasses
+========================================================================== */
+body.jd-flat { --jd-glow-strength: 0; }
+body.jd-flat * { text-shadow: none !important; }
+body.jd-sharp { --jd-round: 0; }
+body.jd-soft { --jd-round: 1.6; }
+body.jd-no-texture .app-container { background-image: none; }
+
+.jd-wide .markdown-preview-sizer,
+.jd-wide .cm-sizer,
+.jd-wide .cm-contentContainer { max-width: none !important; }
+
+.jd-dropcap .markdown-preview-sizer > div > p:first-of-type::first-letter {
+  float: left;
+  font-size: 3.1em;
+  line-height: 0.9;
+  padding: 0.04em 0.12em 0 0;
+  color: var(--jd-accent-deep);
+  font-weight: 700;
+}
+
+/* jd-seal, a small rust stamp beside the inline title */
+.jd-seal .inline-title::after {
+  content: "";
+  display: inline-block;
+  width: 0.32em;
+  height: 0.32em;
+  margin-left: 0.35em;
+  border-radius: 2px;
+  background: var(--jd-link);
+  opacity: 0.9;
+}
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+========================================================================== */
+:focus-visible {
+  outline: 2px solid rgba(var(--jd-accent-rgb), 0.65);
+  outline-offset: 1px;
+}
+.cm-cursor { border-left-color: var(--jd-accent-rule) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  body { --jd-glow-strength: 0; }
+  .markdown-preview-view { color: #000000; background: #FFFFFF; }
+  .markdown-rendered h1::before, .markdown-rendered hr::after { display: none; }
+}
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+========================================================================== */
+.theme-light {
+  --scrollbar-thumb-bg: #B7CDC2;
+  --scrollbar-active-thumb-bg: #2F725F;
+}
+.theme-light ::-webkit-scrollbar-thumb { border-width: 4px; }
+.theme-light .cm-cursor { border-left-color: #2A5747 !important; }
+.theme-light mark { color: #24322C; }
+.theme-light .markdown-rendered pre,
+.theme-light .metadata-container { border-color: #D5E2DA; }
+
+/* ==========================================================================
+   MOBILE GUARD: no chassis to seat a pane in
+========================================================================== */
+.is-mobile .workspace-split.mod-root { padding: 0; }
+.is-mobile .workspace-tab-header.is-active::before { display: none; }
+.is-mobile .markdown-rendered h1::before,
+.is-mobile .HyperMD-header-1::before { display: none; }
+.is-mobile .markdown-rendered h2,
+.is-mobile .HyperMD-header-2 { padding-bottom: 0; }
+.is-mobile .markdown-rendered h2::after,
+.is-mobile .HyperMD-header-2::after { display: none; }
+.is-mobile .nav-buttons-container { margin: 6px 4px; }

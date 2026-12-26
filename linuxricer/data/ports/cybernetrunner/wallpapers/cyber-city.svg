@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+  <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#05070b"/><stop offset=".58" stop-color="#090c13"/><stop offset="1" stop-color="#020304"/></linearGradient>
+  <linearGradient id="red" x2="1"><stop stop-color="#ff334d" stop-opacity=".05"/><stop offset=".55" stop-color="#ff334d" stop-opacity=".55"/><stop offset="1" stop-color="#ff334d" stop-opacity=".02"/></linearGradient>
+  <pattern id="scan" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 7.5H8" stroke="#ffffff" stroke-opacity=".018"/></pattern>
+</defs>
+<rect width="1920" height="1080" fill="url(#bg)"/>
+<rect width="1920" height="1080" fill="url(#scan)"/>
+<g stroke="#40e5f2" stroke-opacity=".10" fill="none">
+  <path d="M0 790L960 480L1920 790"/><path d="M0 840L960 500L1920 840"/><path d="M0 900L960 525L1920 900"/>
+  <path d="M0 970L960 550L1920 970"/><path d="M0 1050L960 575L1920 1050"/>
+  <path d="M100 1080L960 520L1820 1080"/><path d="M360 1080L960 520L1560 1080"/><path d="M650 1080L960 520L1270 1080"/>
+</g>
+<g fill="#0b0f16" stroke="#ff334d" stroke-opacity=".20">
+  <path d="M0 710V510h95V620h60V440h110v270h85V565h70V710z"/>
+  <path d="M1470 710V470h82v80h64V390h106v320h70V520h128v190z"/>
+</g>
+<g fill="#40e5f2" opacity=".22">
+  <rect x="190" y="480" width="34" height="3"/><rect x="1660" y="448" width="37" height="3"/>
+  <rect x="1740" y="566" width="55" height="3"/><rect x="68" y="554" width="48" height="3"/>
+</g>
+<rect x="0" y="708" width="1920" height="3" fill="url(#red)"/>
+<g font-family="JetBrains Mono,monospace" fill="#f3f7fa">
+  <text x="86" y="164" font-size="18" fill="#ff334d" font-weight="700">NETRUNNER // XFCE-X11</text>
+  <text x="86" y="198" font-size="11" fill="#40e5f2" opacity=".65">LOCAL HUD INTERFACE / SYSTEM READY</text>
+  <text x="1830" y="1000" text-anchor="end" font-size="10" fill="#7d919b">CYBERNETRUNNER 2.0</text>
+</g>
+<path d="M82 220H510l28 28H700" fill="none" stroke="#ff334d" stroke-width="2" opacity=".55"/>
+<path d="M1215 920h520l38-38h65" fill="none" stroke="#40e5f2" stroke-width="1.2" opacity=".32"/>
+</svg>

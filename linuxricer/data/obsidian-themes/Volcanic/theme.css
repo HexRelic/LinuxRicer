@@ -1,0 +1,1249 @@
+/* ==========================================================================
+   VOLCANIC :: obsidian glass · basalt · lava orange · sulfur yellow
+   Recessed-shelf "caldera" chrome: sidebars are cooled basalt, dimmed and
+   edgeless; the note pane is the only lit surface, like a lava lake at the
+   bottom of a caldera. Depth comes from tonal steps, not card edges.
+   Accent logic (three-role rule): lava #FF5A1F is a FILL only; 1-3px lines
+   use the hotter rule tone; every accent that is set as type uses the deep
+   tone (4.5:1+). Sulfur yellow is a secondary signal (tags, markers, tips)
+   and is never set as type on light paper.
+   No remote assets. Fonts resolve from the local system.
+   ========================================================================== */
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+   ========================================================================== */
+body {
+  --font-interface-theme: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter,
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-text-theme: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    "Book Antiqua", serif;
+  --font-monospace-theme: ui-monospace, "Cascadia Code", "JetBrains Mono",
+    "Fira Code", "Source Code Pro", Menlo, Consolas, monospace;
+
+  --font-text-size: 16.5px;
+  --line-height-normal: 1.65;
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 17px;
+  --bold-weight: 700;
+
+  /* one multiplier drives every radius */
+  --xx-round: 1;
+  --radius-s: calc(5px * var(--xx-round));
+  --radius-m: calc(8px * var(--xx-round));
+  --radius-l: calc(12px * var(--xx-round));
+  --radius-xl: calc(16px * var(--xx-round));
+  --xx-radius-pill: calc(999px * var(--xx-round));
+
+  --xx-hair: 1px;
+  --xx-rail: 2px;
+  --xx-pane-radius: var(--radius-l);
+  --xx-pane-gap: 6px;
+
+  --input-radius: var(--radius-m);
+  --button-radius: var(--radius-m);
+  --modal-radius: var(--radius-xl);
+  --tag-radius: var(--xx-radius-pill);
+  --pill-radius: var(--xx-radius-pill);
+  --checkbox-radius: calc(4px * var(--xx-round));
+  --toggle-radius: var(--xx-radius-pill);
+  --code-radius: var(--radius-m);
+  --callout-radius: var(--radius-m);
+  --tab-radius: var(--radius-m);
+  --tab-radius-active: var(--radius-m);
+  --tab-curve: 0;
+
+  --divider-width: 1px;
+  --divider-width-hover: 2px;
+  --border-width: 1px;
+  --file-line-width: 760px;
+  --file-margins: 30px 28px 40px 28px;
+  --nav-item-padding: 5px 10px 5px 16px;
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-weight-active: 700;
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 600;
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.45;
+  --callout-padding: 10px 14px;
+  --callout-title-weight: 700;
+  --blockquote-border-thickness: 2px;
+  --hr-thickness: 1px;
+  --footnote-size: 0.85em;
+  --input-height: 32px;
+
+  /* heading geometry (colors live in the scheme blocks) */
+  --h1-size: 1.9em;  --h2-size: 1.5em;  --h3-size: 1.25em;
+  --h4-size: 1.1em;  --h5-size: 1em;    --h6-size: 0.85em;
+  --h1-weight: 800;  --h2-weight: 700;  --h3-weight: 700;
+  --h4-weight: 600;  --h5-weight: 600;  --h6-weight: 600;
+  --inline-title-size: 2em;
+  --inline-title-weight: 800;
+
+  /* theme-private knobs */
+  --xx-glow-strength: 1;
+  --xx-tracking-ui: 0.05em;
+  --xx-tracking-display: 0.11em;
+
+  accent-color: var(--xx-accent);
+}
+
+/* ==========================================================================
+   02  RAW PALETTE (DARK) :: MAGMA
+   Obsidian void, basalt steps, lava fill, sulfur signal.
+   ========================================================================== */
+.theme-dark {
+  --xx-void:        #0B0806;  /* app floor, obsidian glass   */
+  --xx-night:       #14100C;  /* sidebars, cooled basalt     */
+  --xx-panel:       #1C1712;  /* editor, the lit surface     */
+  --xx-panel-alt:   #241D16;
+  --xx-elevated:    #2E251B;
+  --xx-line:        #382D22;  /* hairlines                   */
+  --xx-line-hot:    #4F3E2B;
+
+  --xx-accent:      #FF5A1F;  /* lava, FILL ONLY             */
+  --xx-accent-hot:  #FF7A3D;
+  --xx-accent-rule: #FF7A3D;  /* 1-3px lines                 */
+  --xx-accent-deep: #FF9A57;  /* the only accent ever set as type */
+  --xx-accent-rgb:  255, 90, 31;
+
+  --xx-sulfur:      #F2B63B;
+  --xx-sulfur-rgb:  242, 182, 59;
+  --xx-sulfur-deep: #F2B63B;  /* passes as type on dark      */
+
+  --xx-text:        #EDE3D4;
+  --xx-text-dim:    #B3A48F;
+  --xx-text-faint:  #8A7D6A;
+  --xx-text-on-accent: #1C0B03;
+
+  --xx-code-bg:        #120E0A;
+  --xx-code-inline-bg: #241D16;
+  --xx-well:  rgba(0, 0, 0, 0.22);
+  --xx-quote-bg: rgba(255, 90, 31, 0.05);
+  --xx-shadow: 0 18px 50px rgba(5, 3, 2, 0.55);
+  --xx-ember-a: 0.14;  --xx-sulfur-a: 0.05;  --xx-vignette-a: 0.35;
+  --xx-h1-glow: 0 0 18px rgba(255, 90, 31, calc(0.45 * var(--xx-glow-strength)));
+
+  color-scheme: dark;
+
+  --color-base-00: var(--xx-void);
+  --color-base-05: #100D09;
+  --color-base-10: var(--xx-night);
+  --color-base-20: var(--xx-panel);
+  --color-base-25: var(--xx-panel-alt);
+  --color-base-30: var(--xx-line);
+  --color-base-35: var(--xx-line-hot);
+  --color-base-40: #5C4F3F;
+  --color-base-50: var(--xx-text-faint);
+  --color-base-60: #9A8C76;
+  --color-base-70: var(--xx-text-dim);
+  --color-base-100: var(--xx-text);
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  --color-red: #E5484D;    --color-red-rgb: 229, 72, 77;
+  --color-orange: #FF5A1F; --color-orange-rgb: 255, 90, 31;
+  --color-yellow: #F2B63B; --color-yellow-rgb: 242, 182, 59;
+  --color-green: #55B467;  --color-green-rgb: 85, 180, 103;
+  --color-cyan: #3FB8AF;   --color-cyan-rgb: 63, 184, 175;
+  --color-blue: #4E9DDD;   --color-blue-rgb: 78, 157, 221;
+  --color-purple: #967FD6; --color-purple-rgb: 150, 127, 214;
+  --color-pink: #E86AA6;   --color-pink-rgb: 232, 106, 166;
+
+  /* true HSL of #FF5A1F */
+  --accent-h: 16;
+  --accent-s: 100%;
+  --accent-l: 56%;
+
+  --background-primary: var(--xx-panel);
+  --background-primary-alt: var(--xx-panel-alt);
+  --background-secondary: var(--xx-night);
+  --background-secondary-alt: var(--xx-panel);
+
+  --background-modifier-hover: rgba(255, 236, 220, 0.05);
+  --background-modifier-active-hover: rgba(255, 90, 31, 0.12);
+  --background-modifier-border: var(--xx-line);
+  --background-modifier-border-hover: var(--xx-line-hot);
+  --background-modifier-border-focus: var(--xx-accent-rule);
+  --background-modifier-error: rgba(229, 72, 77, 0.14);
+  --background-modifier-success: rgba(85, 180, 103, 0.14);
+  --background-modifier-message: var(--xx-panel-alt);
+  --background-modifier-form-field: #120E0A;
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.4);
+  --background-modifier-cover: rgba(8, 5, 3, 0.6);
+
+  --text-normal: var(--xx-text);
+  --text-muted: var(--xx-text-dim);
+  --text-faint: var(--xx-text-faint);
+  --text-on-accent: var(--xx-text-on-accent);
+  --text-error: #FF6B6B;
+  --text-warning: #F2B63B;
+  --text-success: #6FCF7F;
+  --text-accent: var(--xx-accent-deep);
+  --text-accent-hover: var(--xx-accent-rule);
+  --text-selection: var(--xx-text);
+  --text-highlight-bg: rgba(242, 182, 59, 0.25);
+  --text-blockquote: var(--xx-text-dim);
+
+  --interactive-normal: var(--xx-elevated);
+  --interactive-hover: var(--xx-line);
+  --interactive-accent: var(--xx-accent);
+  --interactive-accent-hover: var(--xx-accent-hot);
+
+  /* links: fill token never set as color */
+  --link-color: var(--xx-accent-deep);
+  --link-color-hover: var(--xx-accent-rule);
+  --link-external-color: var(--xx-sulfur-deep);
+  --link-external-color-hover: var(--xx-sulfur);
+  --link-unresolved-color: var(--xx-text-faint);
+  --link-unresolved-decoration-color: var(--xx-accent-rule);
+
+  /* headings */
+  --h1-color: #F1E6D0;
+  --h2-color: var(--xx-accent-deep);
+  --h3-color: var(--xx-sulfur);
+  --h4-color: #E0A15E;
+  --h5-color: #C68F55;
+  --h6-color: #A67C4B;
+  --inline-title-color: var(--xx-text);
+  --heading-formatting: var(--xx-text-faint);
+
+  --bold-color: #F7EFE1;
+  --italic-color: var(--xx-text);
+  --list-marker-color: var(--xx-sulfur);
+
+  --blockquote-border-color: var(--xx-accent-rule);
+  --blockquote-background-color: var(--xx-quote-bg);
+  --hr-color: var(--xx-line-hot);
+
+  --tag-color: var(--xx-sulfur);
+  --tag-color-hover: var(--xx-text);
+  --tag-background: rgba(242, 182, 59, 0.10);
+  --tag-background-hover: rgba(242, 182, 59, 0.18);
+  --tag-border-color: rgba(242, 182, 59, 0.30);
+  --tag-border-width: 1px;
+
+  --code-background: var(--xx-code-bg);
+  --code-normal: #CBBEA6;
+  --code-comment: #877A68;
+  --code-function: #6FC7B4;
+  --code-important: #F2B63B;
+  --code-keyword: #FF7A3D;
+  --code-operator: #C9BCA4;
+  --code-property: #E8A15C;
+  --code-punctuation: #9A8B78;
+  --code-string: #EBB24B;
+  --code-tag: #FF5A1F;
+  --code-value: #FF9A57;
+  --code-size: 0.875em;
+
+  --table-border-color: var(--xx-line);
+  --table-header-background: var(--xx-panel-alt);
+  --table-header-color: var(--xx-text-dim);
+  --table-row-background-hover: rgba(255, 90, 31, 0.05);
+  --table-row-alt-background: rgba(255, 255, 255, 0.015);
+  --table-selection: rgba(255, 90, 31, 0.18);
+
+  --checkbox-color: var(--xx-accent);
+  --checkbox-border-color: var(--xx-line-hot);
+  --checkbox-marker-color: var(--xx-text-on-accent);
+  --toggle-thumb-color: var(--xx-text);
+  --slider-track-background: var(--xx-line);
+  --slider-thumb-border-color: var(--xx-accent);
+
+  --metadata-label-color: var(--xx-text-faint);
+  --metadata-divider-color: var(--xx-line);
+  --metadata-property-background-hover: var(--background-modifier-hover);
+
+  --embed-background: var(--xx-panel-alt);
+  --embed-border-left: 2px solid var(--xx-accent-rule);
+  --embed-padding: 12px 16px;
+
+  --modal-background: var(--xx-panel);
+  --modal-border-color: var(--xx-line-hot);
+  --modal-border-width: 1px;
+  --prompt-border-color: var(--xx-line-hot);
+
+  --titlebar-background: var(--xx-void);
+  --titlebar-background-focused: var(--xx-void);
+  --titlebar-border-color: var(--xx-line);
+  --titlebar-text-color: var(--xx-text-dim);
+  --titlebar-text-color-focused: var(--xx-text);
+  --ribbon-background: var(--xx-void);
+  --ribbon-background-collapsed: var(--xx-void);
+  --status-bar-background: var(--xx-void);
+  --status-bar-border-color: var(--xx-line);
+  --status-bar-text-color: var(--xx-text-faint);
+
+  --tab-background-active: var(--xx-panel);
+  --tab-container-background: transparent;
+  --tab-divider-color: var(--xx-line);
+  --tab-outline-color: transparent;
+  --tab-text-color: var(--xx-text-dim);
+  --tab-text-color-focused-active: var(--xx-text);
+
+  --nav-item-color: var(--xx-text-dim);
+  --nav-item-color-hover: var(--xx-text);
+  --nav-item-color-active: var(--xx-text);
+  --nav-item-background-hover: rgba(255, 90, 31, 0.06);
+  --nav-item-background-active: rgba(255, 90, 31, 0.14);
+  --nav-heading-color: var(--xx-text-faint);
+  --nav-collapse-icon-color: var(--xx-text-faint);
+  --nav-indentation-guide-color: var(--xx-line);
+
+  --divider-color: var(--xx-line);
+  --icon-color: var(--xx-text-dim);
+  --icon-color-hover: var(--xx-text);
+  --icon-color-active: var(--xx-accent-deep);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: var(--xx-line-hot);
+  --scrollbar-active-thumb-bg: rgba(255, 90, 31, 0.5);
+
+  --file-header-border: var(--xx-line);
+
+  --graph-line: #3A2F23;
+  --graph-node: #FF5A1F;
+  --graph-node-focused: #FF9A57;
+  --graph-node-tag: #F2B63B;
+  --graph-node-attachment: #4F3E2B;
+  --graph-node-unresolved: #8A7D6A;
+  --graph-text: #B3A48F;
+
+  --canvas-background: var(--xx-void);
+  --canvas-dot-pattern: rgba(255, 90, 31, 0.12);
+}
+
+/* ==========================================================================
+   03  RAW PALETTE (LIGHT) :: ASH
+   Warm pumice paper chosen first, never derived by darkening white.
+   ========================================================================== */
+.theme-light {
+  --xx-void:        #E3DAC7;  /* ash floor                   */
+  --xx-night:       #ECE4D2;  /* sidebars                    */
+  --xx-panel:       #F2ECDE;  /* modals, menus               */
+  --xx-panel-alt:   #E8E0CD;
+  --xx-elevated:    #FBF8EF;
+  --xx-line:        #CBBDA3;
+  --xx-line-hot:    #AE9E82;
+
+  --xx-accent:      #EE5411;  /* lava, FILL ONLY             */
+  --xx-accent-hot:  #D64A0D;
+  --xx-accent-rule: #C2430A;  /* 1-3px lines                 */
+  --xx-accent-deep: #A63B0A;  /* the only accent ever set as type */
+  --xx-accent-rgb:  238, 84, 17;
+
+  --xx-sulfur:      #E9AE2B;
+  --xx-sulfur-rgb:  233, 174, 43;
+  --xx-sulfur-deep: #8A6A0E;
+
+  --xx-text:        #2E2418;
+  --xx-text-dim:    #5C5140;
+  --xx-text-faint:  #77694F;
+  --xx-text-on-accent: #1C0B03;
+
+  --xx-code-bg:        #ECE3CE;
+  --xx-code-inline-bg: #ECE3CE;
+  --xx-well:  rgba(62, 47, 28, 0.07);
+  --xx-quote-bg: rgba(238, 84, 17, 0.045);
+  --xx-shadow: 0 18px 50px rgba(96, 70, 38, 0.16);
+  --xx-ember-a: 0.06;  --xx-sulfur-a: 0.04;  --xx-vignette-a: 0;
+  --xx-h1-glow: none;
+
+  color-scheme: light;
+
+  --color-base-00: #F6F1E4;
+  --color-base-05: #F1EBDD;
+  --color-base-10: var(--xx-night);
+  --color-base-20: var(--xx-void);
+  --color-base-25: #D9CFB9;
+  --color-base-30: var(--xx-line);
+  --color-base-35: var(--xx-line-hot);
+  --color-base-40: #93846A;
+  --color-base-50: var(--xx-text-faint);
+  --color-base-60: var(--xx-text-dim);
+  --color-base-70: #4A4032;
+  --color-base-100: var(--xx-text);
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+
+  --color-red: #D3382E;    --color-red-rgb: 211, 56, 46;
+  --color-orange: #EE5411; --color-orange-rgb: 238, 84, 17;
+  --color-yellow: #E0A92E; --color-yellow-rgb: 224, 169, 46;
+  --color-green: #3E9E52;  --color-green-rgb: 62, 158, 82;
+  --color-cyan: #2A9D94;   --color-cyan-rgb: 42, 157, 148;
+  --color-blue: #327EC2;   --color-blue-rgb: 50, 126, 194;
+  --color-purple: #7A5FC0; --color-purple-rgb: 122, 95, 192;
+  --color-pink: #D14E8C;   --color-pink-rgb: 209, 78, 140;
+
+  /* true HSL of #EE5411 */
+  --accent-h: 18;
+  --accent-s: 87%;
+  --accent-l: 50%;
+
+  --background-primary: #F6F1E4;
+  --background-primary-alt: #EFE8D8;
+  --background-secondary: var(--xx-night);
+  --background-secondary-alt: var(--xx-void);
+
+  --background-modifier-hover: rgba(70, 52, 30, 0.055);
+  --background-modifier-active-hover: rgba(238, 84, 17, 0.10);
+  --background-modifier-border: var(--xx-line);
+  --background-modifier-border-hover: var(--xx-line-hot);
+  --background-modifier-border-focus: var(--xx-accent-rule);
+  --background-modifier-error: rgba(211, 56, 46, 0.12);
+  --background-modifier-success: rgba(62, 158, 82, 0.12);
+  --background-modifier-message: var(--xx-panel-alt);
+  --background-modifier-form-field: #FBF7ED;
+  --background-modifier-box-shadow: rgba(96, 70, 38, 0.2);
+  --background-modifier-cover: rgba(60, 45, 25, 0.35);
+
+  --text-normal: var(--xx-text);
+  --text-muted: var(--xx-text-dim);
+  --text-faint: var(--xx-text-faint);
+  --text-on-accent: var(--xx-text-on-accent);
+  --text-error: #C02C30;
+  --text-warning: #8F5B06;
+  --text-success: #27753A;
+  --text-accent: var(--xx-accent-deep);
+  --text-accent-hover: var(--xx-accent-rule);
+  --text-selection: var(--xx-text);
+  --text-highlight-bg: rgba(233, 174, 43, 0.35);
+  --text-blockquote: var(--xx-text-dim);
+
+  --interactive-normal: var(--xx-elevated);
+  --interactive-hover: var(--xx-line);
+  --interactive-accent: var(--xx-accent);
+  --interactive-accent-hover: var(--xx-accent-hot);
+
+  --link-color: var(--xx-accent-deep);
+  --link-color-hover: var(--xx-accent-rule);
+  --link-external-color: var(--xx-sulfur-deep);
+  --link-external-color-hover: #6E550B;
+  --link-unresolved-color: var(--xx-text-faint);
+  --link-unresolved-decoration-color: var(--xx-accent-rule);
+
+  --h1-color: #241B10;
+  --h2-color: var(--xx-accent-deep);
+  --h3-color: var(--xx-sulfur-deep);
+  --h4-color: #6B5744;
+  --h5-color: #75614C;
+  --h6-color: #7A6952;
+  --inline-title-color: var(--xx-text);
+  --heading-formatting: var(--xx-text-faint);
+
+  --bold-color: #221A10;
+  --italic-color: var(--xx-text);
+  --list-marker-color: var(--xx-accent-rule);
+
+  --blockquote-border-color: var(--xx-accent-rule);
+  --blockquote-background-color: var(--xx-quote-bg);
+  --hr-color: var(--xx-line-hot);
+
+  --tag-color: var(--xx-sulfur-deep);
+  --tag-color-hover: #6E550B;
+  --tag-background: rgba(233, 174, 43, 0.14);
+  --tag-background-hover: rgba(233, 174, 43, 0.24);
+  --tag-border-color: rgba(138, 106, 14, 0.35);
+  --tag-border-width: 1px;
+
+  --code-background: var(--xx-code-bg);
+  --code-normal: #4A4032;
+  --code-comment: #77694F;
+  --code-function: #1B6B60;
+  --code-important: #A63B0A;
+  --code-keyword: #C2430A;
+  --code-operator: #5C5140;
+  --code-property: #925E14;
+  --code-punctuation: #77694F;
+  --code-string: #86630C;
+  --code-tag: #C2430A;
+  --code-value: #A63B0A;
+  --code-size: 0.875em;
+
+  --table-border-color: var(--xx-line);
+  --table-header-background: var(--xx-panel-alt);
+  --table-header-color: var(--xx-text-dim);
+  --table-row-background-hover: rgba(238, 84, 17, 0.05);
+  --table-row-alt-background: rgba(62, 47, 28, 0.025);
+  --table-selection: rgba(238, 84, 17, 0.15);
+
+  --checkbox-color: var(--xx-accent);
+  --checkbox-border-color: var(--xx-line-hot);
+  --checkbox-marker-color: var(--xx-text-on-accent);
+  --toggle-thumb-color: var(--xx-elevated);
+  --slider-track-background: var(--xx-line);
+  --slider-thumb-border-color: var(--xx-accent);
+
+  --metadata-label-color: var(--xx-text-faint);
+  --metadata-divider-color: var(--xx-line);
+  --metadata-property-background-hover: var(--background-modifier-hover);
+
+  --embed-background: var(--xx-panel-alt);
+  --embed-border-left: 2px solid var(--xx-accent-rule);
+  --embed-padding: 12px 16px;
+
+  --modal-background: var(--xx-panel);
+  --modal-border-color: var(--xx-line-hot);
+  --modal-border-width: 1px;
+  --prompt-border-color: var(--xx-line-hot);
+
+  --titlebar-background: var(--xx-void);
+  --titlebar-background-focused: var(--xx-void);
+  --titlebar-border-color: var(--xx-line);
+  --titlebar-text-color: var(--xx-text-dim);
+  --titlebar-text-color-focused: var(--xx-text);
+  --ribbon-background: var(--xx-void);
+  --ribbon-background-collapsed: var(--xx-void);
+  --status-bar-background: var(--xx-void);
+  --status-bar-border-color: var(--xx-line);
+  --status-bar-text-color: var(--xx-text-faint);
+
+  --tab-background-active: var(--xx-panel);
+  --tab-container-background: transparent;
+  --tab-divider-color: var(--xx-line);
+  --tab-outline-color: transparent;
+  --tab-text-color: var(--xx-text-dim);
+  --tab-text-color-focused-active: var(--xx-text);
+
+  --nav-item-color: var(--xx-text-dim);
+  --nav-item-color-hover: var(--xx-text);
+  --nav-item-color-active: var(--xx-text);
+  --nav-item-background-hover: rgba(238, 84, 17, 0.06);
+  --nav-item-background-active: rgba(238, 84, 17, 0.12);
+  --nav-heading-color: var(--xx-text-faint);
+  --nav-collapse-icon-color: var(--xx-text-faint);
+  --nav-indentation-guide-color: var(--xx-line);
+
+  --divider-color: var(--xx-line);
+  --icon-color: var(--xx-text-dim);
+  --icon-color-hover: var(--xx-text);
+  --icon-color-active: var(--xx-accent-deep);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: var(--xx-line-hot);
+  --scrollbar-active-thumb-bg: rgba(238, 84, 17, 0.45);
+
+  --file-header-border: var(--xx-line);
+
+  --graph-line: #CBBDA3;
+  --graph-node: #EE5411;
+  --graph-node-focused: #A63B0A;
+  --graph-node-tag: #C89A1F;
+  --graph-node-attachment: #AE9E82;
+  --graph-node-unresolved: #77694F;
+  --graph-text: #5C5140;
+
+  --canvas-background: var(--xx-void);
+  --canvas-dot-pattern: rgba(174, 158, 130, 0.35);
+
+  /* callout rgb triplets re-derived darker so titles clear 4.5:1 on paper */
+  --callout-info: 42, 110, 173;
+  --callout-tip: 138, 106, 14;
+  --callout-warning: 182, 60, 8;
+  --callout-error: 192, 44, 48;
+  --callout-success: 39, 117, 58;
+  --callout-question: 23, 122, 110;
+  --callout-quote: 110, 96, 78;
+  --callout-example: 106, 84, 178;
+  --callout-bug: 186, 52, 110;
+  --callout-todo: 31, 114, 107;
+}
+
+/* ==========================================================================
+   04  SEMANTIC MAPPING (SHARED)
+   ========================================================================== */
+body {
+  --divider-color: var(--xx-line);
+  --callout-info: 78, 157, 221;
+  --callout-tip: 242, 182, 59;
+  --callout-warning: 255, 90, 31;
+  --callout-error: 229, 72, 77;
+  --callout-success: 85, 180, 103;
+  --callout-question: 111, 199, 180;
+  --callout-quote: 154, 139, 120;
+  --callout-example: 150, 127, 214;
+  --callout-bug: 232, 106, 166;
+  --callout-todo: 63, 184, 175;
+  --canvas-color-1: 255, 90, 31;
+  --canvas-color-2: 242, 182, 59;
+  --canvas-color-3: 229, 72, 77;
+  --canvas-color-4: 85, 180, 103;
+  --canvas-color-5: 78, 157, 221;
+  --canvas-color-6: 154, 139, 120;
+}
+
+/* ==========================================================================
+   05  WINDOW CHROME  ::  recessed shelf, ember backdrop
+   ========================================================================== */
+.app-container {
+  background-color: var(--xx-void);
+  background-image:
+    radial-gradient(1100px 700px at 88% 112%,
+      rgba(var(--xx-accent-rgb), var(--xx-ember-a)), transparent 62%),
+    radial-gradient(800px 520px at -6% -10%,
+      rgba(var(--xx-sulfur-rgb), var(--xx-sulfur-a)), transparent 58%),
+    radial-gradient(1400px 900px at 50% 120%,
+      rgba(0, 0, 0, var(--xx-vignette-a)), transparent 70%);
+  background-attachment: fixed;
+}
+
+.titlebar {
+  background: var(--titlebar-background);
+  border-bottom: var(--xx-hair) solid var(--titlebar-border-color);
+}
+.titlebar-text { color: var(--titlebar-text-color); }
+.titlebar-button { color: var(--xx-text-faint); }
+.titlebar-button:hover { color: var(--xx-text); }
+
+/* ribbon: dim rail, no edge; active tool lit with an outer rail */
+.workspace-ribbon {
+  background: var(--ribbon-background);
+  border-right: none;
+  border-left: none;
+}
+.workspace-ribbon .clickable-icon,
+.side-dock-ribbon-tab {
+  color: var(--xx-text-faint);
+  border-radius: var(--radius-m);
+}
+.workspace-ribbon .clickable-icon:hover {
+  color: var(--xx-text);
+  background: var(--background-modifier-hover);
+}
+.side-dock-ribbon-tab.is-active,
+.workspace-ribbon .clickable-icon.is-active,
+.workspace-ribbon-action.is-active {
+  color: var(--xx-accent-deep);
+  background: rgba(var(--xx-accent-rgb), 0.12);
+  box-shadow: inset 2px 0 0 var(--xx-accent-rule);
+}
+
+/* status bar: telemetry register */
+.status-bar {
+  background: var(--status-bar-background);
+  border-top: var(--xx-hair) solid var(--status-bar-border-color);
+  color: var(--status-bar-text-color);
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  letter-spacing: var(--xx-tracking-ui);
+  text-transform: uppercase;
+}
+
+/* splits: edgeless tonal steps; the root is the lit shelf */
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+  background: var(--background-secondary);
+  border: none;
+  box-shadow: none;
+}
+.workspace-split.mod-root {
+  background: var(--background-primary);
+  box-shadow: 0 0 60px rgba(var(--xx-accent-rgb),
+    calc(0.08 * var(--xx-glow-strength)));
+}
+.workspace-leaf-resize-handle {
+  background: var(--xx-line);
+  border-color: transparent;
+}
+.workspace-leaf-resize-handle:hover {
+  background: var(--xx-accent-rule);
+}
+.workspace-drop-overlay,
+.workspace-fake-target-overlay {
+  background-color: rgba(var(--xx-accent-rgb), 0.15);
+}
+
+/* scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--scrollbar-bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb-bg);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active { background-color: var(--scrollbar-active-thumb-bg); }
+
+/* mobile guard: no chassis to seat a pane in */
+.is-mobile .app-container { background-image: none; }
+.is-mobile .workspace-split.mod-root { box-shadow: none; }
+
+/* ==========================================================================
+   06  TABS AND WORKSPACE
+   ========================================================================== */
+.workspace-tab-header-container {
+  background: transparent;
+  border-bottom: var(--xx-hair) solid var(--xx-line);
+}
+.workspace-tab {
+  background: transparent;
+  color: var(--tab-text-color);
+  position: relative;
+}
+.workspace-tab:hover { background: var(--background-modifier-hover); }
+.workspace-tab.mod-active {
+  background: var(--tab-background-active);
+  color: var(--tab-text-color-focused-active);
+}
+/* the lit fissure: lava rail on the active bay */
+.workspace-tab.mod-active::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 22%; right: 22%;
+  height: var(--xx-rail);
+  border-radius: 2px;
+  background: var(--xx-accent-rule);
+  box-shadow: 0 0 calc(8px * var(--xx-glow-strength))
+    rgba(var(--xx-accent-rgb), 0.5);
+  pointer-events: none;
+}
+.workspace-tabs.mod-stacked .workspace-tab {
+  background: var(--background-secondary);
+  border-left: var(--xx-hair) solid var(--xx-line);
+}
+.workspace-tabs.mod-stacked .workspace-tab.mod-active {
+  background: var(--background-primary);
+}
+
+/* focused pane: the shelf lights up, no card edges */
+.view-header {
+  background: transparent;
+  border-bottom: var(--xx-hair) solid var(--xx-line);
+}
+.view-header-title { color: var(--xx-text-dim); }
+.view-header .view-header-icon { color: var(--xx-text-faint); }
+.workspace-leaf.mod-active .view-header {
+  border-bottom-color: var(--xx-accent-rule);
+}
+.workspace-leaf.mod-active .view-header-title { color: var(--xx-text); }
+.workspace-leaf.mod-active .view-header .view-header-icon {
+  color: var(--xx-accent-deep);
+}
+
+/* ==========================================================================
+   07  NAVIGATION
+   ========================================================================== */
+.nav-header { color: var(--xx-text-faint); }
+.nav-buttons-container {
+  background: var(--xx-well);
+  border-radius: var(--xx-radius-pill);
+  margin: 0 8px 6px;
+  padding: 2px 4px;
+}
+.nav-buttons-container .clickable-icon { color: var(--xx-text-dim); }
+.nav-buttons-container .clickable-icon:hover { color: var(--xx-text); }
+
+.tree-item-self { border-radius: var(--radius-s); }
+.tree-item-self.is-clickable:hover {
+  color: var(--nav-item-color-hover);
+  background: var(--nav-item-background-hover);
+}
+/* active file: wash falling off to the right + ember tick in the margin */
+.tree-item-self.is-selected,
+.nav-file-title.is-active {
+  background: linear-gradient(90deg,
+    rgba(var(--xx-accent-rgb), 0.18),
+    rgba(var(--xx-accent-rgb), 0.05) 60%, transparent);
+  box-shadow: inset 2px 0 0 var(--xx-accent-rule);
+  color: var(--nav-item-color-active);
+  font-weight: var(--nav-item-weight-active);
+}
+.nav-folder-title { color: var(--xx-text-dim); }
+.tree-item-children .tree-item-self { color: var(--nav-item-color); }
+.nav-file-tag-count,
+.tree-item-flair {
+  color: var(--xx-text-faint);
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+}
+
+/* vault switcher */
+.workspace-sidedock-vault-profile,
+.workspace-drawer-vault-switcher {
+  background: var(--xx-void);
+  border-top: var(--xx-hair) solid var(--xx-line);
+  color: var(--xx-text-dim);
+  font-family: var(--font-monospace-theme);
+}
+
+/* ==========================================================================
+   08  SEARCH AND QUICK SWITCHER
+   ========================================================================== */
+.prompt {
+  background: var(--modal-background);
+  border: var(--modal-border-width) solid var(--prompt-border-color);
+  border-radius: var(--modal-radius);
+  box-shadow: var(--xx-shadow);
+}
+.prompt-input { color: var(--text-normal); }
+.suggestion-item, .suggestion-item.is-selected {
+  border-radius: var(--radius-s);
+}
+.suggestion-item.is-selected {
+  background: linear-gradient(90deg,
+    rgba(var(--xx-accent-rgb), 0.16),
+    rgba(var(--xx-accent-rgb), 0.04) 70%, transparent);
+  color: var(--xx-text);
+}
+.suggestion-item.is-selected .suggestion-flair { color: var(--xx-accent-deep); }
+.search-result-file-title { color: var(--xx-text-dim); font-weight: 600; }
+.search-result-file-matched-text {
+  background: var(--text-highlight-bg);
+  color: var(--text-normal);
+  border-radius: 3px;
+}
+.search-result-file-matches { color: var(--xx-text-faint); }
+
+/* ==========================================================================
+   09  EDITOR TYPOGRAPHY
+   ========================================================================== */
+.markdown-rendered h1, .HyperMD-header-1, .cm-header-1 {
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-display);
+  text-shadow: var(--xx-h1-glow);
+}
+/* registration mark: ember square in the margin (reading view only) */
+.markdown-rendered h1::before {
+  content: "";
+  display: inline-block;
+  width: 8px; height: 8px;
+  margin-right: 10px;
+  border-radius: calc(2px * var(--xx-round));
+  background: var(--xx-accent-rule);
+  box-shadow: 0 0 calc(10px * var(--xx-glow-strength))
+    rgba(var(--xx-accent-rgb), 0.6);
+}
+/* lava rail under H2 (reading view only) */
+.markdown-rendered h2::after {
+  content: "";
+  display: block;
+  height: var(--xx-rail);
+  max-width: 240px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--xx-accent-rule), transparent);
+}
+/* sulfur tick before H3 (reading view only) */
+.markdown-rendered h3::before {
+  content: "";
+  display: inline-block;
+  width: 10px; height: 2px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: var(--xx-sulfur);
+}
+/* H6: telemetry register */
+.markdown-rendered h6, .HyperMD-header-6, .cm-header-6 {
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-ui);
+}
+.inline-title {
+  letter-spacing: 0.01em;
+}
+.cm-formatting-header { color: var(--heading-formatting); }
+
+strong, .cm-strong { color: var(--bold-color); }
+em, .cm-em { color: var(--italic-color); }
+del, .cm-strikethrough {
+  color: var(--xx-text-faint);
+  text-decoration-color: var(--xx-line-hot);
+}
+mark, .cm-highlight {
+  background: var(--text-highlight-bg);
+  color: var(--text-normal);
+  border-radius: 3px;
+}
+.cm-cursor, .cm-cursor-primary { border-left-color: var(--xx-accent-rule); }
+::selection { background: rgba(255, 90, 31, 0.32); }
+
+/* ==========================================================================
+   10  LINKS, TAGS, FOOTNOTES
+   ========================================================================== */
+a, .internal-link { color: var(--link-color); }
+a:hover, .internal-link:hover { color: var(--link-color-hover); }
+.external-link { color: var(--link-external-color); }
+.external-link:hover { color: var(--link-external-color-hover); }
+.internal-link.is-unresolved {
+  color: var(--link-unresolved-color);
+  text-decoration: underline dashed;
+  text-decoration-color: var(--link-unresolved-decoration-color);
+}
+.cm-hmd-internal-link { color: var(--link-color); }
+.cm-link, .cm-url { color: var(--link-external-color); }
+
+.tag {
+  color: var(--tag-color);
+  background: var(--tag-background);
+  border: var(--tag-border-width) solid var(--tag-border-color);
+  border-radius: var(--tag-radius);
+  font-size: var(--tag-size, 0.85em);
+  padding: 1px 8px;
+}
+.tag:hover {
+  color: var(--tag-color-hover);
+  background: var(--tag-background-hover);
+}
+.cm-hashtag-begin, .cm-hashtag-end, .cm-hashtag {
+  color: var(--tag-color);
+  background: var(--tag-background);
+}
+
+.footnotes, .footnote-text { font-size: var(--footnote-size); color: var(--xx-text-dim); }
+sup a.footnote-link, .footnote-ref { color: var(--xx-accent-deep); }
+
+/* ==========================================================================
+   11  LISTS, QUOTES, RULES, TABLES
+   ========================================================================== */
+.list-bullet, .cm-formatting-list-ul { color: var(--list-marker-color); }
+ol > li::marker { color: var(--list-marker-color); }
+
+blockquote, .HyperMD-quote, .cm-quote {
+  color: var(--text-blockquote);
+  background: var(--blockquote-background-color);
+  border-left: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  padding: 4px 12px;
+}
+
+/* hr: three ember dots on a cooling line (reading view; pseudo on hr is
+   Chromium-verified only) */
+.markdown-rendered hr {
+  border: none;
+  height: var(--hr-thickness);
+  background: linear-gradient(90deg, transparent,
+    var(--hr-color) 20%, var(--hr-color) 80%, transparent);
+  position: relative;
+  overflow: visible;
+}
+.markdown-rendered hr::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 4px; height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--xx-accent-rule);
+  box-shadow: -14px 0 0 var(--xx-accent-rule), 14px 0 0 var(--xx-accent-rule);
+}
+.HyperMD-hr, .cm-hr { color: var(--hr-color); }
+
+.markdown-rendered table { border-collapse: collapse; }
+.markdown-rendered th {
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-ui);
+  font-size: 0.8em;
+}
+.markdown-rendered td, .markdown-rendered th {
+  border: var(--table-border-width, 1px) solid var(--table-border-color);
+}
+
+/* task lists */
+input[type="checkbox"].task-list-item-checkbox {
+  border: 1px solid var(--checkbox-border-color);
+  border-radius: var(--checkbox-radius);
+  background: transparent;
+}
+input[type="checkbox"].task-list-item-checkbox:checked {
+  background: var(--checkbox-color);
+  border-color: var(--checkbox-color);
+}
+.HyperMD-task-line[data-task="x"], .HyperMD-task-line[data-task="X"] {
+  color: var(--xx-text-faint);
+  text-decoration: line-through;
+  text-decoration-color: var(--xx-line-hot);
+}
+.markdown-preview-view li[data-task="x"],
+.markdown-preview-view li[data-task="X"] {
+  color: var(--xx-text-faint);
+  text-decoration: line-through;
+  text-decoration-color: var(--xx-line-hot);
+}
+
+/* ==========================================================================
+   12  CODE
+   ========================================================================== */
+pre[class*="language-"], .markdown-rendered pre {
+  background: var(--code-background);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--code-radius);
+  padding: 14px 16px;
+}
+.markdown-rendered code:not(pre code),
+.cm-inline-code {
+  background: var(--xx-code-inline-bg);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-s);
+  color: var(--xx-sulfur-deep);
+}
+.theme-dark .markdown-rendered code:not(pre code),
+.theme-dark .cm-inline-code { color: var(--xx-sulfur); }
+.cm-inline-code { font-size: 0.9em; }
+
+/* ==========================================================================
+   13  CALLOUTS
+   ========================================================================== */
+.callout {
+  background: rgba(var(--callout-color), 0.07);
+  box-shadow: inset 3px 0 0 rgba(var(--callout-color), 0.85);
+}
+.callout-title { letter-spacing: 0.02em; }
+.callout-icon, .callout-fold { color: rgba(var(--callout-color), 1); }
+.callout-content { color: var(--text-normal); }
+
+/* ==========================================================================
+   14  PROPERTIES, EMBEDS, FILE HEADER
+   ========================================================================== */
+.metadata-container {
+  border-bottom: var(--xx-hair) solid var(--metadata-divider-color);
+}
+.metadata-property-key,
+.metadata-property-key-input {
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-ui);
+}
+.markdown-embed, .file-embed {
+  background: var(--embed-background);
+  border-left: var(--embed-border-left);
+  padding: var(--embed-padding);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+}
+
+/* ==========================================================================
+   15  MODALS, MENUS, SUGGESTIONS, SETTINGS, NOTICES, TOOLTIPS
+   ========================================================================== */
+.modal {
+  background: var(--modal-background);
+  border: var(--modal-border-width) solid var(--modal-border-color);
+  border-radius: var(--modal-radius);
+  box-shadow: var(--xx-shadow);
+}
+.modal-title { color: var(--xx-text); font-weight: 700; }
+.vertical-tab-header { background: var(--background-secondary); }
+.vertical-tab-header-item.is-active {
+  background: rgba(var(--xx-accent-rgb), 0.12);
+  color: var(--xx-accent-deep);
+  box-shadow: inset -2px 0 0 var(--xx-accent-rule);
+  border-radius: var(--radius-s);
+}
+.setting-item { border-top: var(--xx-hair) solid var(--xx-line); }
+.setting-item-name { color: var(--xx-text); }
+.setting-item-description { color: var(--xx-text-faint); }
+
+.menu {
+  background: var(--xx-panel);
+  border: var(--xx-hair) solid var(--xx-line-hot);
+  border-radius: var(--modal-radius);
+  box-shadow: var(--xx-shadow);
+}
+.menu-item { color: var(--xx-text-dim); }
+.menu-item:hover:not(.is-disabled):not(.is-label) {
+  background: var(--background-modifier-hover);
+  color: var(--xx-text);
+}
+.menu-item.is-selected {
+  background: rgba(var(--xx-accent-rgb), 0.12);
+  color: var(--xx-text);
+}
+.menu-separator { background: var(--xx-line); }
+
+.notice {
+  background: var(--xx-elevated);
+  border: var(--xx-hair) solid var(--xx-line-hot);
+  border-radius: var(--radius-m);
+  box-shadow: var(--xx-shadow);
+  color: var(--xx-text);
+}
+.tooltip {
+  background: var(--xx-elevated);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-s);
+  color: var(--xx-text-dim);
+  font-size: var(--font-ui-smaller);
+}
+
+/* ==========================================================================
+   16  FORM CONTROLS
+   ========================================================================== */
+button {
+  background: var(--interactive-normal);
+  color: var(--xx-text-dim);
+  border-radius: var(--button-radius);
+}
+button:hover { background: var(--interactive-hover); color: var(--xx-text); }
+button.mod-cta {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+button.mod-cta:hover { background: var(--interactive-accent-hover); }
+
+input[type="text"], input[type="search"], input[type="number"],
+textarea, select.dropdown {
+  background: var(--background-modifier-form-field);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--input-radius);
+  color: var(--text-normal);
+  caret-color: var(--xx-accent-rule);
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--background-modifier-border-focus);
+}
+
+.checkbox-container {
+  background: var(--xx-line-hot);
+  border-radius: var(--toggle-radius);
+}
+.checkbox-container.is-enabled { background: var(--xx-accent); }
+.checkbox-container::after { background: var(--toggle-thumb-color); }
+
+input[type="range"]::-webkit-slider-thumb {
+  border: 2px solid var(--slider-thumb-border-color);
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--slider-track-background);
+}
+
+/* ==========================================================================
+   17  CORE PLUGINS: GRAPH, CANVAS, BOOKMARKS
+   ========================================================================== */
+.graph-controls {
+  background: var(--xx-panel);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--xx-shadow);
+}
+.graph-view.color-line { color: var(--graph-line); }
+.graph-view.color-fill { color: var(--graph-node); }
+.graph-view.color-fill-focused { color: var(--graph-node-focused); }
+.graph-view.color-fill-tag { color: var(--graph-node-tag); }
+.graph-view.color-fill-attachment { color: var(--graph-node-attachment); }
+.graph-view.color-fill-unresolved { color: var(--graph-node-unresolved); }
+.graph-view.color-text { color: var(--graph-text); }
+.graph-view.color-arrow { color: var(--xx-accent-rule); }
+.graph-view.color-fill-highlight { color: var(--xx-accent-deep); }
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS
+   ========================================================================== */
+table.dataview th, .block-language-dataview th {
+  font-family: var(--font-monospace-theme);
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-ui);
+  color: var(--xx-text-dim);
+  border-bottom: var(--xx-hair) solid var(--xx-line-hot);
+}
+.dataview.inline-field-key {
+  color: var(--xx-text-faint);
+  font-family: var(--font-monospace-theme);
+  border-left: var(--xx-hair) solid var(--xx-line-hot);
+  padding: 0 4px;
+}
+.dataview.inline-field-value {
+  color: var(--xx-accent-deep);
+  font-family: var(--font-monospace-theme);
+  background: rgba(var(--xx-accent-rgb), 0.07);
+  padding: 0 4px;
+}
+.dataview-error-box { border-color: var(--color-red); color: var(--text-error); }
+
+/* mermaid inlines its own styles: !important only here */
+.mermaid .node rect, .mermaid .node circle, .mermaid .node polygon {
+  fill: var(--xx-panel-alt) !important;
+  stroke: var(--xx-line-hot) !important;
+}
+.mermaid .nodeLabel, .mermaid text { color: var(--xx-text) !important; fill: var(--xx-text) !important; }
+.mermaid .edgePath .path { stroke: var(--xx-accent-rule) !important; }
+.mermaid .edgeLabel rect { fill: var(--xx-panel) !important; }
+.mermaid .cluster rect { fill: var(--xx-night) !important; stroke: var(--xx-line) !important; }
+.mermaid .actor { fill: var(--xx-panel-alt) !important; stroke: var(--xx-line-hot) !important; }
+
+.block-language-chart, .block-language-chartsview {
+  background: var(--xx-panel-alt);
+  border-radius: var(--radius-m);
+  padding: 12px;
+}
+
+.kanban-plugin__lane {
+  background: var(--xx-night);
+  border: var(--xx-hair) solid var(--xx-line);
+  border-radius: var(--radius-l);
+}
+.kanban-plugin__item {
+  background: var(--xx-panel);
+  border-color: var(--xx-line);
+  border-radius: var(--radius-m);
+}
+.kanban-plugin__lane-title { font-weight: 700; letter-spacing: 0.02em; }
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+   ========================================================================== */
+body.xx-sharp, .xx-sharp { --xx-round: 0; }
+body.xx-soft,  .xx-soft  { --xx-round: 1.9; }
+body.xx-flat,  .xx-flat  { --xx-glow-strength: 0; }
+.xx-flat * { text-shadow: none !important; }
+body.xx-no-texture .app-container,
+.xx-no-texture .app-container { background-image: none !important; }
+.xx-wide .markdown-preview-sizer,
+.xx-wide .cm-sizer,
+.xx-wide .cm-contentContainer { max-width: none !important; }
+/* revert the display caps */
+.xx-no-caps h1, .xx-no-caps .HyperMD-header-1, .xx-no-caps .cm-header-1 {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+/* thematic: basalt drop cap on the opening paragraph */
+.xx-dropcap .markdown-rendered > p:first-of-type::first-letter {
+  float: left;
+  font-size: 3.2em;
+  line-height: 1;
+  padding-right: 8px;
+  color: var(--xx-accent-deep);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+   ========================================================================== */
+:focus-visible {
+  outline: 1px solid var(--xx-accent-rule);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+@media print {
+  body { --xx-glow-strength: 0; }
+  .app-container { background-image: none !important; }
+  .markdown-preview-view { color: #000000; background: #FFFFFF; }
+}
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+   ========================================================================== */
+.theme-light ::selection { background: rgba(238, 84, 17, 0.16); }
+.theme-light .markdown-rendered h1,
+.theme-light .HyperMD-header-1,
+.theme-light .cm-header-1 { text-shadow: none; }
+.theme-light .markdown-rendered h1::before,
+.theme-light .workspace-tab.mod-active::after { box-shadow: none; }
+.theme-light .workspace-split.mod-root { box-shadow: none; }
+
+/* ---- The tab bar and the window buttons ---- */
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+/* ---- end: the tab bar and the window buttons ---- */

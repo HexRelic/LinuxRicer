@@ -1,0 +1,40 @@
+/*
+ * LinuxRicer: colours for its own window
+ * ======================================
+ * Copy this file to ~/.config/linuxricer/app-themes/<your-theme>.css, then pick
+ * it in Settings, This window, Colours of LinuxRicer itself. Plain CSS only: it
+ * is never run as a program, and files over 512 KB are ignored.
+ *
+ * Four colours are enough. Panels, buttons, lines and quiet text are mixed from
+ * them, and text is moved until it can be read.
+ */
+@define-color window_bg_color  #0b0d12;
+@define-color window_fg_color  #e8eef2;
+@define-color accent_bg_color  #ff4056;
+@define-color warning_color    #ffe15a;
+
+/*
+ * Want one of the mixed colours to be different? Say so here:
+ *
+ *   c_wall    the wall of the room        c_panel   header and side panel
+ *   c_face    front of the counter        c_lip     its top edge
+ *   c_ctl     buttons and fields          c_ctl2    the same, chosen or pointed at
+ *   c_line    thin lines                  c_bezel   the monitor's frame
+ *   c_ink     text                        c_mute    quiet text
+ *   c_accent  accent                      c_on      text on the accent
+ *   c_link    accent used as text         c_warn    second accent, notes
+ *
+ * @define-color c_panel #161b24;
+ */
+
+/*
+ * Shapes (all optional). Everything sits inside window.lr:
+ *
+ *   .lr-btn     buttons (.go the main one, .big, .small)    .lr-round  round buttons
+ *   .lr-seg     rows of choices                             .lr-field  text fields
+ *   .lr-panel   the side panel                              .lr-face   front of the counter
+ *   .lr-h1      the rice's name                             .lr-h2     headings in the panel
+ *   .lr-nav     Look, Apps, Rices, History                  .lr-tabs   the five tabs of Look
+ *   .lr-wall    Apps, Rices and Settings                    .lr-note   notes
+ */
+window.lr .lr-btn { border-radius: 10px; }

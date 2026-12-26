@@ -1,0 +1,1479 @@
+/* ==========================================================================
+   HIGH NOON  ::  Western outlaw, dust, adobe, leather, cactus, sunset
+   Atmosphere: a sun-bleached ledger at the edge of the desert. Chrome is
+   "seated cards": every tab group is a rounded card ringed by a hairline,
+   separated by gutters, the focused pane lifted by shadow. Leather
+   stitching (dashed inset borders) ornaments panes and modals. Accent is
+   sunset ember split three ways: fill / rule / deep-type.
+   No remote assets. Fonts resolve from the local system.
+   ========================================================================== */
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+   ========================================================================== */
+body {
+  --font-interface-theme: "Seravek", "Gill Sans", "Gill Sans MT", "Segoe UI",
+    system-ui, -apple-system, sans-serif;
+  --font-text-theme: "Iowan Old Style", "Palatino Linotype", Palatino,
+    "Book Antiqua", Georgia, serif;
+  --font-monospace-theme: "Courier Prime", "Courier New", "American Typewriter",
+    "Cutive Mono", monospace;
+  --xx-font-slab: Rockwell, "Roboto Slab", Bitter, "DejaVu Serif", Georgia,
+    serif;
+
+  --font-text-size: 16.5px;
+  --line-height-normal: 1.65;
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 17px;
+  --bold-weight: 700;
+
+  /* One multiplier drives every radius */
+  --xx-round: 1;
+  --radius-s: calc(6px * var(--xx-round));
+  --radius-m: calc(9px * var(--xx-round));
+  --radius-l: calc(14px * var(--xx-round));
+  --radius-xl: calc(18px * var(--xx-round));
+  --xx-radius-pill: calc(999px * var(--xx-round));
+
+  /* Architecture primitives */
+  --xx-hair: 1px;
+  --xx-rail: 3px;
+  --xx-pane-radius: var(--radius-l);
+  --xx-pane-gap: 7px;
+  --xx-bracket: 16px;
+
+  --input-radius: var(--radius-m);
+  --button-radius: var(--radius-m);
+  --modal-radius: var(--radius-xl);
+  --tag-radius: var(--xx-radius-pill);
+  --checkbox-radius: calc(4px * var(--xx-round));
+  --toggle-radius: var(--xx-radius-pill);
+  --code-radius: var(--radius-m);
+  --callout-radius: var(--radius-m);
+  --tab-radius: var(--radius-m);
+  --tab-radius-active: var(--radius-m);
+  --divider-width: 1px;
+  --divider-width-hover: 3px;
+  --border-width: 1px;
+
+  --file-line-width: 740px;
+  --file-margins: 28px 28px 44px 28px;
+  --nav-item-padding: 4px 10px 4px 16px;
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-weight-active: 700;
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 600;
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.55;
+  --callout-title-weight: 700;
+  --blockquote-border-thickness: 3px;
+  --hr-thickness: 1px;
+
+  /* Theme-private knobs */
+  --xx-glow-strength: 0.5;
+  --xx-tracking-ui: 0.06em;
+  --xx-tracking-display: 0.12em;
+  --xx-stitch: 1px dashed;
+}
+
+/* ==========================================================================
+   02  RAW PALETTE (DARK)  ::  "SUNDOWN": dusk over the mesa
+   ========================================================================== */
+.theme-dark {
+  --xx-void: #161009;        /* furthest surface, editor ground */
+  --xx-night: #201811;       /* sidebars */
+  --xx-panel: #2A2016;
+  --xx-panel-alt: #34291B;
+  --xx-elevated: #3D3020;
+  --xx-well: rgba(0, 0, 0, 0.28);
+  --xx-line: #4A3A24;        /* hairlines */
+  --xx-line-hot: #6E5533;
+  --xx-chrome: #1B140C;      /* titlebar / ribbon / status bar leather */
+
+  --xx-accent: #D96C3B;      /* sunset ember, fills; also type on dark */
+  --xx-accent-hot: #E8854E;
+  --xx-accent-rule: #E8854E; /* 1 to 3px lines */
+  --xx-accent-deep: #A64E26;
+  --xx-accent-rgb: 217, 108, 59;
+  --xx-cactus: #8FAE62;
+  --xx-cactus-deep: #5F7F42;
+  --xx-brass: #C9A45C;
+  --xx-turquoise: #6FA8A0;
+
+  --xx-text: #ECDCBE;
+  --xx-text-dim: #C3AC87;
+  --xx-text-faint: #A08A66;
+
+  color-scheme: dark;
+
+  --color-base-00: var(--xx-void);
+  --color-base-05: var(--xx-night);
+  --color-base-10: var(--xx-panel);
+  --color-base-20: var(--xx-panel-alt);
+  --color-base-25: var(--xx-elevated);
+  --color-base-30: var(--xx-line);
+  --color-base-35: var(--xx-line-hot);
+  --color-base-40: #7A6238;
+  --color-base-50: var(--xx-text-faint);
+  --color-base-60: #B99C6F;
+  --color-base-70: var(--xx-text-dim);
+  --color-base-100: var(--xx-text);
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  /* Named hues with -rgb triplets */
+  --color-red: #D65A45;      --color-red-rgb: 214, 90, 69;
+  --color-orange: #D98A4B;   --color-orange-rgb: 217, 138, 75;
+  --color-yellow: #D9B45B;   --color-yellow-rgb: 217, 180, 91;
+  --color-green: #8FAE62;    --color-green-rgb: 143, 174, 98;
+  --color-cyan: #6FA8A0;     --color-cyan-rgb: 111, 168, 160;
+  --color-blue: #7292B2;     --color-blue-rgb: 114, 146, 178;
+  --color-purple: #A07FA8;   --color-purple-rgb: 160, 127, 168;
+  --color-pink: #C77E8E;     --color-pink-rgb: 199, 126, 142;
+
+  /* True HSL of #D96C3B */
+  --accent-h: 19;
+  --accent-s: 67%;
+  --accent-l: 54%;
+
+  --background-primary: var(--xx-void);
+  --background-primary-alt: var(--xx-night);
+  --background-secondary: var(--xx-night);
+  --background-secondary-alt: var(--xx-panel);
+  --background-modifier-hover: rgba(236, 220, 190, 0.06);
+  --background-modifier-active-hover: rgba(217, 108, 59, 0.14);
+  --background-modifier-border: var(--xx-line);
+  --background-modifier-border-hover: var(--xx-line-hot);
+  --background-modifier-border-focus: var(--xx-accent);
+  --background-modifier-error: rgba(214, 90, 69, 0.22);
+  --background-modifier-error-hover: rgba(214, 90, 69, 0.32);
+  --background-modifier-success: rgba(143, 174, 98, 0.2);
+  --background-modifier-message: var(--xx-panel-alt);
+  --background-modifier-form-field: #241B11;
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.35);
+  --background-modifier-cover: rgba(16, 11, 6, 0.6);
+
+  --text-normal: var(--xx-text);
+  --text-muted: var(--xx-text-dim);
+  --text-faint: var(--xx-text-faint);
+  --text-on-accent: #1A110A;
+  --text-accent: var(--xx-accent-hot);
+  --text-accent-hover: #F09A66;
+  --text-error: #E06A50;
+  --text-warning: #D9B45B;
+  --text-success: #9DBA6E;
+  --text-selection: rgba(217, 108, 59, 0.32);
+  --text-highlight-bg: rgba(217, 108, 59, 0.3);
+  --text-blockquote: var(--xx-text-dim);
+
+  --interactive-normal: var(--xx-panel-alt);
+  --interactive-hover: var(--xx-elevated);
+  --interactive-accent: var(--xx-accent);
+  --interactive-accent-hover: var(--xx-accent-hot);
+
+  --xx-shadow-pane: 0 0 0 1px var(--xx-line),
+    0 12px 32px rgba(0, 0, 0, 0.45);
+  --xx-shadow-pane-hot: 0 0 0 1px var(--xx-line-hot),
+    0 16px 44px rgba(0, 0, 0, 0.55),
+    0 0 calc(22px * var(--xx-glow-strength)) rgba(217, 108, 59, 0.16);
+  --xx-glow: 0 0 calc(14px * var(--xx-glow-strength))
+    rgba(217, 108, 59, 0.45);
+}
+
+/* ==========================================================================
+   03  RAW PALETTE (LIGHT)  ::  "DRY WASH": dust and adobe at noon
+   Paper hue family chosen first (warm sand), never darkened white.
+   ========================================================================== */
+.theme-light {
+  --xx-void: #F4E6C6;        /* editor paper */
+  --xx-night: #E6D1A8;       /* sidebars, darker sand */
+  --xx-panel: #EAD8B3;
+  --xx-panel-alt: #DEC79D;
+  --xx-elevated: #F8EED6;
+  --xx-well: rgba(122, 90, 48, 0.14);
+  --xx-line: #C3A678;
+  --xx-line-hot: #A9895A;
+  --xx-chrome: #DCC296;
+
+  --xx-accent: #C4502E;      /* adobe brick, fill only */
+  --xx-accent-hot: #D96C3B;
+  --xx-accent-rule: #A63A20; /* lines */
+  --xx-accent-deep: #8A3B1F; /* the only one ever set as type */
+  --xx-accent-rgb: 196, 80, 46;
+  --xx-cactus: #5F7F42;
+  --xx-cactus-deep: #4C6B33;
+  --xx-brass: #A0763B;
+  --xx-turquoise: #3F7E76;
+
+  --xx-text: #3D2B1B;
+  --xx-text-dim: #5C4630;
+  --xx-text-faint: #6E573B;
+
+  color-scheme: light;
+
+  --color-base-00: var(--xx-night);
+  --color-base-05: var(--xx-panel-alt);
+  --color-base-10: var(--xx-panel);
+  --color-base-20: #D6BD92;
+  --color-base-25: var(--xx-elevated);
+  --color-base-30: var(--xx-line);
+  --color-base-35: var(--xx-line-hot);
+  --color-base-40: #97794C;
+  --color-base-50: var(--xx-text-faint);
+  --color-base-60: #5F4A31;
+  --color-base-70: var(--xx-text-dim);
+  --color-base-100: var(--xx-text);
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+
+  --color-red: #B04A32;      --color-red-rgb: 176, 74, 50;
+  --color-orange: #B96A33;   --color-orange-rgb: 185, 106, 51;
+  --color-yellow: #A8842F;   --color-yellow-rgb: 168, 132, 47;
+  --color-green: #5F7F42;    --color-green-rgb: 95, 127, 66;
+  --color-cyan: #3F7E76;     --color-cyan-rgb: 63, 126, 118;
+  --color-blue: #4E6E8E;     --color-blue-rgb: 78, 110, 142;
+  --color-purple: #7C5B84;   --color-purple-rgb: 124, 91, 132;
+  --color-pink: #A85A6C;     --color-pink-rgb: 168, 90, 108;
+
+  /* True HSL of #C4502E */
+  --accent-h: 14;
+  --accent-s: 62%;
+  --accent-l: 47%;
+
+  --background-primary: var(--xx-void);
+  --background-primary-alt: var(--xx-panel);
+  --background-secondary: var(--xx-night);
+  --background-secondary-alt: var(--xx-panel-alt);
+  --background-modifier-hover: rgba(93, 66, 32, 0.07);
+  --background-modifier-active-hover: rgba(196, 80, 46, 0.12);
+  --background-modifier-border: var(--xx-line);
+  --background-modifier-border-hover: var(--xx-line-hot);
+  --background-modifier-border-focus: var(--xx-accent-rule);
+  --background-modifier-error: rgba(176, 74, 50, 0.16);
+  --background-modifier-error-hover: rgba(176, 74, 50, 0.26);
+  --background-modifier-success: rgba(95, 127, 66, 0.16);
+  --background-modifier-message: var(--xx-panel-alt);
+  --background-modifier-form-field: #F1E3C0;
+  --background-modifier-box-shadow: rgba(122, 90, 48, 0.3);
+  --background-modifier-cover: rgba(70, 52, 28, 0.35);
+
+  --text-normal: var(--xx-text);
+  --text-muted: var(--xx-text-dim);
+  --text-faint: var(--xx-text-faint);
+  --text-on-accent: #FFFFFF;
+  --text-accent: var(--xx-accent-deep);
+  --text-accent-hover: #A64A26;
+  --text-error: #A63A20;
+  --text-warning: #8A6A1F;
+  --text-success: #4C6B33;
+  --text-selection: rgba(196, 80, 46, 0.22);
+  --text-highlight-bg: rgba(196, 80, 46, 0.22);
+  --text-blockquote: var(--xx-text-dim);
+
+  --interactive-normal: var(--xx-panel-alt);
+  --interactive-hover: #D5BC8F;
+  --interactive-accent: var(--xx-accent);
+  --interactive-accent-hover: var(--xx-accent-hot);
+
+  --xx-shadow-pane: 0 0 0 1px var(--xx-line),
+    0 10px 28px rgba(122, 90, 48, 0.28);
+  --xx-shadow-pane-hot: 0 0 0 1px var(--xx-line-hot),
+    0 14px 38px rgba(122, 90, 48, 0.38),
+    0 0 calc(18px * var(--xx-glow-strength)) rgba(196, 80, 46, 0.12);
+  --xx-glow: none;
+}
+
+/* ==========================================================================
+   04  SEMANTIC MAPPING (SHARED)
+   ========================================================================== */
+body {
+  --divider-color: var(--xx-line);
+  --icon-color: var(--xx-text-faint);
+  --icon-color-hover: var(--xx-text-dim);
+  --icon-color-active: var(--xx-accent-rule);
+  --icon-opacity: 0.85;
+
+  --titlebar-background: var(--xx-chrome);
+  --titlebar-background-focused: var(--xx-chrome);
+  --titlebar-border-color: var(--xx-line);
+  --titlebar-border-width: 0 0 1px 0;
+  --titlebar-text-color: var(--xx-text-dim);
+  --titlebar-text-color-focused: var(--xx-text);
+
+  --ribbon-background: var(--xx-chrome);
+  --ribbon-background-collapsed: var(--xx-chrome);
+
+  --status-bar-background: var(--xx-chrome);
+  --status-bar-border-color: var(--xx-line);
+  --status-bar-border-width: 1px 0 0 0;
+  --status-bar-text-color: var(--xx-text-dim);
+  --status-bar-font-size: var(--font-ui-smaller);
+
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: rgba(160, 130, 80, 0.35);
+  --scrollbar-active-thumb-bg: rgba(160, 130, 80, 0.6);
+
+  --nav-heading-color: var(--xx-text-faint);
+  --nav-collapse-icon-color: var(--xx-text-faint);
+  --nav-collapse-icon-color-collapsed: var(--xx-text-dim);
+  --nav-indentation-guide-color: var(--xx-line);
+
+  --tab-text-color: var(--xx-text-faint);
+  --tab-text-color-focused-active: var(--xx-text);
+  --tab-container-background: transparent;
+  --tab-divider-color: var(--xx-line);
+  --tab-outline-color: transparent;
+
+  --link-color: var(--xx-accent-deep);
+  --link-color-hover: var(--xx-accent-rule);
+  --link-external-color: var(--xx-turquoise);
+  --link-external-color-hover: var(--xx-turquoise);
+  --link-unresolved-color: var(--xx-text-faint);
+  --link-unresolved-decoration-color: var(--xx-line-hot);
+  --bold-color: var(--xx-text);
+  --italic-color: var(--xx-text-dim);
+
+  --tag-color: var(--xx-brass);
+  --tag-background: rgba(201, 164, 92, 0.12);
+  --tag-background-hover: rgba(201, 164, 92, 0.22);
+  --tag-border-color: rgba(201, 164, 92, 0.35);
+  --tag-border-width: 1px;
+  --tag-size: 0.82em;
+  --tag-padding-x: 9px;
+  --tag-padding-y: 2px;
+  --tag-weight: 600;
+
+  --code-background: var(--xx-well);
+  --code-size: 0.88em;
+
+  --list-marker-color: var(--xx-brass);
+  --list-indent: 1.9em;
+
+  --blockquote-border-color: var(--xx-brass);
+  --blockquote-background-color: rgba(201, 164, 92, 0.06);
+
+  --hr-color: var(--xx-line-hot);
+
+  --table-border-color: var(--xx-line);
+  --table-border-width: 1px;
+  --table-header-background: var(--xx-panel-alt);
+  --table-header-color: var(--xx-text);
+  --table-row-background-hover: var(--background-modifier-hover);
+  --table-selection: rgba(217, 108, 59, 0.18);
+
+  --metadata-label-color: var(--xx-text-faint);
+  --metadata-input-height: 30px;
+  --metadata-divider-color: var(--xx-line);
+
+  --embed-background: rgba(201, 164, 92, 0.05);
+  --embed-border-left: 3px solid var(--xx-brass);
+  --embed-padding: 6px 14px;
+
+  --modal-background: var(--background-primary);
+  --modal-border-color: var(--xx-line);
+  --modal-border-width: 1px;
+  --prompt-border-color: var(--xx-line);
+
+  --checkbox-color: var(--xx-cactus);
+  --checkbox-border-color: var(--xx-line-hot);
+  --checkbox-marker-color: #FFFFFF;
+  --toggle-thumb-color: var(--xx-text);
+  --slider-track-background: var(--xx-well);
+  --slider-thumb-border-color: var(--xx-line-hot);
+
+  --input-height: 32px;
+
+  --graph-line: var(--xx-line);
+  --graph-node: var(--xx-accent);
+  --graph-node-focused: var(--xx-accent-hot);
+  --graph-node-tag: var(--xx-cactus);
+  --graph-node-attachment: var(--xx-brass);
+  --graph-node-unresolved: var(--xx-line-hot);
+  --graph-text: var(--xx-text-dim);
+
+  --canvas-background: var(--background-primary);
+  --canvas-dot-pattern: var(--xx-line);
+  --canvas-color-1: 214, 90, 69;
+  --canvas-color-2: 217, 138, 75;
+  --canvas-color-3: 217, 180, 91;
+  --canvas-color-4: 143, 174, 98;
+  --canvas-color-5: 111, 168, 160;
+  --canvas-color-6: 160, 127, 168;
+}
+
+.theme-light body,
+body {
+  /* canvas hues need to follow the scheme */
+}
+.theme-light {
+  --canvas-color-1: 176, 74, 50;
+  --canvas-color-2: 185, 106, 51;
+  --canvas-color-3: 168, 132, 47;
+  --canvas-color-4: 95, 127, 66;
+  --canvas-color-5: 63, 126, 118;
+  --canvas-color-6: 124, 91, 132;
+  --graph-node: var(--xx-accent-rule);
+  --graph-node-focused: var(--xx-accent);
+}
+
+/* ==========================================================================
+   05  WINDOW CHROME: seated cards, backdrop, stitch
+   ========================================================================== */
+.app-container {
+  background-color: var(--background-primary);
+  background-image:
+    radial-gradient(1100px 500px at 85% -10%,
+      rgba(var(--xx-accent-rgb), 0.10), transparent 60%),
+    radial-gradient(800px 600px at -10% 110%,
+      rgba(143, 174, 98, 0.06), transparent 55%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.06), transparent 220px);
+  background-attachment: fixed;
+}
+.theme-light .app-container {
+  background-image:
+    radial-gradient(1100px 500px at 85% -10%,
+      rgba(196, 80, 46, 0.08), transparent 60%),
+    radial-gradient(900px 700px at -10% 110%,
+      rgba(160, 118, 59, 0.1), transparent 55%),
+    linear-gradient(180deg, rgba(255, 248, 230, 0.5), transparent 240px);
+}
+
+.titlebar {
+  font-family: var(--font-interface-theme);
+  letter-spacing: var(--xx-tracking-ui);
+}
+.titlebar-text {
+  font-size: var(--font-ui-smaller);
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-display);
+}
+
+/* Ribbon: leather rail, active tool gets a pill */
+.workspace-ribbon {
+  border-right: 1px solid var(--xx-line);
+}
+.side-dock-ribbon-action,
+.clickable-icon {
+  border-radius: var(--radius-m);
+}
+.side-dock-ribbon-action:hover,
+.clickable-icon:hover {
+  background-color: var(--background-modifier-hover);
+  color: var(--xx-text);
+}
+.side-dock-ribbon-action.is-active {
+  background-color: rgba(var(--xx-accent-rgb), 0.16);
+  color: var(--xx-accent-rule);
+}
+
+/* Status bar: telegraph strip */
+.status-bar {
+  font-family: var(--font-monospace-theme);
+  letter-spacing: var(--xx-tracking-ui);
+  font-size: var(--status-bar-font-size);
+}
+.status-bar-item {
+  text-transform: lowercase;
+}
+
+/* --- Seated cards --- */
+.workspace-split.mod-root {
+  padding: var(--xx-pane-gap) var(--xx-pane-gap) var(--xx-pane-gap) 0;
+  background: transparent;
+}
+.workspace-split.mod-root .workspace-tabs {
+  border-radius: var(--xx-pane-radius);
+  overflow: hidden;
+  box-shadow: var(--xx-shadow-pane);
+  background: var(--background-secondary);
+  position: relative;
+}
+/* leather stitch on every pane card */
+.workspace-split.mod-root .workspace-tabs::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: var(--xx-stitch) rgba(201, 164, 92, 0.28);
+  border-radius: calc(var(--xx-pane-radius) - 4px);
+  pointer-events: none;
+  z-index: 4;
+}
+.workspace-split.mod-root .workspace-tabs:has(.workspace-leaf.mod-active) {
+  box-shadow: var(--xx-shadow-pane-hot);
+}
+.workspace-split.mod-root .workspace-leaf-content {
+  border-radius: 0;
+}
+.workspace-split.mod-root .workspace-tab-container {
+  background: transparent;
+}
+
+/* Focus corner brackets on the active leaf (console-flavour garnish) */
+.workspace-split.mod-root .workspace-leaf.mod-active > .workspace-leaf-content::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: var(--xx-bracket);
+  height: var(--xx-bracket);
+  border-top: 2px solid var(--xx-accent-rule);
+  border-left: 2px solid var(--xx-accent-rule);
+  border-top-left-radius: calc(10px * var(--xx-round));
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Resize handles and dividers */
+.workspace-leaf-resize-handle,
+.workspace-split .workspace-leaf-resize-handle {
+  border-color: var(--xx-line);
+}
+.workspace-leaf-resize-handle:hover {
+  border-color: var(--xx-accent-rule);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb-bg);
+  border-radius: var(--xx-radius-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-active-thumb-bg); background-clip: content-box; }
+
+/* Drop overlay */
+.workspace-drop-overlay {
+  background-color: rgba(var(--xx-accent-rgb), 0.12);
+  border-radius: var(--xx-pane-radius);
+}
+
+/* --- Mobile guard: no chassis to seat panes in --- */
+body.is-mobile .workspace-split.mod-root { padding: 0; }
+body.is-mobile .workspace-split.mod-root .workspace-tabs {
+  border-radius: 0;
+  box-shadow: none;
+}
+body.is-mobile .workspace-split.mod-root .workspace-tabs::after,
+body.is-mobile .workspace-leaf.mod-active > .workspace-leaf-content::before {
+  display: none;
+}
+body.is-mobile { --xx-round: 0.6; }
+
+/* ==========================================================================
+   06  TABS AND WORKSPACE
+   ========================================================================== */
+.workspace-tab-header-container {
+  border-bottom: 1px solid var(--xx-line);
+  background: transparent;
+}
+.workspace .mod-root .workspace-tab-header {
+  border-radius: var(--tab-radius);
+  box-shadow: none;
+  position: relative;
+}
+.workspace .mod-root .workspace-tab-header:hover {
+  background: var(--background-modifier-hover);
+}
+.workspace .mod-root .workspace-tab-header.is-active {
+  background: var(--xx-elevated);
+  box-shadow: inset 0 0 0 1px var(--xx-line);
+}
+/* sunset rail under the active tab */
+.workspace .mod-root .workspace-tab-header.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 2px;
+  width: 18px;
+  height: var(--xx-rail);
+  border-radius: 2px;
+  background: var(--xx-accent-rule);
+}
+.workspace-tab-header-inner { padding: 4px 8px; }
+
+/* stacked tabs */
+.workspace-tabs.mod-stacked .workspace-tab-header {
+  border-right: 1px solid var(--xx-line);
+  background: var(--background-secondary);
+}
+.workspace-tabs.mod-stacked .workspace-tab-header.is-active {
+  background: var(--xx-elevated);
+}
+
+/* sidebar tab strips */
+.workspace-split:not(.mod-root) .workspace-tab-header-container {
+  background: var(--background-secondary);
+}
+.workspace-split:not(.mod-root) .workspace-tab-header.is-active {
+  background: var(--xx-panel-alt);
+  box-shadow: inset 0 -2px 0 var(--xx-accent-rule);
+}
+
+/* leaf header */
+.view-header {
+  background: var(--background-secondary);
+  border-bottom: 1px solid var(--xx-line);
+}
+.view-header.is-focused {
+  background: var(--background-secondary);
+}
+.view-header-title { color: var(--xx-text); }
+
+/* ==========================================================================
+   07  NAVIGATION: explorer, folders, vault switcher, panes
+   ========================================================================== */
+.nav-folder-title {
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-ui);
+  font-size: calc(var(--nav-item-size) - 0.5px);
+  color: var(--nav-heading-color);
+  font-weight: 700;
+}
+.nav-folder-title:hover { color: var(--xx-text-dim); }
+.nav-folder-children { border-left: 1px solid var(--nav-indentation-guide-color); }
+
+.nav-file-title, .nav-folder-title {
+  border-radius: var(--radius-m);
+}
+.nav-file-title:hover, .nav-folder-title:hover {
+  background: var(--background-modifier-hover);
+}
+/* active file: filled pill + branding-iron mark */
+.nav-file-title.is-active {
+  background: rgba(var(--xx-accent-rgb), 0.15);
+  box-shadow: inset 0 0 0 1px var(--xx-line-hot);
+  color: var(--xx-text);
+  font-weight: var(--nav-item-weight-active);
+}
+.nav-file-title.is-active .nav-file-title-content::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 2px;
+  background: var(--xx-accent-rule);
+  vertical-align: 1px;
+}
+
+/* explorer toolbar: one recessed well */
+.nav-buttons-container {
+  background: var(--xx-well);
+  border-radius: var(--radius-m);
+  padding: 3px;
+  gap: 2px;
+  justify-content: flex-start;
+}
+.nav-buttons-container .clickable-icon {
+  border-radius: calc(var(--radius-m) - 2px);
+}
+.nav-buttons-container .clickable-icon:hover {
+  background: var(--background-modifier-hover);
+}
+
+/* vault switcher */
+.workspace-sidedock-vault-profile,
+.workspace-drawer-vault-switcher {
+  background: var(--xx-chrome);
+  border-top: 1px solid var(--xx-line);
+  border-radius: var(--radius-m);
+  margin: 4px;
+  padding: 6px 10px;
+  color: var(--xx-text-dim);
+  font-family: var(--font-monospace-theme);
+  font-size: var(--font-ui-smaller);
+  letter-spacing: var(--xx-tracking-ui);
+}
+
+/* tag pane, outline, backlinks counts: telemetry monospace */
+.tree-item-flair,
+.tag-pane-tag-count,
+.search-result-file-match-count {
+  font-family: var(--font-monospace-theme);
+  font-size: 10px;
+  color: var(--xx-text-faint);
+  background: var(--xx-well);
+  border-radius: var(--xx-radius-pill);
+  padding: 1px 7px;
+}
+.tree-item-self.is-clickable:hover { background: var(--background-modifier-hover); }
+.tree-item-self.is-active {
+  background: rgba(var(--xx-accent-rgb), 0.14);
+  color: var(--xx-text);
+}
+
+/* ==========================================================================
+   08  SEARCH AND QUICK SWITCHER
+   ========================================================================== */
+.search-input-container input {
+  background: var(--background-modifier-form-field);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--input-radius);
+}
+.search-input-container input:focus {
+  border-color: var(--xx-accent-rule);
+  box-shadow: 0 0 0 2px rgba(var(--xx-accent-rgb), 0.2);
+}
+.search-result-file-title { color: var(--xx-text); }
+.search-result-file-matched-text {
+  background: rgba(var(--xx-accent-rgb), 0.25);
+  color: var(--xx-text);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.suggestion-container,
+.prompt {
+  background: var(--xx-elevated);
+  border: 1px solid var(--xx-line-hot);
+  border-radius: var(--radius-l);
+  box-shadow: var(--xx-shadow-pane-hot);
+}
+.prompt { position: relative; }
+.prompt::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: var(--xx-stitch) rgba(201, 164, 92, 0.25);
+  border-radius: calc(var(--radius-l) - 4px);
+  pointer-events: none;
+}
+.suggestion-item.is-selected {
+  background: rgba(var(--xx-accent-rgb), 0.15);
+  color: var(--xx-text);
+  border-radius: var(--radius-m);
+}
+
+/* ==========================================================================
+   09  EDITOR TYPOGRAPHY
+   ========================================================================== */
+.markdown-preview-view, .cm-editor { caret-color: var(--xx-accent-rule); }
+input, textarea { caret-color: var(--xx-accent-rule); }
+::selection { background: var(--text-selection); }
+.markdown-preview-view ::selection, .cm-editor ::selection {
+  background: var(--text-selection);
+}
+
+.inline-title {
+  font-family: var(--xx-font-slab);
+  color: var(--xx-text);
+  letter-spacing: 0.01em;
+  border-bottom: 2px solid var(--xx-line);
+  padding-bottom: 10px;
+}
+
+h1, h2, h3, h4, h5, h6,
+.markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3,
+.markdown-rendered h4, .markdown-rendered h5, .markdown-rendered h6,
+.HyperMD-header-1, .HyperMD-header-2, .HyperMD-header-3,
+.HyperMD-header-4, .HyperMD-header-5, .HyperMD-header-6 {
+  font-family: var(--xx-font-slab);
+  letter-spacing: 0.01em;
+}
+
+/* H1: branding-iron square in the margin (inline pseudo, no caret shift) */
+.markdown-rendered h1::before,
+.HyperMD-header-1::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 10px;
+  border-radius: 2px;
+  background: var(--xx-accent-rule);
+  vertical-align: 1px;
+}
+h1, .markdown-rendered h1, .HyperMD-header-1 {
+  color: var(--xx-text);
+  font-weight: 700;
+  border-bottom: 1px solid var(--xx-line);
+  padding-bottom: 0.2em;
+}
+
+/* H2: sunset rail, block pseudo on both views */
+.markdown-rendered h2::before,
+.HyperMD-header-2::before {
+  content: "";
+  display: block;
+  width: 44px;
+  height: var(--xx-rail);
+  border-radius: 2px;
+  background: var(--xx-accent-rule);
+  margin-bottom: 6px;
+}
+h2, .markdown-rendered h2, .HyperMD-header-2 {
+  color: var(--xx-text);
+  font-weight: 700;
+}
+
+/* H3: small tick */
+.markdown-rendered h3::before,
+.HyperMD-header-3::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-right: 8px;
+  background: var(--xx-brass);
+  vertical-align: 3px;
+}
+h3, .markdown-rendered h3, .HyperMD-header-3 { color: var(--xx-text-dim); }
+h4, .markdown-rendered h4, .HyperMD-header-4 { color: var(--xx-text-dim); }
+h5, .markdown-rendered h5, .HyperMD-header-5 { color: var(--xx-text-faint); }
+h6, .markdown-rendered h6, .HyperMD-header-6 {
+  color: var(--xx-text-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-display);
+  font-size: 0.85em;
+}
+
+.heading-formatting { color: var(--xx-brass); }
+
+/* emphasis */
+strong, .cm-strong { color: var(--bold-color); font-weight: var(--bold-weight); }
+em, .cm-em { color: var(--italic-color); }
+del, .cm-strikethrough { color: var(--xx-text-faint); }
+mark, .cm-highlight {
+  background: var(--text-highlight-bg);
+  color: var(--xx-text);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* ==========================================================================
+   10  LINKS, TAGS, FOOTNOTES
+   ========================================================================== */
+.internal-link { color: var(--link-color); text-decoration-color: rgba(var(--xx-accent-rgb), 0.4); }
+.internal-link:hover { color: var(--link-color-hover); }
+.external-link { color: var(--link-external-color); }
+.internal-link.is-unresolved {
+  color: var(--link-unresolved-color);
+  text-decoration: dashed;
+  text-decoration-color: var(--link-unresolved-decoration-color);
+}
+
+/* tags: telegraph labels */
+.tag, .cm-hashtag {
+  font-family: var(--font-monospace-theme);
+  color: var(--tag-color);
+  background: var(--tag-background);
+  border: var(--tag-border-width) solid var(--tag-border-color);
+  border-radius: var(--tag-radius);
+  padding: var(--tag-padding-y) var(--tag-padding-x);
+  font-size: var(--tag-size);
+  letter-spacing: var(--xx-tracking-ui);
+}
+a.tag:hover, .cm-hashtag:hover {
+  background: var(--tag-background-hover);
+  color: var(--tag-color);
+}
+
+.footnote-ref, .footnote-link { color: var(--xx-brass); }
+.footnotes { border-top: 1px solid var(--xx-line); color: var(--xx-text-dim); }
+
+/* ==========================================================================
+   11  LISTS, BLOCKQUOTES, RULES, TABLES
+   ========================================================================== */
+ul > li::marker, ol > li::marker, .cm-formatting-list { color: var(--list-marker-color); }
+li.is-collapsed .list-collapse-indicator { color: var(--xx-brass); }
+
+/* task lists: cactus green */
+input[type="checkbox"].task-list-item-checkbox,
+.markdown-preview-view input[type="checkbox"],
+.HyperMD-task-line input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--checkbox-border-color);
+  border-radius: var(--checkbox-radius);
+  background: transparent;
+  vertical-align: -2px;
+  cursor: pointer;
+}
+input[type="checkbox"].task-list-item-checkbox:checked,
+.markdown-preview-view input[type="checkbox"]:checked {
+  background: var(--checkbox-color);
+  border-color: var(--checkbox-color);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4'%3E%3Cpath d='M5 13l4 4L19 7'/%3E%3C/svg%3E");
+  background-size: 11px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+li.task-list-item[data-task="x"], li.task-list-item[data-task="X"] {
+  color: var(--xx-text-faint);
+  text-decoration: line-through;
+  text-decoration-color: var(--xx-line-hot);
+}
+
+blockquote, .markdown-rendered blockquote {
+  border-left: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  background: var(--blockquote-background-color);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  padding: 8px 16px;
+  color: var(--text-blockquote);
+}
+
+/* hr: hairline with three dots */
+hr {
+  border: none;
+  border-top: var(--hr-thickness) solid var(--hr-color);
+  position: relative;
+  margin: 1.6em 0;
+}
+.markdown-rendered hr::after {
+  content: "• • •";
+  position: absolute;
+  top: -0.62em;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--background-primary);
+  padding: 0 10px;
+  color: var(--xx-brass);
+  font-size: 10px;
+  letter-spacing: 4px;
+}
+
+/* tables: ledger */
+.markdown-rendered table, .cm-table-widget {
+  border: 1px solid var(--table-border-color);
+  border-radius: var(--radius-m);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+th {
+  background: var(--table-header-background);
+  color: var(--table-header-color);
+  font-family: var(--xx-font-slab);
+  letter-spacing: var(--xx-tracking-ui);
+  text-transform: uppercase;
+  font-size: 0.82em;
+  font-weight: 700;
+}
+td, th { border: var(--table-border-width) solid var(--table-border-color); padding: 6px 12px; }
+tbody tr:nth-child(2n) { background: rgba(201, 164, 92, 0.04); }
+tbody tr:hover { background: var(--table-row-background-hover); }
+
+/* ==========================================================================
+   12  CODE: inline, blocks, syntax
+   ========================================================================== */
+code, .cm-inline-code {
+  font-family: var(--font-monospace-theme);
+  background: var(--code-background);
+  border: 1px solid var(--xx-line);
+  border-radius: calc(var(--code-radius) - 3px);
+  padding: 1px 5px;
+  color: var(--xx-text-dim);
+}
+
+pre {
+  background: var(--xx-well);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--code-radius);
+  padding: 14px 16px;
+  position: relative;
+}
+/* branded blanket: small rail on code blocks */
+.markdown-rendered pre::before,
+.HyperMD-codeblock-bg::before {
+  display: none;
+}
+.markdown-rendered pre::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 14px;
+  width: 26px;
+  height: var(--xx-rail);
+  border-radius: 2px;
+  background: var(--xx-brass);
+}
+.theme-dark pre {
+  --code-background: #1C150D;
+  --code-normal: #E5D5B5;
+  --code-comment: #8A7350;
+  --code-function: #E0B05E;
+  --code-important: #E8854E;
+  --code-keyword: #E07850;
+  --code-operator: #C8B28C;
+  --code-property: #7FB8B0;
+  --code-punctuation: #B99C6F;
+  --code-string: #A8C379;
+  --code-tag: #E07850;
+  --code-value: #D98A6B;
+}
+.theme-light pre {
+  --code-background: #EFE0BD;
+  --code-normal: #3D2B1B;
+  --code-comment: #927B54;
+  --code-function: #8A6A1F;
+  --code-important: #A63A20;
+  --code-keyword: #A63A20;
+  --code-operator: #7E6647;
+  --code-property: #35706B;
+  --code-punctuation: #7E6647;
+  --code-string: #4C6B33;
+  --code-tag: #A63A20;
+  --code-value: #A8552F;
+}
+pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--code-normal);
+}
+pre code .token.comment { color: var(--code-comment); font-style: italic; }
+pre code .token.function { color: var(--code-function); }
+pre code .token.keyword { color: var(--code-keyword); }
+pre code .token.string { color: var(--code-string); }
+pre code .token.property { color: var(--code-property); }
+pre code .token.operator { color: var(--code-operator); }
+pre code .token.punctuation { color: var(--code-punctuation); }
+pre code .token.tag { color: var(--code-tag); }
+pre code .token.number, pre code .token.boolean { color: var(--code-value); }
+pre code .token.important { color: var(--code-important); }
+
+.code-block-flair {
+  font-family: var(--font-monospace-theme);
+  font-size: 10px;
+  color: var(--xx-text-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-ui);
+}
+
+/* ==========================================================================
+   13  CALLOUTS
+   ========================================================================== */
+.theme-dark {
+  --callout-info: 111, 168, 160;
+  --callout-tip: 201, 164, 92;
+  --callout-warning: 217, 180, 91;
+  --callout-error: 214, 90, 69;
+  --callout-success: 143, 174, 98;
+  --callout-question: 217, 138, 75;
+  --callout-quote: 195, 155, 95;
+  --callout-example: 114, 146, 178;
+  --callout-bug: 205, 106, 93;
+  --callout-todo: 217, 108, 59;
+}
+.theme-light {
+  --callout-info: 63, 126, 118;
+  --callout-tip: 160, 118, 59;
+  --callout-warning: 168, 132, 47;
+  --callout-error: 176, 74, 50;
+  --callout-success: 95, 127, 66;
+  --callout-question: 185, 106, 51;
+  --callout-quote: 160, 118, 59;
+  --callout-example: 78, 110, 142;
+  --callout-bug: 168, 86, 74;
+  --callout-todo: 196, 80, 46;
+}
+.callout {
+  border: var(--callout-border-width) solid rgba(var(--callout-color), var(--callout-border-opacity));
+  border-left-width: var(--xx-rail);
+  border-radius: var(--callout-radius);
+  background: rgba(var(--callout-color), 0.07);
+}
+.callout-title {
+  font-family: var(--xx-font-slab);
+  letter-spacing: 0.02em;
+}
+.callout-icon { color: rgb(var(--callout-color)); }
+.callout-fold { color: var(--xx-text-faint); }
+
+/* ==========================================================================
+   14  PROPERTIES, EMBEDS, FILE HEADER
+   ========================================================================== */
+.metadata-container {
+  background: var(--background-secondary);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--radius-m);
+  font-size: 0.9em;
+}
+.metadata-property-key { color: var(--metadata-label-color); font-weight: 600; }
+.metadata-input, .metadata-property-value input {
+  background: transparent;
+}
+.multi-select-pill {
+  background: var(--tag-background);
+  border: 1px solid var(--tag-border-color);
+  border-radius: var(--xx-radius-pill);
+  color: var(--tag-color);
+  font-family: var(--font-monospace-theme);
+  font-size: 0.85em;
+}
+.markdown-embed {
+  background: var(--embed-background);
+  border-left: var(--embed-border-left);
+  border-radius: 0 var(--radius-m) var(--radius-m) 0;
+  padding: var(--embed-padding);
+}
+.file-header { border-bottom: 1px solid var(--xx-line); }
+
+/* ==========================================================================
+   15  MODALS, MENUS, SUGGESTIONS, SETTINGS, NOTICES, TOOLTIPS
+   ========================================================================== */
+.modal {
+  border-radius: var(--modal-radius);
+  box-shadow: var(--xx-shadow-pane-hot);
+  position: relative;
+}
+.modal::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: var(--xx-stitch) rgba(201, 164, 92, 0.22);
+  border-radius: calc(var(--modal-radius) - 5px);
+  pointer-events: none;
+}
+.modal-title {
+  font-family: var(--xx-font-slab);
+  letter-spacing: 0.02em;
+}
+
+/* settings: vertical rail + rows */
+.modal.mod-settings .vertical-tab-header {
+  background: var(--background-secondary);
+  border-right: 1px solid var(--xx-line);
+}
+.vertical-tab-header-group-title {
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-ui);
+  font-size: 10px;
+  color: var(--xx-text-faint);
+}
+.vertical-tab-header-item.is-active {
+  background: rgba(var(--xx-accent-rgb), 0.14);
+  color: var(--xx-text);
+  box-shadow: inset 3px 0 0 var(--xx-accent-rule);
+}
+.setting-item { border-top: 1px solid var(--xx-line); }
+.setting-item-name { color: var(--xx-text); }
+
+.menu {
+  background: var(--xx-elevated);
+  border: 1px solid var(--xx-line-hot);
+  border-radius: var(--radius-l);
+  box-shadow: var(--xx-shadow-pane);
+  padding: 5px;
+}
+.menu-item {
+  border-radius: var(--radius-m);
+  color: var(--xx-text-dim);
+}
+.menu-item:hover { background: var(--background-modifier-hover); color: var(--xx-text); }
+.menu-separator { background: var(--xx-line); }
+.menu-item-icon { color: var(--xx-text-faint); }
+
+.notice {
+  background: var(--xx-chrome);
+  color: var(--xx-text);
+  border: 1px solid var(--xx-line-hot);
+  border-radius: var(--radius-m);
+  font-family: var(--font-monospace-theme);
+  letter-spacing: var(--xx-tracking-ui);
+}
+.tooltip {
+  background: var(--xx-chrome);
+  color: var(--xx-text-dim);
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-smaller);
+}
+.tooltip .tooltip-arrow { border-color: var(--xx-chrome); }
+
+/* hover popovers */
+.popover {
+  border: 1px solid var(--xx-line-hot);
+  border-radius: var(--radius-l);
+  box-shadow: var(--xx-shadow-pane-hot);
+}
+
+/* ==========================================================================
+   16  FORM CONTROLS
+   ========================================================================== */
+button {
+  background: var(--interactive-normal);
+  color: var(--xx-text);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--button-radius);
+  font-family: var(--font-interface-theme);
+  letter-spacing: 0.02em;
+}
+button:hover { background: var(--interactive-hover); }
+button.mod-cta {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border: none;
+  font-weight: 700;
+}
+.theme-dark button.mod-cta { box-shadow: var(--xx-glow); }
+button.mod-cta:hover { background: var(--interactive-accent-hover); }
+button.mod-warning { background: var(--background-modifier-error); color: var(--text-error); border-color: var(--color-red); }
+
+input[type="text"], input[type="search"], textarea, select,
+.markdown-rendered .metadata-input input {
+  background: var(--background-modifier-form-field);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--input-radius);
+  color: var(--xx-text);
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--xx-accent-rule);
+  box-shadow: 0 0 0 2px rgba(var(--xx-accent-rgb), 0.2);
+}
+select { background: var(--background-modifier-form-field); }
+
+/* toggles */
+.checkbox-container {
+  background: var(--xx-well);
+  border: 1px solid var(--xx-line-hot);
+  border-radius: var(--toggle-radius);
+}
+.checkbox-container.is-enabled { background: var(--checkbox-color); border-color: var(--checkbox-color); }
+.checkbox-container .checkbox-handle { background: var(--toggle-thumb-color); border-radius: var(--xx-radius-pill); }
+
+/* sliders */
+input[type="range"] {
+  background: transparent;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--slider-track-background);
+  border-radius: 2px;
+  height: 4px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  background: var(--xx-accent);
+  border: 1px solid var(--slider-thumb-border-color);
+  border-radius: 50%;
+}
+
+/* color swatches */
+input[type="color"] { border-radius: var(--radius-s); border: 1px solid var(--xx-line); }
+
+/* ==========================================================================
+   17  CORE PLUGINS: graph, canvas, bookmarks
+   ========================================================================== */
+.graph-view.color-line { color: var(--graph-line); }
+.graph-view.color-fill { color: var(--graph-node); }
+.graph-view.color-fill-focused { color: var(--graph-node-focused); }
+.graph-view.color-fill-tag { color: var(--graph-node-tag); }
+.graph-view.color-fill-attachment { color: var(--graph-node-attachment); }
+.graph-view.color-fill-unresolved { color: var(--graph-node-unresolved); }
+.graph-view.color-text { color: var(--graph-text); }
+.graph-controls { background: var(--background-secondary); border: 1px solid var(--xx-line); border-radius: var(--radius-m); }
+
+.canvas-node-label { color: var(--xx-text-dim); }
+
+/* bookmarks */
+.workspace-leaf-content[data-type="bookmarks"] .tree-item-self.is-active {
+  background: rgba(var(--xx-accent-rgb), 0.14);
+}
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS: Dataview, Mermaid, charts, Kanban
+   ========================================================================== */
+table.dataview { border: 1px solid var(--table-border-color); border-radius: var(--radius-m); }
+.block-language-dataview th {
+  background: var(--table-header-background);
+  color: var(--table-header-color);
+  font-family: var(--xx-font-slab);
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-ui);
+  font-size: 0.8em;
+}
+.dataview.inline-field-key {
+  color: var(--xx-text-faint);
+  font-family: var(--font-monospace-theme);
+  background: var(--xx-well);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.dataview.inline-field-value {
+  color: var(--xx-accent-deep);
+  font-family: var(--font-monospace-theme);
+  background: rgba(var(--xx-accent-rgb), 0.1);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.dataview-error-box {
+  border: 1px dashed var(--color-red);
+  color: var(--text-error);
+  border-radius: var(--radius-m);
+  padding: 8px;
+}
+
+/* Mermaid inlines its own styles: !important is required here and only here */
+.mermaid .node rect, .mermaid .node circle, .mermaid .node polygon, .mermaid .node path {
+  fill: var(--xx-panel-alt) !important;
+  stroke: var(--xx-line-hot) !important;
+}
+.mermaid .edgePath .path { stroke: var(--xx-brass) !important; }
+.mermaid .edgeLabel rect { fill: var(--background-secondary) !important; }
+.mermaid .edgeLabel span { color: var(--xx-text-dim) !important; background: var(--background-secondary); padding: 1px 4px; border-radius: 3px; }
+.mermaid .cluster rect { fill: var(--xx-well) !important; stroke: var(--xx-line) !important; }
+.mermaid .actor { fill: var(--xx-panel-alt) !important; stroke: var(--xx-line-hot) !important; }
+.mermaid text { fill: var(--xx-text) !important; }
+
+.block-language-chart, .block-language-chartsview {
+  background: var(--xx-well);
+  border-radius: var(--radius-m);
+}
+
+.kanban-plugin__lane {
+  background: var(--background-secondary);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--radius-l);
+}
+.kanban-plugin__item {
+  background: var(--xx-elevated);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--radius-m);
+}
+.kanban-plugin__lane-title {
+  font-family: var(--xx-font-slab);
+  text-transform: uppercase;
+  letter-spacing: var(--xx-tracking-ui);
+  color: var(--xx-text-dim);
+}
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+   ========================================================================== */
+body.xx-sharp { --xx-round: 0; }
+body.xx-soft { --xx-round: 1.6; }
+body.xx-flat, .xx-flat { --xx-glow-strength: 0; }
+.xx-flat * { text-shadow: none !important; }
+body.xx-no-texture .app-container { background-image: none; }
+.xx-wide .markdown-preview-sizer,
+.xx-wide .cm-sizer,
+.xx-wide .cm-contentContainer { max-width: none !important; }
+
+/* WANTED-poster note: viewport brackets + drop cap */
+.markdown-preview-view.xx-wanted { position: relative; }
+.markdown-preview-view.xx-wanted::before,
+.markdown-preview-view.xx-wanted::after {
+  content: "";
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+.markdown-preview-view.xx-wanted::before {
+  top: 14px; left: 14px;
+  border-top: 2px solid var(--xx-accent-rule);
+  border-left: 2px solid var(--xx-accent-rule);
+  border-top-left-radius: 10px;
+}
+.markdown-preview-view.xx-wanted::after {
+  bottom: 14px; right: 14px;
+  border-bottom: 2px solid var(--xx-accent-rule);
+  border-right: 2px solid var(--xx-accent-rule);
+  border-bottom-right-radius: 10px;
+}
+.xx-wanted .markdown-preview-section > p:first-of-type::first-letter {
+  font-family: var(--xx-font-slab);
+  font-size: 3.2em;
+  float: left;
+  line-height: 0.85;
+  padding-right: 10px;
+  color: var(--xx-accent-rule);
+}
+
+/* telegram note: everything in typewriter */
+.xx-telegram .markdown-preview-view,
+.xx-telegram .cm-editor,
+.xx-telegram .inline-title { font-family: var(--font-monospace-theme); }
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+   ========================================================================== */
+:focus-visible {
+  outline: 1px solid var(--xx-accent-rule);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+@media print {
+  body { --xx-glow-strength: 0; }
+  .markdown-preview-view { color: #000000; background: #FFFFFF; }
+  .markdown-preview-view h1::before, .markdown-preview-view h2::before,
+  .markdown-preview-view h3::before { display: none; }
+}
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+   Every remaining place the dark scheme would paint the accent as type.
+   ========================================================================== */
+.theme-light {
+  --scrollbar-thumb-bg: rgba(122, 90, 48, 0.3);
+  --scrollbar-active-thumb-bg: rgba(122, 90, 48, 0.55);
+}
+.theme-light .tag, .theme-light .cm-hashtag { color: var(--xx-brass); }
+.theme-light .side-dock-ribbon-action.is-active { color: var(--xx-accent-deep); }
+.theme-light .nav-file-title.is-active { background: rgba(196, 80, 46, 0.12); }
+.theme-light .nav-file-title.is-active .nav-file-title-content::before,
+.theme-light .markdown-rendered h1::before,
+.theme-light .HyperMD-header-1::before { background: var(--xx-accent-rule); }
+.theme-light .tree-item-self.is-active,
+.theme-light .suggestion-item.is-selected,
+.theme-light .vertical-tab-header-item.is-active {
+  background: rgba(196, 80, 46, 0.1);
+}
+.theme-light .heading-formatting { color: var(--xx-brass); }
+.theme-light .search-result-file-matched-text { background: rgba(196, 80, 46, 0.18); }
+.theme-light .footnote-ref, .theme-light .footnote-link { color: var(--xx-brass); }
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 6px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { padding-top: 6px; }
+/* ---- end: the tab bar and the window buttons ---- */

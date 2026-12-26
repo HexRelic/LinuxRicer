@@ -1,0 +1,1485 @@
+/* ==========================================================================
+   YULETIDE  ::  Christmas Eve among the spruce, candlelight, snow, marzipan
+   v1.2.0, frameless top: the native titlebar is collapsed and its window
+   controls float as a top-right pill; the Christmas lights run along the
+   very top edge as the window drag handle.
+
+   Chrome: seated cards, splits carry no surface, each tab group is a rounded
+   card with a 1px ring and shadow, focused pane lifted. Ornament: a string of
+   Christmas lights along the top edge and along every <hr>.
+   Accent logic (three-role rule): gold = fill/rule/type on dark;
+   holly red = fill/rule/type(deep) on light. Marzipan is the warm support hue.
+   No remote assets. Fonts resolve from the local system.
+
+   01 Fonts and global tokens      08 Search & quick switcher   15 Overlays
+   02 Dark palette  :: Spruce Night 09 Editor typography        16 Form controls
+   03 Light palette :: Snow Morning 10 Links, tags, footnotes   17 Core plugins
+   04 Semantic mapping              11 Lists, quotes, hr, tables 18 Community plugins
+   05 Window chrome                 12 Code                     19 Opt-in classes
+   06 Tabs and workspace            13 Callouts                 20 Motion/focus/print
+   07 Navigation                    14 Properties & embeds      21 Light overrides
+========================================================================== */
+
+/* ==========================================================================
+   01  FONTS AND GLOBAL NON-COLOR TOKENS
+========================================================================== */
+body {
+  --font-interface-theme: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-text-theme: "Iowan Old Style", "Palatino Linotype", Palatino,
+    "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-monospace-theme: ui-monospace, "SF Mono", "Cascadia Code",
+    "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-text-size: 16px;
+  --line-height-normal: 1.65;
+  --font-ui-smaller: 11px;
+  --font-ui-small: 12px;
+  --font-ui-medium: 14px;
+  --font-ui-large: 17px;
+  --bold-weight: 700;
+
+  /* one multiplier drives every radius */
+  --xx-round: 1;
+  --radius-s: calc(6px * var(--xx-round));
+  --radius-m: calc(9px * var(--xx-round));
+  --radius-l: calc(13px * var(--xx-round));
+  --radius-xl: calc(18px * var(--xx-round));
+  --xx-radius-pill: calc(999px * var(--xx-round));
+
+  /* architecture primitives */
+  --xx-hair: 1px;
+  --xx-rail: 2px;
+  --xx-pane-radius: var(--radius-l);
+  --xx-pane-gap: 7px;
+  --input-radius: var(--radius-m);
+  --button-radius: var(--radius-m);
+  --modal-radius: var(--radius-xl);
+  --tag-radius: var(--xx-radius-pill);
+  --pill-radius: var(--xx-radius-pill);
+  --checkbox-radius: var(--radius-s);
+  --toggle-radius: var(--xx-radius-pill);
+  --code-radius: var(--radius-m);
+  --callout-radius: var(--radius-m);
+  --tab-radius: var(--radius-m);
+  --tab-radius-active: var(--radius-m);
+  --divider-width: 1px;
+  --divider-width-hover: 2px;
+  --file-line-width: 760px;
+  --file-margins: 30px 28px 40px 28px;
+  --nav-item-padding: 5px 10px 5px 16px;
+  --nav-item-size: var(--font-ui-small);
+  --nav-item-weight-active: 700;
+  --tab-font-size: var(--font-ui-small);
+  --tab-font-weight: 600;
+  --callout-border-width: 1px;
+  --callout-border-opacity: 0.55;
+  --callout-title-weight: 700;
+  --blockquote-border-thickness: 2px;
+  --hr-thickness: 1px;
+  --footnote-size: 0.85em;
+
+  /* theme-private knobs */
+  --xx-glow-strength: 0.5;
+  --xx-tracking-ui: 0.05em;
+  --xx-tracking-display: 0.08em;
+}
+
+/* ==========================================================================
+   02  RAW PALETTE (DARK)  ::  Spruce Night
+   Deep evergreen night, candle-gold light, holly red, marzipan warmth.
+   Classic Christmas hues (community-standard hexes, no official brand sheet).
+========================================================================== */
+.theme-dark {
+  --xx-void: #0B110D;        /* furthest surface: the woods at midnight */
+  --xx-night: #0F1712;       /* sidebars, ribbon */
+  --xx-panel: #131E17;       /* cards, editor */
+  --xx-panel-alt: #18261E;
+  --xx-elevated: #1F2F25;
+  --xx-line: #2A3B30;
+  --xx-line-hot: #405746;
+
+  --xx-text: #F1EFE4;        /* warm snow in candlelight */
+  --xx-text-dim: #B9C0AF;
+  --xx-text-faint: #8E9A8A;
+
+  --xx-gold: #E8A33D;        /* accent fill: Christmas-light gold */
+  --xx-gold-bright: #F2C14E; /* rule */
+  --xx-gold-soft: #F3CD8C;   /* deep/type role on dark */
+  --xx-holly: #D64550;
+  --xx-holly-soft: #F08A93;
+  --xx-pine: #3E8E62;
+  --xx-pine-soft: #8CC7A0;
+  --xx-marzipan: #D89A5B;    /* gingerbread / l'omino di marzapane */
+  --xx-marzipan-soft: #E8B98A;
+  --xx-berry: #F08A93;
+
+  --xx-accent: var(--xx-gold);
+  --xx-accent-rule: var(--xx-gold-bright);
+  --xx-accent-deep: var(--xx-gold-soft);
+  --xx-accent-rgb: 232, 163, 61;
+
+  /* garland bulbs: red, gold, green, gingerbread, no blue */
+  --xx-bulb-1: #E4697A;
+  --xx-bulb-2: #F2C14E;
+  --xx-bulb-3: #6FBF8E;
+  --xx-bulb-4: #D89A5B;
+
+  color-scheme: dark;
+  --color-base-00: var(--xx-void);
+  --color-base-05: var(--xx-night);
+  --color-base-10: var(--xx-panel);
+  --color-base-20: var(--xx-panel-alt);
+  --color-base-25: var(--xx-elevated);
+  --color-base-30: var(--xx-line);
+  --color-base-35: var(--xx-line-hot);
+  --color-base-40: #54705E;
+  --color-base-50: var(--xx-text-faint);
+  --color-base-60: #A3AE9C;
+  --color-base-70: var(--xx-text-dim);
+  --color-base-100: var(--xx-text);
+  --mono-rgb-0: 0, 0, 0;
+  --mono-rgb-100: 255, 255, 255;
+
+  --color-red: #E4697A;     --color-red-rgb: 228, 105, 122;
+  --color-orange: #D89A5B;  --color-orange-rgb: 216, 154, 91;
+  --color-yellow: #F2C14E;  --color-yellow-rgb: 242, 193, 78;
+  --color-green: #6FBF8E;   --color-green-rgb: 111, 191, 142;
+  --color-cyan: #8FB8A6;    --color-cyan-rgb: 143, 184, 166;
+  --color-blue: #93A9BE;    --color-blue-rgb: 147, 169, 190;
+  --color-purple: #C48BB8;  --color-purple-rgb: 196, 139, 184;
+  --color-pink: #E68FB0;    --color-pink-rgb: 230, 143, 176;
+
+  /* true HSL of #E8A33D */
+  --accent-h: 36;
+  --accent-s: 79%;
+  --accent-l: 57%;
+
+  --background-primary: var(--xx-panel);
+  --background-primary-alt: var(--xx-panel-alt);
+  --background-secondary: var(--xx-night);
+  --background-secondary-alt: var(--xx-void);
+
+  --background-modifier-hover: rgba(241, 239, 228, 0.05);
+  --background-modifier-active-hover: rgba(241, 239, 228, 0.08);
+  --background-modifier-border: var(--xx-line);
+  --background-modifier-border-hover: var(--xx-line-hot);
+  --background-modifier-border-focus: var(--xx-accent);
+  --background-modifier-error: rgba(228, 105, 122, 0.16);
+  --background-modifier-error-hover: rgba(228, 105, 122, 0.24);
+  --background-modifier-success: rgba(111, 191, 142, 0.16);
+  --background-modifier-message: rgba(232, 163, 61, 0.14);
+  --background-modifier-form-field: #0C130E;
+  --background-modifier-box-shadow: rgba(3, 7, 5, 0.5);
+  --background-modifier-cover: rgba(4, 8, 6, 0.62);
+
+  --text-normal: var(--xx-text);
+  --text-muted: var(--xx-text-dim);
+  --text-faint: var(--xx-text-faint);
+  --text-on-accent: #10190F;
+  --text-error: var(--color-red);
+  --text-warning: var(--color-orange);
+  --text-success: var(--color-green);
+  --text-accent: var(--xx-accent-deep);
+  --text-accent-hover: var(--xx-gold-bright);
+  --text-selection: rgba(232, 163, 61, 0.25);
+  --text-highlight-bg: rgba(232, 163, 61, 0.30);
+
+  --interactive-normal: var(--xx-panel-alt);
+  --interactive-hover: var(--xx-elevated);
+  --interactive-accent: var(--xx-accent);
+  --interactive-accent-hover: #F2B45A;
+
+  --shadow-s: 0 2px 8px rgba(3, 7, 5, 0.35);
+  --shadow-l: 0 16px 40px rgba(3, 7, 5, 0.5);
+  --xx-shadow: rgba(3, 7, 5, 0.45);
+  --xx-shadow-deep: rgba(3, 7, 5, 0.6);
+  --xx-glow: 0 0 calc(16px * var(--xx-glow-strength))
+    rgba(var(--xx-accent-rgb), 0.35);
+}
+
+/* ==========================================================================
+   03  RAW PALETTE (LIGHT)  ::  Snow & Marzipan Morning
+   Warm snow-white paper (never cool grey-blue), holly red accent,
+   evergreen support, gingerbread/marzipan as the warm material.
+========================================================================== */
+.theme-light {
+  --xx-void: #EAE3D4;
+  --xx-night: #F1EBDE;
+  --xx-panel: #F7F3E9;
+  --xx-panel-alt: #F2ECDE;
+  --xx-elevated: #FFFFFF;
+  --xx-line: #D6CAB4;
+  --xx-line-hot: #B9A98D;
+
+  --xx-text: #322E27;        /* warm cocoa ink */
+  --xx-text-dim: #5C554A;
+  --xx-text-faint: #6E6659;
+
+  --xx-gold: #D9A62E;
+  --xx-gold-deep: #8A6A14;
+  --xx-holly: #C41E3A;       /* accent fill: Santa red */
+  --xx-holly-rule: #B32741;
+  --xx-holly-deep: #9E1C33;  /* deep/type role on light */
+  --xx-pine: #2F7D5B;
+  --xx-pine-deep: #20603F;
+  --xx-marzipan: #C98A4B;
+  --xx-marzipan-deep: #8A5A2B;
+  --xx-berry: var(--xx-holly-deep);
+
+  --xx-accent: var(--xx-holly);
+  --xx-accent-rule: var(--xx-holly-rule);
+  --xx-accent-deep: var(--xx-holly-deep);
+  --xx-accent-rgb: 196, 30, 58;
+
+  --xx-bulb-1: #C41E3A;
+  --xx-bulb-2: #C9971F;
+  --xx-bulb-3: #2F7D5B;
+  --xx-bulb-4: #C98A4B;
+
+  color-scheme: light;
+  --color-base-00: #E2DACA;
+  --color-base-05: var(--xx-void);
+  --color-base-10: var(--xx-night);
+  --color-base-20: var(--xx-panel);
+  --color-base-25: var(--xx-elevated);
+  --color-base-30: var(--xx-line);
+  --color-base-35: var(--xx-line-hot);
+  --color-base-40: #97896F;
+  --color-base-50: var(--xx-text-faint);
+  --color-base-60: var(--xx-text-dim);
+  --color-base-70: #453F35;
+  --color-base-100: var(--xx-text);
+  --mono-rgb-0: 255, 255, 255;
+  --mono-rgb-100: 0, 0, 0;
+
+  --color-red: #B32741;     --color-red-rgb: 179, 39, 65;
+  --color-orange: #A66A2E;  --color-orange-rgb: 166, 106, 46;
+  --color-yellow: #8A6A14;  --color-yellow-rgb: 138, 106, 20;
+  --color-green: #20603F;   --color-green-rgb: 32, 96, 63;
+  --color-cyan: #4E7D6B;    --color-cyan-rgb: 78, 125, 107;
+  --color-blue: #4E6E8E;    --color-blue-rgb: 78, 110, 142;
+  --color-purple: #7A5A8E;  --color-purple-rgb: 122, 90, 142;
+  --color-pink: #A34E68;    --color-pink-rgb: 163, 78, 104;
+
+  /* true HSL of #C41E3A */
+  --accent-h: 350;
+  --accent-s: 73%;
+  --accent-l: 44%;
+
+  --background-primary: #FCFAF4;
+  --background-primary-alt: #F6F1E4;
+  --background-secondary: var(--xx-night);
+  --background-secondary-alt: var(--xx-void);
+
+  --background-modifier-hover: rgba(50, 46, 39, 0.05);
+  --background-modifier-active-hover: rgba(50, 46, 39, 0.08);
+  --background-modifier-border: var(--xx-line);
+  --background-modifier-border-hover: var(--xx-line-hot);
+  --background-modifier-border-focus: var(--xx-accent);
+  --background-modifier-error: rgba(179, 39, 65, 0.12);
+  --background-modifier-error-hover: rgba(179, 39, 65, 0.18);
+  --background-modifier-success: rgba(32, 96, 63, 0.12);
+  --background-modifier-message: rgba(217, 166, 46, 0.18);
+  --background-modifier-form-field: #F2ECDE;
+  --background-modifier-box-shadow: rgba(88, 72, 46, 0.18);
+  --background-modifier-cover: rgba(50, 46, 39, 0.35);
+
+  --text-normal: var(--xx-text);
+  --text-muted: var(--xx-text-dim);
+  --text-faint: var(--xx-text-faint);
+  --text-on-accent: #FFFDF8;
+  --text-error: var(--color-red);
+  --text-warning: var(--color-orange);
+  --text-success: var(--color-green);
+  --text-accent: var(--xx-accent-deep);
+  --text-accent-hover: var(--xx-holly);
+  --text-selection: rgba(196, 30, 58, 0.14);
+  --text-highlight-bg: rgba(217, 166, 46, 0.35);
+
+  --interactive-normal: var(--xx-panel-alt);
+  --interactive-hover: var(--xx-elevated);
+  --interactive-accent: var(--xx-accent);
+  --interactive-accent-hover: #D63A52;
+
+  --shadow-s: 0 2px 8px rgba(88, 72, 46, 0.14);
+  --shadow-l: 0 16px 40px rgba(88, 72, 46, 0.20);
+  --xx-shadow: rgba(88, 72, 46, 0.16);
+  --xx-shadow-deep: rgba(88, 72, 46, 0.22);
+  --xx-glow: 0 0 calc(12px * var(--xx-glow-strength))
+    rgba(var(--xx-accent-rgb), 0.18);
+}
+
+/* ==========================================================================
+   04  SEMANTIC MAPPING (SHARED)
+========================================================================== */
+body {
+  /* divider / icons */
+  --divider-color: var(--xx-line);
+  --icon-color: var(--xx-text-dim);
+  --icon-color-hover: var(--text-normal);
+  --icon-color-active: var(--xx-accent-rule);
+  --icon-color-focused: var(--xx-accent);
+
+  /* headings, colors resolve per scheme through the tokens */
+  --h1-color: var(--text-normal);
+  --h2-color: var(--xx-accent-deep);
+  --h3-color: var(--xx-berry);
+  --h4-color: var(--xx-pine-soft, var(--xx-pine-deep));
+  --h5-color: var(--xx-marzipan-soft, var(--xx-marzipan-deep));
+  --h6-color: var(--text-faint);
+  --h1-size: 1.9em;  --h2-size: 1.55em; --h3-size: 1.3em;
+  --h4-size: 1.15em; --h5-size: 1.05em; --h6-size: 0.95em;
+  --h1-weight: 800;  --h2-weight: 700;  --h3-weight: 700;
+  --h4-weight: 600;  --h5-weight: 600;  --h6-weight: 600;
+  --inline-title-color: var(--h1-color);
+  --inline-title-size: 1.85em;
+  --inline-title-weight: 800;
+
+  --bold-color: var(--text-normal);
+  --italic-color: var(--text-normal);
+
+  /* links */
+  --link-color: var(--xx-accent-deep);
+  --link-color-hover: var(--xx-accent-rule);
+  --link-external-color: var(--xx-marzipan-soft, var(--xx-marzipan-deep));
+  --link-unresolved-color: var(--text-faint);
+  --link-unresolved-decoration-color: var(--xx-line-hot);
+
+  /* nav */
+  --nav-item-color: var(--text-muted);
+  --nav-item-color-hover: var(--text-normal);
+  --nav-item-color-active: var(--xx-accent-deep);
+  --nav-item-background-hover: var(--background-modifier-hover);
+  --nav-item-background-active: rgba(var(--xx-accent-rgb), 0.13);
+  --nav-heading-color: var(--text-faint);
+  --nav-collapse-icon-color: var(--text-faint);
+  --nav-collapse-icon-color-collapsed: var(--text-faint);
+  --nav-indentation-guide-color: var(--xx-line);
+
+  /* tabs */
+  --tab-background-active: var(--xx-elevated);
+  --tab-container-background: transparent;
+  --tab-divider-color: var(--xx-line);
+  --tab-outline-color: var(--xx-line);
+  --tab-text-color: var(--text-faint);
+  --tab-text-color-focused: var(--text-muted);
+  --tab-text-color-focused-active: var(--text-normal);
+
+  /* titlebar / ribbon / status bar */
+  --titlebar-background: var(--xx-night);
+  --titlebar-background-focused: var(--xx-night);
+  --titlebar-border-color: var(--xx-line);
+  --titlebar-text-color: var(--text-faint);
+  --titlebar-text-color-focused: var(--text-muted);
+  --ribbon-background: var(--xx-night);
+  --ribbon-background-collapsed: var(--xx-night);
+  --ribbon-width: 46px;
+  --status-bar-background: var(--xx-panel-alt);
+  --status-bar-border-color: var(--xx-line);
+  --status-bar-text-color: var(--text-faint);
+  --status-bar-font-size: var(--font-ui-smaller);
+
+  /* scrollbars */
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: rgba(var(--xx-accent-rgb), 0.18);
+  --scrollbar-active-thumb-bg: rgba(var(--xx-accent-rgb), 0.4);
+
+  /* tables */
+  --table-border-color: var(--xx-line);
+  --table-border-width: 1px;
+  --table-header-color: var(--text-normal);
+  --table-row-background-hover: var(--background-modifier-hover);
+  --table-row-alt-background: rgba(var(--xx-accent-rgb), 0.04);
+
+  /* tags */
+  --tag-size: 0.85em;
+  --tag-weight: 600;
+  --tag-padding-x: 10px;
+  --tag-padding-y: 3px;
+  --tag-border-width: 1px;
+
+  /* blockquote / hr */
+  --blockquote-border-color: var(--xx-accent-rule);
+  --blockquote-color: var(--text-muted);
+  --hr-color: var(--xx-line);
+
+  /* metadata / embeds */
+  --metadata-label-color: var(--text-faint);
+  --metadata-divider-color: var(--xx-line);
+  --metadata-input-height: 30px;
+  --embed-block-shadow-hover: var(--shadow-s);
+
+  /* modals & prompts */
+  --modal-background: var(--xx-panel);
+  --modal-border-color: var(--xx-line);
+  --prompt-border-color: var(--xx-line);
+
+  /* controls */
+  --checkbox-border-color: var(--xx-line-hot);
+  --checkbox-color: var(--xx-pine);
+  --checkbox-marker-color: #FFFDF8;
+  --toggle-thumb-color: #FFFDF8;
+  --slider-track-background: var(--xx-line);
+  --slider-thumb-border-color: var(--xx-line-hot);
+
+  /* callout base */
+  --callout-radius: var(--radius-m);
+  --callout-blend-mode: normal;
+  --callout-title-size: 1em;
+}
+
+/* ==========================================================================
+   05  WINDOW CHROME: frameless top, seated cards, garland drag strip
+   The native titlebar is collapsed to zero height and made invisible; its
+   window-control buttons are floated as a seated pill at the top-right.
+   The Christmas lights run along the very top edge as a fixed strip that
+   doubles as the window drag handle. This frameless top is what keeps the
+   bottom-left vault switcher and settings gear visible.
+========================================================================== */
+/* backdrop: candle vignette + warm falling-snow flecks (static gradients) */
+.theme-dark .app-container {
+  background-color: var(--xx-void);
+  background-image:
+    radial-gradient(1100px 560px at 78% -12%, rgba(232, 163, 61, 0.09), transparent 62%),
+    radial-gradient(900px 520px at 12% 112%, rgba(62, 142, 98, 0.10), transparent 60%),
+    radial-gradient(circle at 14% 24%, rgba(241, 239, 228, 0.16) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 66% 9%,  rgba(241, 239, 228, 0.13) 0.7px, transparent 1.3px),
+    radial-gradient(circle at 40% 62%, rgba(241, 239, 228, 0.11) 0.8px, transparent 1.4px),
+    radial-gradient(circle at 87% 44%, rgba(241, 239, 228, 0.12) 0.6px, transparent 1.2px),
+    radial-gradient(circle at 26% 86%, rgba(241, 239, 228, 0.10) 0.7px, transparent 1.3px);
+  background-size: auto, auto, 240px 240px, 260px 260px, 300px 300px, 220px 220px, 280px 280px;
+  background-attachment: fixed;
+}
+.theme-light .app-container {
+  background-color: var(--xx-void);
+  background-image:
+    radial-gradient(1100px 520px at 80% -10%, rgba(217, 166, 46, 0.10), transparent 62%),
+    radial-gradient(900px 480px at 8% 110%, rgba(47, 125, 91, 0.07), transparent 60%),
+    radial-gradient(circle at 18% 28%, rgba(138, 106, 20, 0.10) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 72% 12%, rgba(138, 106, 20, 0.08) 0.7px, transparent 1.4px),
+    radial-gradient(circle at 46% 70%, rgba(138, 106, 20, 0.07) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 90% 52%, rgba(138, 106, 20, 0.08) 0.6px, transparent 1.3px);
+  background-size: auto, auto, 260px 260px, 240px 240px, 300px 300px, 230px 230px;
+  background-attachment: fixed;
+}
+
+/* --- the Christmas lights: fixed strip along the very top edge.
+     This is the window drag handle, grab the lights to move the window. --- */
+body:not(.is-mobile)::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 10px;
+  z-index: 55;
+  -webkit-app-region: drag;
+  background-image:
+    radial-gradient(circle, var(--xx-bulb-1) 1.2px, transparent 2px),
+    radial-gradient(circle, var(--xx-bulb-2) 1.2px, transparent 2px),
+    radial-gradient(circle, var(--xx-bulb-3) 1.2px, transparent 2px),
+    radial-gradient(circle, var(--xx-bulb-4) 1.2px, transparent 2px);
+  background-size: 56px 10px;
+  background-position: 0 50%, 14px 50%, 28px 50%, 42px 50%;
+  background-repeat: repeat-x;
+  opacity: calc(0.55 + var(--xx-glow-strength) * 0.45);
+}
+
+/* --- the titlebar: collapsed to zero height and invisible.
+     It stays in the DOM so its window-control buttons survive, but it
+     takes no space and paints nothing. This is what freed the bottom-left
+     vault switcher and settings gear. --- */
+.titlebar {
+  display: block !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  position: relative !important;
+}
+.titlebar-text,
+.titlebar-text-container {
+  display: none !important;
+}
+
+/* --- window controls: the real minimize/maximize/close buttons, floated
+     as a seated pill at the top-right. Every dimension is pinned so the
+     pill cannot inherit a stretched height from app.css. --- */
+.titlebar-button-container {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  position: fixed !important;
+  top: 14px !important;
+  right: 10px !important;
+  bottom: auto !important;
+  left: auto !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 3px 5px !important;
+  z-index: 60 !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 2px !important;
+  background: var(--xx-elevated) !important;
+  border: 1px solid var(--xx-line) !important;
+  border-radius: var(--xx-radius-pill) !important;
+  box-shadow: var(--shadow-s) !important;
+  -webkit-app-region: drag;      /* pill background also drags the window */
+}
+/* some builds render a left + right container; hide the empty one */
+.titlebar-button-container:empty { display: none !important; }
+.titlebar-button {
+  -webkit-app-region: no-drag;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: none !important;
+  align-self: center !important;
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: var(--xx-radius-pill) !important;
+  color: var(--text-muted) !important;
+  background: transparent !important;
+  border: none !important;
+}
+.titlebar-button svg { width: 13px !important; height: 13px !important; }
+.titlebar-button:hover {
+  color: var(--text-normal) !important;
+  background: var(--background-modifier-hover) !important;
+}
+.titlebar-button.mod-close:hover {
+  color: #FFFDF8 !important;
+  background: var(--color-red) !important;
+}
+
+/* --- ribbon and bottom-left controls (settings gear + vault switcher).
+     Fragile across releases, so every known selector variant is styled and
+     visibility is forced so none of them can disappear. --- */
+.workspace-ribbon,
+.side-dock-ribbon,
+.side-dock-ribbon-action,
+.workspace-ribbon-bottom-actions,
+.workspace-sidedock-vault-profile,
+.workspace-drawer-vault-switcher,
+.workspace-drawer-active-tab-header {
+  background-color: var(--xx-night) !important;
+  --icon-color: var(--xx-text-dim);
+  --icon-color-hover: var(--text-normal);
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.workspace-ribbon .clickable-icon,
+.side-dock-ribbon .clickable-icon,
+.side-dock-ribbon-action .clickable-icon,
+.workspace-ribbon-bottom-actions .clickable-icon,
+.workspace-sidedock-vault-profile .clickable-icon,
+.workspace-drawer-vault-switcher .clickable-icon {
+  color: var(--xx-text-dim) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  border-radius: var(--radius-m);
+}
+.workspace-ribbon .clickable-icon:hover,
+.side-dock-ribbon .clickable-icon:hover,
+.side-dock-ribbon-action .clickable-icon:hover,
+.workspace-sidedock-vault-profile:hover .clickable-icon {
+  color: var(--text-normal) !important;
+  background: var(--background-modifier-hover);
+}
+.workspace-ribbon .clickable-icon.is-active,
+.side-dock-ribbon-tab.is-active,
+.side-dock-ribbon-action .clickable-icon.is-active {
+  color: var(--xx-accent-deep);
+  background: rgba(var(--xx-accent-rgb), 0.13);
+}
+/* vault switcher labels */
+.workspace-sidedock-vault-profile,
+.workspace-sidedock-vault-profile *,
+.workspace-drawer-vault-switcher,
+.workspace-drawer-vault-switcher *,
+.workspace-drawer-active-tab-header,
+.workspace-drawer-active-tab-header * {
+  color: var(--xx-text-dim) !important;
+}
+.workspace-sidedock-vault-profile:hover,
+.workspace-sidedock-vault-profile:hover *,
+.workspace-drawer-vault-switcher:hover,
+.workspace-drawer-vault-switcher:hover *,
+.workspace-drawer-active-tab-header:hover,
+.workspace-drawer-active-tab-header:hover * {
+  color: var(--text-normal) !important;
+}
+/* safety net: no clickable icon in the app should ever be invisible */
+.clickable-icon { color: var(--xx-text-dim); }
+.clickable-icon:hover { color: var(--text-normal); }
+
+/* status bar, telemetry register, monospace, rounded smooth corner */
+.status-bar {
+  background: var(--status-bar-background);
+  border-top: 1px solid var(--status-bar-border-color);
+  border-left: 1px solid var(--status-bar-border-color);
+  border-radius: calc(10px * var(--xx-round)) 0 0 0;
+  color: var(--status-bar-text-color);
+  font-family: var(--font-monospace-theme);
+  letter-spacing: var(--xx-tracking-ui);
+}
+
+/* resize handles */
+.workspace-leaf-resize-handle { background: var(--xx-line); }
+.workspace-leaf-resize-handle:hover { background: var(--xx-accent-rule); }
+
+/* scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb-bg);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:active { background: var(--scrollbar-active-thumb-bg); background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* --- seated-card architecture (desktop only; mobile reverts below) --- */
+body:not(.is-mobile) .workspace-split.mod-root {
+  padding: var(--xx-pane-gap) calc(var(--xx-pane-gap) + 2px) calc(var(--xx-pane-gap) + 2px) var(--xx-pane-gap);
+}
+body:not(.is-mobile) .workspace-split.mod-root .workspace-tabs {
+  background: var(--xx-night);
+  border-radius: var(--xx-pane-radius);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--xx-line), 0 14px 34px var(--xx-shadow);
+}
+body:not(.is-mobile) .workspace-split.mod-root .workspace-tabs:has(.workspace-leaf.mod-active) {
+  box-shadow: 0 0 0 1px var(--xx-line-hot), 0 18px 44px var(--xx-shadow-deep), var(--xx-glow);
+}
+body:not(.is-mobile) .workspace-split.mod-root .workspace-leaf-content {
+  border-radius: 0 0 var(--xx-pane-radius) var(--xx-pane-radius);
+}
+
+/* sidebar stays a flat recessed surface, smooth, no card edges */
+.workspace-split.mod-left-split,
+.workspace-split.mod-right-split {
+  background: var(--background-secondary);
+  border-color: var(--xx-line);
+}
+
+/* mobile guard: no chassis to seat a pane in */
+.is-mobile .workspace-split.mod-root { padding: 0; }
+.is-mobile .workspace-split.mod-root .workspace-tabs {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* drop overlay */
+.workspace-drop-overlay { background: rgba(var(--xx-accent-rgb), 0.18); border-radius: var(--radius-m); }
+
+/* ==========================================================================
+   06  TABS AND WORKSPACE
+========================================================================== */
+.workspace-tab-header-container {
+  border-bottom: 1px solid var(--xx-line);
+  padding-top: 6px;
+}
+.workspace-tab-header {
+  border-radius: var(--tab-radius);
+  color: var(--tab-text-color);
+  position: relative;
+}
+.workspace-tab-header:hover { color: var(--text-muted); }
+.workspace-tab-header.is-active {
+  background: var(--tab-background-active);
+  color: var(--tab-text-color-focused-active);
+}
+/* seated pill + short centred gold underline */
+.workspace-tab-header.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: 2px;
+  width: 18px; height: 2px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: var(--xx-accent-rule);
+}
+/* stacked mode */
+.workspace-tabs.mod-stacked-mode .workspace-leaf {
+  border-radius: var(--xx-pane-radius);
+  border: 1px solid var(--xx-line);
+  box-shadow: var(--shadow-s);
+}
+
+/* ==========================================================================
+   07  NAVIGATION: explorer, folders, tag pane, outline, backlinks
+========================================================================== */
+.nav-file-title, .nav-folder-title {
+  border-radius: var(--radius-m);
+  color: var(--nav-item-color);
+  border: 1px solid transparent;
+}
+.nav-file-title:hover, .nav-folder-title:hover {
+  color: var(--nav-item-color-hover);
+  background: var(--nav-item-background-hover);
+}
+.nav-file-title.is-active, .nav-folder-title.is-active {
+  color: var(--nav-item-color-active);
+  background: var(--nav-item-background-active);
+  font-weight: var(--nav-item-weight-active);
+  box-shadow: inset 0 0 0 1px rgba(var(--xx-accent-rgb), 0.28);
+}
+.nav-file-title.is-being-dragged, .nav-folder-title.is-being-dragged {
+  background: rgba(var(--xx-accent-rgb), 0.18);
+  border-color: var(--xx-accent-rule);
+}
+.nav-folder-collapse-indicator { color: var(--nav-collapse-icon-color); }
+.nav-heading { color: var(--nav-heading-color); }
+/* flair counts, telemetry register */
+.nav-file-tag-count, .nav-folder-count, .tree-item-flair {
+  font-family: var(--font-monospace-theme);
+  font-size: 0.85em;
+  color: var(--text-faint);
+}
+/* explorer toolbar: one recessed well */
+.nav-buttons-container {
+  background: var(--background-modifier-form-field);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--xx-radius-pill);
+  padding: 2px;
+  gap: 2px;
+  justify-content: center;
+}
+.nav-buttons-container .clickable-icon { border-radius: var(--xx-radius-pill); }
+
+/* ==========================================================================
+   08  SEARCH AND QUICK SWITCHER
+========================================================================== */
+.search-input-container input {
+  background: var(--background-modifier-form-field);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--input-radius);
+}
+.search-input-container input:focus {
+  border-color: var(--background-modifier-border-focus);
+  box-shadow: 0 0 0 3px rgba(var(--xx-accent-rgb), 0.15);
+}
+.search-result-file-matched-text {
+  background: var(--text-highlight-bg);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.prompt {
+  background: var(--modal-background);
+  border: 1px solid var(--prompt-border-color);
+  border-radius: var(--modal-radius);
+  box-shadow: var(--shadow-l);
+}
+.prompt-input {
+  background: var(--background-modifier-form-field);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--input-radius);
+}
+.suggestion-container, .suggestion-container.mod-search-suggestion {
+  background: var(--modal-background);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l);
+}
+.suggestion-item { border-radius: var(--radius-m); color: var(--text-muted); }
+.suggestion-item.is-selected {
+  background: rgba(var(--xx-accent-rgb), 0.13);
+  color: var(--xx-accent-deep);
+}
+
+/* ==========================================================================
+   09  EDITOR TYPOGRAPHY
+========================================================================== */
+.markdown-rendered h1, .HyperMD-header-1 { color: var(--h1-color); }
+.markdown-rendered h2, .HyperMD-header-2 { color: var(--h2-color); }
+.markdown-rendered h3, .HyperMD-header-3 { color: var(--h3-color); }
+.markdown-rendered h4, .HyperMD-header-4 { color: var(--h4-color); }
+.markdown-rendered h5, .HyperMD-header-5 { color: var(--h5-color); }
+.markdown-rendered h6, .HyperMD-header-6 { color: var(--h6-color); }
+
+/* H1 registration diamond, reading view only, never shifts the cursor */
+.markdown-rendered h1 { position: relative; }
+.markdown-rendered h1::before {
+  content: "";
+  position: absolute;
+  left: -18px; top: 0.62em;
+  width: 6px; height: 6px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--xx-accent-rule);
+}
+/* H2 rail, reading view only */
+.markdown-rendered h2 {
+  border-left: 3px solid var(--xx-accent-rule);
+  border-radius: 2px;
+  padding-left: 10px;
+}
+/* H3 marzipan tick, reading view only */
+.markdown-rendered h3::before {
+  content: "";
+  display: inline-block;
+  width: 10px; height: 3px;
+  border-radius: 2px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: var(--xx-marzipan);
+}
+.theme-light .markdown-rendered h3::before { background: var(--xx-marzipan-deep); }
+
+/* headings in Live Preview keep color and weight without layout shifts */
+.HyperMD-header { letter-spacing: 0; }
+
+strong { color: var(--bold-color); font-weight: var(--bold-weight); }
+em { color: var(--italic-color); }
+del, s { color: var(--text-faint); }
+
+.markdown-rendered mark, .cm-highlight {
+  background: var(--text-highlight-bg);
+  color: var(--text-normal);
+  border-radius: 4px;
+  padding: 0.05em 0.2em;
+}
+
+.markdown-source-view.mod-cm { caret-color: var(--xx-accent-rule); }
+
+/* ==========================================================================
+   10  LINKS, TAGS, FOOTNOTES
+========================================================================== */
+.markdown-rendered a.internal-link, .cm-link .cm-underline, .cm-hmd-internal-link {
+  color: var(--link-color);
+}
+.markdown-rendered a.external-link, .cm-link {
+  color: var(--link-external-color);
+}
+.markdown-rendered a.internal-link.is-unresolved {
+  color: var(--link-unresolved-color);
+  text-decoration-style: dashed;
+  text-decoration-color: var(--link-unresolved-decoration-color);
+}
+
+/* candy-cane tags: pill, hairline, faint diagonal stripes on light */
+a.tag, .cm-hashtag-begin, .cm-hashtag-end {
+  color: var(--tag-color);
+  background-color: var(--tag-background);
+  border: var(--tag-border-width) solid var(--tag-border-color);
+  border-radius: var(--tag-radius);
+  padding: var(--tag-padding-y) var(--tag-padding-x);
+  font-size: var(--tag-size);
+  font-weight: var(--tag-weight);
+}
+.theme-dark {
+  --tag-color: var(--xx-holly-soft);
+  --tag-color-hover: var(--xx-gold-soft);
+  --tag-background: rgba(214, 69, 80, 0.10);
+  --tag-background-hover: rgba(214, 69, 80, 0.18);
+  --tag-border-color: rgba(240, 138, 147, 0.30);
+}
+.theme-light {
+  --tag-color: var(--xx-holly-deep);
+  --tag-color-hover: var(--xx-holly);
+  --tag-background: rgba(196, 30, 58, 0.06);
+  --tag-background-hover: rgba(196, 30, 58, 0.12);
+  --tag-border-color: rgba(196, 30, 58, 0.30);
+}
+.theme-light a.tag {
+  background-image: repeating-linear-gradient(135deg,
+    transparent 0 7px, rgba(196, 30, 58, 0.05) 7px 14px);
+}
+a.tag:hover {
+  color: var(--tag-color-hover);
+  background-color: var(--tag-background-hover);
+}
+
+.footnotes { font-size: var(--footnote-size); color: var(--text-muted); }
+.footnotes .footnote-backref { color: var(--xx-accent-deep); }
+
+/* ==========================================================================
+   11  LISTS, BLOCKQUOTES, RULES, TABLES
+========================================================================== */
+body {
+  --list-marker-color: var(--xx-accent-rule);
+}
+ul > li::marker, ol > li::marker,
+.cm-formatting-list { color: var(--list-marker-color); }
+.list-collapse-indicator { color: var(--text-faint); }
+
+/* task checkboxes: evergreen = done */
+input[type="checkbox"].task-list-item-checkbox {
+  border: 1.5px solid var(--checkbox-border-color);
+  border-radius: var(--checkbox-radius);
+  background: transparent;
+}
+input[type="checkbox"].task-list-item-checkbox:checked {
+  background: var(--xx-pine);
+  border-color: var(--xx-pine);
+}
+.theme-light input[type="checkbox"].task-list-item-checkbox:checked {
+  background: var(--xx-pine-deep);
+  border-color: var(--xx-pine-deep);
+}
+
+.markdown-rendered blockquote, .HyperMD-quote {
+  border-left: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  color: var(--blockquote-color);
+  background: rgba(var(--xx-accent-rgb), 0.05);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  padding: 4px 14px;
+}
+
+/* hr = string of lights on a hairline wire */
+.markdown-rendered hr, .markdown-preview-view hr {
+  border: none;
+  height: 7px;
+  background-color: transparent;
+  background-image:
+    radial-gradient(circle, var(--xx-bulb-1) 1.2px, transparent 1.9px),
+    radial-gradient(circle, var(--xx-bulb-2) 1.2px, transparent 1.9px),
+    radial-gradient(circle, var(--xx-bulb-3) 1.2px, transparent 1.9px),
+    radial-gradient(circle, var(--xx-bulb-4) 1.2px, transparent 1.9px),
+    linear-gradient(var(--xx-line), var(--xx-line));
+  background-size: 56px 7px, 56px 7px, 56px 7px, 56px 7px, 100% 1px;
+  background-position: 0 50%, 14px 50%, 28px 50%, 42px 50%, 0 50%;
+  background-repeat: repeat-x;
+}
+
+.theme-dark {
+  --table-header-background: rgba(24, 38, 30, 0.75);
+}
+.theme-light {
+  --table-header-background: rgba(242, 236, 222, 0.85);
+}
+.markdown-rendered th, .cm-table-widget-header-cell {
+  font-weight: 700;
+  color: var(--table-header-color);
+  background: var(--table-header-background);
+  letter-spacing: var(--xx-tracking-ui);
+}
+.markdown-rendered td { border-color: var(--table-border-color); }
+.markdown-rendered tr:nth-child(even) td { background: var(--table-row-alt-background); }
+.markdown-rendered tr:hover td { background: var(--table-row-background-hover); }
+
+/* ==========================================================================
+   12  CODE: inline, blocks, syntax tokens
+========================================================================== */
+.theme-dark {
+  --code-background: #0B120D;
+  --code-normal: #E4E6D8;
+  --code-comment: #7E8B7A;
+  --code-keyword: #F08A93;
+  --code-string: #F3CD8C;
+  --code-function: #8CC7A0;
+  --code-property: #A9C98F;
+  --code-number: #E8B98A;
+  --code-operator: #B9C0AF;
+  --code-punctuation: #93A091;
+  --code-tag: #F08A93;
+  --code-value: #F3CD8C;
+  --code-important: #F2C14E;
+  --code-size: 0.9em;
+}
+.theme-light {
+  --code-background: #F2ECDD;
+  --code-normal: #3A352C;
+  --code-comment: #6E6659;
+  --code-keyword: #9E1C33;
+  --code-string: #8A6A14;
+  --code-function: #20603F;
+  --code-property: #4E6E2E;
+  --code-number: #8A5A2B;
+  --code-operator: #5C554A;
+  --code-punctuation: #6E6659;
+  --code-tag: #9E1C33;
+  --code-value: #8A6A14;
+  --code-important: #B32741;
+  --code-size: 0.9em;
+}
+
+/* inline code wears the marzipan coat */
+.theme-dark {
+  --xx-code-inline-bg: #1A281F;
+  --xx-code-inline-text: #E8B98A;
+}
+.theme-light {
+  --xx-code-inline-bg: #F1E8D4;
+  --xx-code-inline-text: #8A5A2B;
+}
+.markdown-rendered :not(pre) > code, .cm-inline-code {
+  background: var(--xx-code-inline-bg);
+  color: var(--xx-code-inline-text);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--radius-s);
+  padding: 0.1em 0.4em;
+  font-size: var(--code-size);
+}
+
+.markdown-rendered pre {
+  background: var(--code-background);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--code-radius);
+  padding: 14px 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.markdown-rendered pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--code-normal);
+}
+/* Live Preview code lines */
+.cm-line.HyperMD-codeblock-bg { background: rgba(var(--mono-rgb-0), 0.25); }
+
+.cm-keyword, .cm-atom { color: var(--code-keyword); }
+.cm-string, .cm-string-2 { color: var(--code-string); }
+.cm-def, .cm-callee { color: var(--code-function); }
+.cm-property { color: var(--code-property); }
+.cm-number { color: var(--code-number); }
+.cm-operator { color: var(--code-operator); }
+.cm-bracket, .cm-punctuation { color: var(--code-punctuation); }
+.cm-tag { color: var(--code-tag); }
+.cm-attribute { color: var(--code-value); }
+.cm-comment, .cm-meta { color: var(--code-comment); }
+
+/* ==========================================================================
+   13  CALLOUTS: festive hue per type, rgb triplets per scheme
+========================================================================== */
+.theme-dark {
+  --callout-info: 143, 184, 166;
+  --callout-tip: 242, 193, 78;
+  --callout-warning: 216, 154, 91;
+  --callout-error: 228, 105, 122;
+  --callout-success: 111, 191, 142;
+  --callout-question: 232, 185, 138;
+  --callout-quote: 185, 192, 175;
+  --callout-example: 196, 139, 184;
+  --callout-bug: 224, 120, 90;
+  --callout-todo: 143, 184, 166;
+}
+.theme-light {
+  --callout-info: 78, 110, 94;
+  --callout-tip: 138, 106, 20;
+  --callout-warning: 138, 90, 43;
+  --callout-error: 158, 28, 51;
+  --callout-success: 32, 96, 63;
+  --callout-question: 138, 106, 20;
+  --callout-quote: 92, 85, 74;
+  --callout-example: 122, 90, 142;
+  --callout-bug: 150, 74, 40;
+  --callout-todo: 78, 110, 94;
+}
+.callout {
+  border-radius: var(--callout-radius);
+  box-shadow: var(--shadow-s);
+}
+.callout-title-inner { font-weight: var(--callout-title-weight); }
+
+/* ==========================================================================
+   14  PROPERTIES / FRONTMATTER, EMBEDS, FILE HEADER
+========================================================================== */
+.metadata-container { --metadata-divider-color: var(--xx-line); }
+.metadata-property-key { color: var(--metadata-label-color); }
+.metadata-input {
+  background: var(--background-modifier-form-field);
+  border-radius: var(--radius-s);
+}
+.multi-select-pill {
+  background: rgba(var(--xx-accent-rgb), 0.10);
+  border: 1px solid rgba(var(--xx-accent-rgb), 0.25);
+  border-radius: var(--xx-radius-pill);
+  color: var(--xx-accent-deep);
+}
+
+/* embeds get the gold rail */
+body {
+  --embed-border-left: 2px solid var(--xx-accent-rule);
+  --embed-padding: 0 0 0 14px;
+}
+.theme-dark { --embed-background: rgba(232, 163, 61, 0.04); }
+.theme-light { --embed-background: rgba(196, 30, 58, 0.03); }
+
+/* file view header inside the card */
+.view-header {
+  background: transparent;
+  border-bottom: 1px solid var(--xx-line);
+  box-shadow: none;
+}
+.view-header-title { color: var(--text-normal); font-weight: 700; font-size: 13px; }
+.workspace-leaf.mod-active .view-header {
+  box-shadow: inset 0 -2px 0 0 var(--xx-accent-rule);
+}
+.view-actions .clickable-icon { color: var(--text-faint); border-radius: var(--radius-m); }
+.view-actions .clickable-icon:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+
+/* ==========================================================================
+   15  OVERLAYS: modals, settings, menus, notices, tooltips, popovers
+========================================================================== */
+.modal {
+  background: var(--modal-background);
+  border: 1px solid var(--modal-border-color);
+  border-radius: var(--modal-radius);
+  box-shadow: var(--shadow-l);
+}
+.modal.mod-settings .vertical-tab-header {
+  background: var(--background-secondary);
+  border-right: 1px solid var(--xx-line);
+}
+.vertical-tab-nav-item {
+  border-left: none;
+  background: transparent;
+  border-radius: var(--radius-m);
+  margin: 2px 6px;
+  padding: 6px 10px;
+  color: var(--text-muted);
+}
+.vertical-tab-nav-item:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.vertical-tab-nav-item.is-active {
+  background: rgba(var(--xx-accent-rgb), 0.13);
+  color: var(--xx-accent-deep);
+  font-weight: 700;
+}
+.setting-item { border-top: 1px solid var(--background-modifier-border); }
+
+.menu {
+  background: var(--xx-elevated);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--radius-l);
+  padding: 6px;
+  box-shadow: var(--shadow-l);
+}
+.menu-item { border-radius: var(--radius-m); color: var(--text-muted); }
+.menu-item:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.menu-item.is-label { color: var(--text-faint); }
+.menu-separator { border-top: 1px solid var(--xx-line); margin: 6px 4px; }
+.menu-item-icon { color: var(--xx-accent-deep); }
+
+.notice {
+  background: var(--xx-elevated);
+  color: var(--text-normal);
+  border: 1px solid var(--xx-accent-rule);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l);
+  padding: 10px 16px;
+}
+
+.theme-dark .tooltip { background: var(--xx-elevated); color: var(--text-normal); border-radius: var(--radius-m); box-shadow: var(--shadow-s); }
+.theme-light .tooltip { background: #322E27; color: #F7F3E9; border-radius: var(--radius-m); box-shadow: var(--shadow-s); }
+.tooltip .tooltip-arrow { display: none; }
+
+.popover {
+  border: 1px solid var(--xx-line);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-l);
+}
+.popover .markdown-preview { background: var(--background-primary); }
+
+/* ==========================================================================
+   16  FORM CONTROLS
+========================================================================== */
+button {
+  border-radius: var(--button-radius);
+  font-weight: 600;
+  background: var(--interactive-normal);
+  color: var(--text-normal);
+  border: 1px solid var(--background-modifier-border);
+}
+button:hover { background: var(--interactive-hover); }
+button.mod-cta {
+  background: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: transparent;
+  box-shadow: 0 2px 10px rgba(var(--xx-accent-rgb), calc(0.35 * var(--xx-glow-strength)));
+}
+button.mod-cta:hover { background: var(--interactive-accent-hover); }
+button.mod-warning { background: var(--background-modifier-error); color: var(--text-error); border-color: var(--color-red); }
+
+input[type="text"], input[type="search"], input[type="number"],
+input[type="email"], input[type="password"], textarea, .text-input {
+  background: var(--background-modifier-form-field);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--input-radius);
+  color: var(--text-normal);
+}
+input[type="text"]:focus, input[type="search"]:focus, input[type="number"]:focus,
+textarea:focus {
+  border-color: var(--background-modifier-border-focus);
+  box-shadow: 0 0 0 3px rgba(var(--xx-accent-rgb), 0.15);
+}
+
+.dropdown {
+  background-color: var(--background-modifier-form-field);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--input-radius);
+  color: var(--text-normal);
+}
+
+/* toggle: evergreen = on, snowball thumb */
+.checkbox-container { background: var(--xx-line-hot); border-radius: var(--toggle-radius); }
+.checkbox-container.is-enabled { background: var(--xx-pine); }
+.theme-light .checkbox-container.is-enabled { background: var(--xx-pine-deep); }
+.checkbox-container .checkbox-handle { background: var(--toggle-thumb-color); }
+
+/* slider */
+input[type="range"] { background: transparent; }
+input[type="range"]::-webkit-slider-runnable-track {
+  background: var(--slider-track-background);
+  height: 3px;
+  border-radius: 2px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  background: var(--xx-elevated);
+  border: 1px solid var(--slider-thumb-border-color);
+  border-radius: 50%;
+  margin-top: -5px;
+}
+
+.color-square, .clickable-color-swatch { border-radius: var(--radius-s); border: 1px solid var(--xx-line); }
+
+/* ==========================================================================
+   17  CORE PLUGINS: graph, canvas, bookmarks
+========================================================================== */
+.theme-dark {
+  --graph-line: #2A3B30;
+  --graph-node: #E8A33D;
+  --graph-node-focused: #E4697A;
+  --graph-node-tag: #6FBF8E;
+  --graph-node-attachment: #D89A5B;
+  --graph-node-unresolved: #54705E;
+  --graph-text: var(--xx-text-dim);
+}
+.theme-light {
+  --graph-line: #D6CAB4;
+  --graph-node: #C41E3A;
+  --graph-node-focused: #8A6A14;
+  --graph-node-tag: #20603F;
+  --graph-node-attachment: #8A5A2B;
+  --graph-node-unresolved: #B9A98D;
+  --graph-text: var(--xx-text-dim);
+}
+
+body {
+  --canvas-background: var(--xx-void);
+  --canvas-card-label-color: var(--text-faint);
+}
+.theme-dark {
+  --canvas-color-1: 228, 105, 122;
+  --canvas-color-2: 216, 154, 91;
+  --canvas-color-3: 242, 193, 78;
+  --canvas-color-4: 111, 191, 142;
+  --canvas-color-5: 143, 184, 166;
+  --canvas-color-6: 196, 139, 184;
+}
+.theme-light {
+  --canvas-color-1: 179, 39, 65;
+  --canvas-color-2: 169, 116, 59;
+  --canvas-color-3: 138, 106, 20;
+  --canvas-color-4: 32, 96, 63;
+  --canvas-color-5: 78, 110, 94;
+  --canvas-color-6: 122, 90, 142;
+}
+
+.bookmark-item { border-radius: var(--radius-m); color: var(--nav-item-color); }
+.bookmark-item:hover { background: var(--nav-item-background-hover); color: var(--text-normal); }
+
+/* ==========================================================================
+   18  COMMUNITY PLUGINS: Dataview, Mermaid, Kanban, charts
+========================================================================== */
+table.dataview th, .block-language-dataview th {
+  color: var(--table-header-color);
+  background: var(--table-header-background);
+  letter-spacing: var(--xx-tracking-ui);
+  font-weight: 700;
+}
+.dataview.inline-field-key {
+  color: var(--text-faint);
+  font-family: var(--font-monospace-theme);
+}
+.dataview.inline-field-value {
+  color: var(--xx-accent-deep);
+  font-family: var(--font-monospace-theme);
+}
+.dataview-error-box {
+  border: 1px solid var(--color-red);
+  color: var(--text-error);
+  border-radius: var(--radius-m);
+  padding: 12px;
+}
+
+/* Mermaid inlines its own styles, !important is required here and only here */
+.mermaid .node rect, .mermaid .node circle, .mermaid .node polygon, .mermaid .node path {
+  fill: var(--xx-panel-alt) !important;
+  stroke: var(--xx-accent-rule) !important;
+}
+.mermaid .edgePath .path { stroke: var(--xx-line-hot) !important; }
+.mermaid .edgeLabel rect { fill: var(--xx-panel) !important; }
+.mermaid .cluster rect { fill: var(--xx-night) !important; stroke: var(--xx-line) !important; }
+.mermaid .actor { fill: var(--xx-panel-alt) !important; stroke: var(--xx-line-hot) !important; }
+.mermaid .nodeLabel { color: var(--text-normal) !important; }
+
+.kanban-plugin__lane {
+  background: var(--background-secondary);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--radius-l);
+}
+.kanban-plugin__item {
+  background: var(--xx-elevated);
+  border: 1px solid var(--xx-line);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+}
+.kanban-plugin__lane-title { color: var(--text-normal); font-weight: 700; }
+
+.block-language-chart, .block-language-chartsview { background: transparent; padding: 8px 0; }
+
+/* ==========================================================================
+   19  OPT-IN CSSCLASSES
+========================================================================== */
+body.xx-sharp { --xx-round: 0; }
+body.xx-soft { --xx-round: 1.6; }
+body.xx-flat { --xx-glow-strength: 0; }
+body.xx-flat * { text-shadow: none !important; }
+body.xx-no-texture .app-container { background-image: none; }
+body.xx-no-caps .status-bar { text-transform: none; letter-spacing: normal; }
+/* lights off: hide the top garland strip and flatten the <hr> lights */
+body.xx-lights-off::before { display: none; }
+body.xx-lights-off .markdown-rendered hr,
+body.xx-lights-off .markdown-preview-view hr {
+  background-image: linear-gradient(var(--xx-line), var(--xx-line));
+  background-size: 100% 1px;
+  background-position: 0 50%;
+}
+
+.xx-wide .markdown-preview-sizer,
+.xx-wide .cm-sizer,
+.xx-wide .cm-contentContainer { max-width: none !important; }
+
+/* thematic: a framed note, and a gingerbread drop cap */
+.markdown-preview-view.xx-frame .markdown-preview-sizer { position: relative; }
+.markdown-preview-view.xx-frame .markdown-preview-sizer::before,
+.markdown-preview-view.xx-frame .markdown-preview-sizer::after {
+  content: "";
+  position: absolute;
+  width: 22px; height: 22px;
+  pointer-events: none;
+}
+.markdown-preview-view.xx-frame .markdown-preview-sizer::before {
+  top: -10px; left: -14px;
+  border-top: 2px solid var(--xx-accent-rule);
+  border-left: 2px solid var(--xx-accent-rule);
+  border-top-left-radius: 10px;
+}
+.markdown-preview-view.xx-frame .markdown-preview-sizer::after {
+  bottom: -10px; right: -14px;
+  border-bottom: 2px solid var(--xx-accent-rule);
+  border-right: 2px solid var(--xx-accent-rule);
+  border-bottom-right-radius: 10px;
+}
+.xx-dropcap .markdown-preview-sizer > div > p:first-of-type::first-letter {
+  font-size: 3em;
+  line-height: 0.9;
+  float: left;
+  padding-right: 8px;
+  color: var(--xx-accent-deep);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   20  MOTION, FOCUS, PRINT
+========================================================================== */
+:focus-visible {
+  outline: 1px solid var(--xx-accent-rule);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+@media print {
+  body { --xx-glow-strength: 0; }
+  .markdown-preview-view { color: #000000; background: #FFFFFF; }
+}
+
+/* ==========================================================================
+   21  LIGHT MODE LEGIBILITY OVERRIDES
+========================================================================== */
+.theme-light .markdown-rendered h1, .theme-light .HyperMD-header-1 { color: var(--xx-text); }
+.theme-light .markdown-rendered h2, .theme-light .HyperMD-header-2 { color: var(--xx-gold-deep); }
+.theme-light .markdown-rendered h3, .theme-light .HyperMD-header-3 { color: var(--xx-holly-deep); }
+.theme-light .markdown-rendered h4, .theme-light .HyperMD-header-4 { color: var(--xx-pine-deep); }
+.theme-light .markdown-rendered h5, .theme-light .HyperMD-header-5 { color: var(--xx-marzipan-deep); }
+.theme-light .markdown-rendered h6, .theme-light .HyperMD-header-6 { color: var(--text-faint); }
+.theme-light .markdown-rendered h1::before { background: var(--xx-holly-rule); }
+.theme-light .markdown-rendered h2 { border-left-color: var(--xx-holly-rule); }
+.theme-light .markdown-rendered blockquote,
+.theme-light .HyperMD-quote { background: rgba(196, 30, 58, 0.04); }
+.theme-light ::-webkit-scrollbar-thumb { background: rgba(138, 106, 20, 0.30); background-clip: padding-box; border: 2px solid transparent; }
+.theme-light ::-webkit-scrollbar-thumb:active { background: rgba(138, 106, 20, 0.5); background-clip: padding-box; }
+.theme-light .markdown-rendered pre { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.theme-light .callout { box-shadow: 0 1px 4px rgba(88, 72, 46, 0.08); }
+
+/* ---- The tab bar and the window buttons ----
+   Obsidian puts the window buttons on a line of its own, in the middle of its default tab bar. Panes that begin
+   lower, or a bar with space of its own, take the icons off that line. These rules bring them back to it.
+   --bar-top: how far below the edge of the window the sidebars and the notes begin. */
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock { --bar-top: 0px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { --bar-top: 6px; }
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container {
+  align-items: flex-start;
+  height: calc(var(--header-height) - var(--bar-top));
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container > * {
+  box-sizing: border-box;
+  height: calc(var(--header-height) - 1px);
+  margin-top: calc(-1 * var(--bar-top));
+  margin-bottom: 0;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - 7px);
+  margin-top: calc(6px - var(--bar-top));
+  padding-top: 1px;
+  padding-bottom: 7px;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-sidedock .workspace-tabs.mod-top > .workspace-tab-header-container .workspace-tab-header {
+  margin-top: 0;
+  margin-bottom: 0;
+  transform: none;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root .workspace-tabs.mod-top:not(.mod-stacked) > .workspace-tab-header-container > .workspace-tab-header-container-inner {
+  height: calc(var(--header-height) - max(5px, var(--bar-top)));
+  margin-top: calc(max(5px, var(--bar-top)) - var(--bar-top));
+}
+/* On macOS Obsidian fixes this one to the window, outside the pane */
+body.is-hidden-frameless:not(.is-mobile).mod-macos:not(.is-popout-window) .workspace-tabs.mod-top > .workspace-tab-header-container > .sidebar-toggle-button.mod-secondary {
+  margin-top: 0;
+  background-color: transparent;
+}
+/* The buttons sit on the bar itself: a box of their own would cover what is under it */
+body.is-hidden-frameless:not(.is-mobile):not(.is-fullscreen) .titlebar-button-container.mod-right {
+  background-color: transparent;
+}
+body.is-hidden-frameless:not(.is-mobile) .workspace-split.mod-root { padding-top: 6px; }
+/* Room for the lights along the edge: the line is 3px lower here */
+body.is-hidden-frameless:not(.is-mobile) .workspace-ribbon,
+body.is-hidden-frameless:not(.is-mobile) .workspace-split .workspace-tabs.mod-top > .workspace-tab-header-container { --header-height: 46px; }
+body.is-hidden-frameless:not(.is-mobile) .titlebar-button-container.mod-right { top: 7px !important; padding: 2px 5px !important; }
+/* Obsidian has a second, empty holder for buttons. It was a pill too, hidden behind the first */
+body.is-hidden-frameless:not(.is-mobile) .titlebar-button-container.mod-left { display: none !important; }
+/* ---- end: the tab bar and the window buttons ---- */

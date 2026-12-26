@@ -1,0 +1,130 @@
+{
+  "manifest_version": 3,
+  "name": "Starfield Light",
+  "version": "1.0.0",
+  "description": "NASA-punk flight manual. Void frame, seated toolbar, measured contrast.",
+  "theme": {
+    "colors": {
+      "frame": [
+        231,
+        228,
+        221
+      ],
+      "frame_inactive": [
+        231,
+        228,
+        221
+      ],
+      "frame_incognito": [
+        30,
+        39,
+        51
+      ],
+      "frame_incognito_inactive": [
+        30,
+        39,
+        51
+      ],
+      "background_tab": [
+        231,
+        228,
+        221
+      ],
+      "background_tab_inactive": [
+        231,
+        228,
+        221
+      ],
+      "background_tab_incognito": [
+        30,
+        39,
+        51
+      ],
+      "background_tab_incognito_inactive": [
+        30,
+        39,
+        51
+      ],
+      "tab_background_text": [
+        86,
+        93,
+        100
+      ],
+      "tab_background_text_inactive": [
+        86,
+        93,
+        100
+      ],
+      "tab_background_text_incognito": [
+        216,
+        211,
+        201
+      ],
+      "tab_background_text_incognito_inactive": [
+        216,
+        211,
+        201
+      ],
+      "toolbar": [
+        241,
+        239,
+        234
+      ],
+      "tab_text": [
+        34,
+        40,
+        46
+      ],
+      "toolbar_text": [
+        86,
+        93,
+        100
+      ],
+      "toolbar_button_icon": [
+        86,
+        93,
+        100
+      ],
+      "button_background": [
+        241,
+        239,
+        234
+      ],
+      "bookmark_text": [
+        86,
+        93,
+        100
+      ],
+      "omnibox_background": [
+        237,
+        234,
+        228
+      ],
+      "omnibox_text": [
+        34,
+        40,
+        46
+      ],
+      "ntp_background": [
+        248,
+        247,
+        244
+      ],
+      "ntp_text": [
+        34,
+        40,
+        46
+      ],
+      "ntp_link": [
+        156,
+        74,
+        18
+      ],
+      "ntp_header": [
+        122,
+        91,
+        24
+      ]
+    }
+  }
+}
