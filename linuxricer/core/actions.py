@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Union
 
-from . import dsettings, fsutil, paths, runner
+from . import appsettings, dsettings, fsutil, paths, runner
 
 Content = Union[str, bytes, Callable[[Union[str, None]], Union[str, None]]]
 _DISK = object()
@@ -67,6 +67,13 @@ class Xfconf:
 
 
 @dataclass
+class AppSetting:
+    """Keys in a program's own store, see core/appsettings.py. No copy is made of the store: undo sets the old values."""
+    app: str
+    values: dict[str, object]
+
+
+@dataclass
 class Command:
     """A program to run after everything else. Undo must be able to deal with
     it, so it is one of three kinds: a reload that is simply run again
@@ -91,7 +98,7 @@ class SystemFile:
     label: str = ""
 
 
-Action = Union[FileWrite, GSet, DconfWrite, Xfconf, Command, SystemFile]
+Action = Union[FileWrite, GSet, DconfWrite, Xfconf, AppSetting, Command, SystemFile]
 
 
 @dataclass
@@ -160,6 +167,16 @@ def xfconf_get(channel: str, prop: str) -> list[str] | None:
     return [out]
 
 
+def xfconf_same(a: list[str] | None, b: list[str] | None) -> bool:
+    """xfconf-query writes every number with six decimals: 0.0706 comes back as 0.070600."""
+    def one(x: str, y: str) -> bool:
+        try:
+            return x == y or abs(float(x) - float(y)) < 1e-6
+        except ValueError:
+            return False
+    return a == b if a is None or b is None else len(a) == len(b) and all(map(one, a, b))
+
+
 def xfconf_set_argv(channel: str, prop: str, values: list[tuple[str, str]], force_array: bool) -> list[str]:
     argv = ["xfconf-query", "-c", channel, "-p", prop, "-n"]
     if force_array or len(values) > 1:
@@ -182,6 +199,8 @@ def describe(a: Action) -> str:
         return f"dconf {a.key}"
     if isinstance(a, Xfconf):
         return f"xfconf {a.channel} {a.prop}"
+    if isinstance(a, AppSetting):
+        return f"{appsettings.NAMES[a.app]} settings"
     if isinstance(a, Command):
         return a.label or " ".join(a.argv)
     if isinstance(a, SystemFile):
@@ -218,6 +237,8 @@ def preview(plans: list[Plan]) -> list[PreviewItem]:
                     old = xfconf_get(a.channel, a.prop)
                     items.append(PreviewItem("setting", describe(a), None if old is None else ", ".join(old),
                                              ", ".join(v for _t, v in a.values)))
+                elif isinstance(a, AppSetting):
+                    items.append(PreviewItem("setting", describe(a), appsettings.words(appsettings.read(a.app, a.values)), appsettings.words(a.values)))
                 elif isinstance(a, Command):
                     note = f" (undo leaves {a.keeps})" if a.keeps else ""
                     items.append(PreviewItem("command", " ".join(a.argv), None, a.label + note))
@@ -244,6 +265,8 @@ def owned(a: Action) -> tuple | None:
         return ("dconf", a.key)
     if isinstance(a, Xfconf):
         return ("xfconf", a.channel, a.prop)
+    if isinstance(a, AppSetting):
+        return ("app", a.app)
     if isinstance(a, SystemFile):
         return ("system", a.path)
     if isinstance(a, FileWrite) and (a.part or not callable(a.content)):
@@ -252,7 +275,7 @@ def owned(a: Action) -> tuple | None:
 
 
 def _wants(a: Action) -> object:
-    return a.values if isinstance(a, Xfconf) else a.value if isinstance(a, (GSet, DconfWrite)) else a.content
+    return a.values if isinstance(a, (Xfconf, AppSetting)) else a.value if isinstance(a, (GSet, DconfWrite)) else a.content
 
 
 def conflicts(acts: list[Action]) -> list[tuple[Action, Action]]:
@@ -283,4 +306,6 @@ def is_met(a: Action) -> bool:
         return dsettings.same(dconf_read(a.key), a.value)
     if isinstance(a, Xfconf):
         return xfconf_get(a.channel, a.prop) == [v for _t, v in a.values]
+    if isinstance(a, AppSetting):
+        return appsettings.read(a.app, a.values) == a.values
     return True  # commands and system files have no state to compare

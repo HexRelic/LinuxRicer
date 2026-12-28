@@ -115,7 +115,7 @@ def main() -> int:
     out.append("")
 
     out += ["## Official colour-scheme ports", "",
-            "Data files copied from each upstream (commits in each `SOURCES.md`), licence texts in "
+            "Data files copied from each upstream (commits in each `SOURCES.md`); the Starfield and CyberNetrunner ones are LinuxRicer's own. Licence texts in "
             "`linuxricer/data/ports/<family>/licenses/`.", "",
             "| Family | App | Upstream | Licence |", "|---|---|---|---|"]
     for src in sorted((DATA / "ports").glob("*/SOURCES.md")):
@@ -153,7 +153,7 @@ def main() -> int:
             "LinuxRicer writes colour, font and layout settings for programs made by other people, for example the "
             "[kitty](https://sw.kovidgoyal.net/kitty/) terminal by Kovid Goyal (GPL-3.0), tmux, Alacritty, WezTerm, "
             "Ghostty, Foot, Konsole, Tilix, Vim, Neovim, VS Code, Zed, Obsidian, Joplin, Firefox, Rofi, Waybar, "
-            "Hyprland, Sway, i3, Polybar, Dunst, Mako, btop, Yazi, Starship, Oh My Zsh, Oh My Posh, Fish, Claude, OpenCode, "
+            "Hyprland, Sway, i3, Polybar, Dunst, Mako, btop, Yazi, Starship, Oh My Zsh, Oh My Posh, Fish, Claude, ChatGPT, OpenCode, "
             "Hermes, GNOME, KDE Plasma, Xfce and COSMIC. It ships none of their code, and you install them yourself. Their names "
             "belong to their authors and are used only to say what LinuxRicer works with "
             "(see [TRADEMARKS.md](TRADEMARKS.md)).", ""]

@@ -140,6 +140,8 @@ class TestPickedInPrograms(unittest.TestCase):
                 self.assertIn("--joplin-text-selection-color: var(--sf-navy);", css)
                 self.assertRegex(css, r"::selection \{\n  background-color: var\(--sf-navy\)")
                 self.assertGreaterEqual(C.contrast(re.search(r"--sf-navy: (#\w{6})", css)[1], p.bg), 2 if p.dark else 1.55)
+                for over in (r"\.cm-content", r"\.cm-activeLine"):  # they lie over what the editor paints as selected
+                    self.assertRegex(css, r"(?m)^" + over + r" \{\n  background-color: transparent !important;")
         for name in ("Catppuccin Mocha", "Catppuccin Latte"):
             css = next(t for f, t in files(name, "mdpad").items() if f.endswith(".css"))
             self.assertIn(f"--selection-background: {by_name(name).roles()['sel_tint']};", css)

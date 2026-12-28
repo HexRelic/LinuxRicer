@@ -1,4 +1,4 @@
-"""AI assistants, in the terminal and on the desktop: Claude Code, Claude Desktop, OpenCode, Hermes.
+"""AI assistants, in the terminal and on the desktop: Claude Code, Claude Desktop, ChatGPT, OpenCode, Hermes.
 
 All of them get their colours the way their makers document it. Their settings files can hold keys to
 online services, so an edit here changes one line and is checked afterwards, and nothing else is read.
@@ -11,8 +11,8 @@ import re
 from typing import Any
 
 from ..core import color as C
-from ..core import fsutil, runner
-from ..core.actions import Command, FileWrite, Plan
+from ..core import appsettings, fsutil, runner
+from ..core.actions import AppSetting, Command, FileWrite, Plan
 from ..core.paths import CONFIG, HOME
 from .base import Context, Module, Option
 
@@ -26,10 +26,7 @@ def set_key(text: str | None, key: str, value: Any) -> str | None:
     try:
         want = {**(_object(text) if text and text.strip() else {}), key: value}
         new = fsutil.jsonc_set_top(text, key, value)
-        if _same(new, want):
-            return new
-        # the key is a list or an object now, or a nested one has the same name: written again as a whole, if no comment gets lost
-        return json.dumps(want, indent=2, ensure_ascii=False) + "\n" if fsutil.strip_jsonc(text or "") == text else None
+        return new if _same(new, want) else None
     except ValueError:
         return None
 
@@ -219,6 +216,43 @@ def _other_looks() -> list[str]:
     return out
 
 
+# ----------------------------------------------------------------- chatgpt
+CODE_THEMES = {"ayu": "dark", "catppuccin": "dark light", "dracula": "dark", "everforest": "dark light", "github": "dark light", "gruvbox": "dark light",
+               "material": "dark", "matrix": "dark", "monokai": "dark", "night-owl": "dark", "nord": "dark", "one": "dark light", "rose-pine": "dark light",
+               "solarized": "dark light", "tokyo-night": "dark"}  # those of its themes for code that are named after a palette
+
+
+def _chatgpt(ctx: Context) -> dict[str, Any]:
+    """What Settings, Appearance of the app writes itself: a theme is a page, an ink, an accent and a few more, and the app mixes the rest."""
+    c, bg = ctx.c, C.norm(ctx.c["bg"])
+    mode, words = "dark" if ctx.dark else "light", re.sub(r"[^a-z]+", " ", ctx.p.name.lower().replace("\u00e9", "e")).strip() + " "
+    code = next((k for k, modes in CODE_THEMES.items() if mode in modes.split() and words.startswith(k.replace("-", " ") + " ")), "codex")
+
+    def seen(name: str, least: float = 4.5) -> str:
+        return C.norm(C.ensure_contrast(c[name], bg, least))
+    theme = {"accent": seen("accent", 3), "contrast": 60 if ctx.dark else 45,  # its own numbers: with more it switches to high contrast
+             "ink": seen("fg", 7), "opaqueWindows": True, "surface": bg, "fonts": {"code": ctx.fonts["mono"], "ui": ctx.fonts["ui"]},
+             "semanticColors": {"diffAdded": seen("green"), "diffRemoved": seen("red"), "skill": seen("accent2")}}
+    big = mode.capitalize()
+    return {"appearanceTheme": mode, f"appearance{big}CodeThemeId": code, f"appearance{big}ChromeTheme": theme}
+
+
+class ChatGPT(Module):
+    id = "chatgpt"
+    name = "ChatGPT"
+    category = "ai"
+    icon = "lr-chat-symbolic"
+    description = "Your colours and fonts for the ChatGPT app, Codex included, as its own Appearance settings."
+    keywords = "openai codex agent assistant llm desktop"
+    binaries = ["chatgpt"]
+    config_markers = [".config/Codex"]
+    url = "https://chatgpt.com/download"
+    apply_note = "If ChatGPT is open, start it again to see the colours."
+
+    def plan(self, ctx: Context) -> Plan:
+        return Plan("ChatGPT").add(AppSetting("chatgpt", _chatgpt(ctx)))
+
+
 # ---------------------------------------------------------------- opencode
 def _opencode(ctx: Context) -> dict[str, Any]:
     """One file for both: the terminal version reads ``theme`` (https://opencode.ai/docs/themes),
@@ -268,6 +302,18 @@ def _pick_in_cli_json(old: str | None) -> str | None:
     return set_key(old, "theme", {**(now if isinstance(now, dict) else {}), "name": "linuxricer"})
 
 
+def _mode_is_told() -> bool:
+    """Whether programs can ask this desktop for light or dark. GNOME, KDE and Xfce with their portal answer, a bare i3 doesn't."""
+    try:
+        from gi.repository import Gio, GLib
+        got = Gio.bus_get_sync(Gio.BusType.SESSION).call_sync(
+            "org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Settings", "Read",
+            GLib.Variant("(ss)", ("org.freedesktop.appearance", "color-scheme")), None, Gio.DBusCallFlags.NONE, 1000)
+        return got is not None
+    except Exception:  # noqa: BLE001 - no bus, no portal, or one that doesn't know
+        return False
+
+
 class OpenCode(Module):
     id = "opencode"
     name = "OpenCode"
@@ -279,10 +325,14 @@ class OpenCode(Module):
     config_markers = [".config/opencode", ".opencode/bin"]
     url = "https://opencode.ai/docs/themes"
     options = [Option("transparent", "Transparent background", "bool", False, subtitle="In the terminal: let its background show through")]
-    apply_note = ("OpenCode Desktop (2.6.7 or later): choose LinuxRicer once in Settings, Appearance. From then on it has the colours of your rice each time it starts.")
+    apply_note = "Start OpenCode again to see the colours. The first time, OpenCode Desktop has to be closed while you apply: it locks its settings while it is open."
 
     def plan(self, ctx: Context) -> Plan:
         plan = Plan("OpenCode").add(FileWrite(OPENCODE / "themes/linuxricer.json", json.dumps(_opencode(ctx), indent=2) + "\n"))
+        if appsettings.exists("opencode"):  # OpenCode Desktop, which keeps its choice in a database
+            # it shows the light half of a theme unless the desktop says "dark", so where nobody does, its own setting has to
+            mode = {} if _mode_is_told() else {"appearance": "dark" if ctx.dark else "light"}
+            plan.add(AppSetting("opencode", {"theme": "linuxricer", **mode}))
         if (OPENCODE / "cli.json").exists():
             return plan.add(FileWrite(OPENCODE / "cli.json", _pick_in_cli_json, part="theme"))
         # version 1, or a version 2 that has not run yet: it makes cli.json from this file, but only while there is no cli.json
@@ -346,4 +396,4 @@ class Hermes(Module):
         return plan
 
 
-MODULES = [ClaudeCode, ClaudeDesktop, OpenCode, Hermes]
+MODULES = [ClaudeCode, ClaudeDesktop, ChatGPT, OpenCode, Hermes]

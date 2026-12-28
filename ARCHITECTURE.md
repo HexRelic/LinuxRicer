@@ -54,7 +54,7 @@ flowchart TB
       drift["drift.py<br/>what was applied,<br/>what changed since"]
       snap["snapshot.py, daynight.py,<br/>targets.py, look.py"]
     end
-    mods["modules/<br/>86 targets: plan(), check()"]
+    mods["modules/<br/>87 targets: plan(), check()"]
     subgraph core["core/"]
       state["state.py: the Rice<br/>store.py: files that repair themselves"]
       acts["actions.py: Plan and actions"]
@@ -147,6 +147,7 @@ The actions:
 | `GSet(schema, key, value)` | gsettings, including extension schemas through `GSETTINGS_SCHEMA_DIR` |
 | `DconfWrite(key, value)` | a dconf path (terminal profiles, Plank, Ptyxis) |
 | `Xfconf(channel, prop, values)` | xfconf, typed values and arrays |
+| `AppSetting(app, values)` | single settings of ChatGPT and OpenCode Desktop, which keep them next to keys and conversations (`core/appsettings.py`). A backup holds the old values, never a copy of the store, and undo sets only those |
 | `Command(argv)` | argv only, run after everything else, optionally only when given files changed. A reload that undo runs again, a change with an `undo` command, or something undo leaves in place (`keeps`, shown in the review). A test checks that every command is one of the three |
 | `SystemFile(path, bytes)` | a file outside `$HOME`, installed through `core/privileged.py`, only when system changes are enabled |
 
@@ -311,8 +312,10 @@ Rice packs (`core/pack.py`) are zips with fixed member names. The wallpaper must
 | `modules/drawn/plates.py` | the frames of GNOME's bar, dock and menus: SVG pictures whose corners stay and whose sides stretch (`border-image`), the only way past one plain outline there |
 | `modules/drawn/lines.py` | prompts as lists of pieces, written down once and turned into zsh, bash, Starship and Oh My Posh. The tmux bars are pieces with shaped ends, and the preview draws the same pieces |
 | `Letters` in `modules/drawn/look.py` | what a look draws with in programs that only have letters (TUIOS, Yazi, micro): the line around a pane, the signs of what works, waits or went wrong, a folder. Each is one column wide and none is an emoji. `lines.ends()` adds the shaped ends of its tmux bar |
-| `modules/drawn/icons.py` | folders, places and files as SVG |
-| `modules/drawn/apps.py` | the icons of your apps: each logo printed again the way the look draws. Decoded logos are kept in `~/.cache/linuxricer/logos` |
+| `modules/drawn/icons.py` | folders, places and files as SVG. For Plasma, `for_qt()` turns drawings that are cut out along a line into PNG, because Qt ignores `clip-path`, and writes small icons in KDE's way, or they stay dark on dark |
+| `modules/drawn/emblems.py` | two drawings for each look that are not folders: the menu button and *Show Desktop* of a panel |
+| `modules/panels.py` | Cinnamon's panel and menus, and Marco's window frames: two more folders of the generated theme. Cinnamon's sheet is read where it is installed and recoloured rule by rule, so new versions keep their new classes |
+| `modules/drawn/apps.py` | the icons of your apps: each logo printed again the way the look draws. Decoded logos are kept in `~/.cache/linuxricer/logos`. A launcher that names a picture by its path can't be themed, so `Launcher` gives it a name, `linuxricer-app-…`, and puts the original picture under that name in `~/.local/share/icons/hicolor`: without a drawn rice you see it as before. kitty sets the icon of its window itself, so it gets its own two PNG files, and never in place of yours |
 | `modules/drawn/screens.py`, `borders.py` | launchers and lock screens; Xfwm4 buttons |
 | `core/scenes/` | the wallpapers, one file per scene, with `ink.py` as the pen |
 | `ui/face.py`, `ui/drawn.py` | the same looks for the monitor and the app screens. `face.py` reads the look's own CSS declarations into things GTK's scene graph can draw, and `DrawnKit` puts them in the place of the pieces of `scene.Kit`, so a new look needs no code for the preview. The first five have drawings made by hand (`HandKit`) |
@@ -361,7 +364,7 @@ The window shows the desktop you are making instead of describing it. Everything
 flowchart LR
   rice["Rice"] --> skin["skin.py<br/>colours, fonts, options<br/>through the same Context<br/>the targets use"]
   skin --> scene["scene.py<br/>the desktop: windows,<br/>bar, dock, terminal"]
-  skin --> screens["screens.py<br/>one drawing for each<br/>of the 86 targets"]
+  skin --> screens["screens.py<br/>one drawing for each<br/>of the 87 targets"]
   walls["walls.py<br/>wallpapers, in a worker"] --> stage
   pen["pen.py<br/>rows, columns, text, shadows"] --> scene
   pen --> screens
@@ -377,6 +380,7 @@ flowchart LR
 - **Still parts are pictures.** `pen.Flat` keeps a finished texture of whatever hasn't changed for a moment. With the plain renderer that texture is cut into upright strips of 64 pixels, so that a moving line repaints the strip it is in and not the whole monitor. Only what moves (the caret, the audio bars, the clock) is drawn on top, by one shared timer (`live.HEART`) that stops when nothing is on screen or animations are off.
 - **Handles are measured on something that stands still.** `widgets.slide()` is the only way to drag a handle sideways, used by the line on the monitor and the sun and moon in Settings.
 - **The window wears the rice.** `style.py` mixes all colours of the window from four of the rice and moves text until it can be read. A custom theme gives those four instead.
+- **A wall around the window.** GTK gives every program `~/.config/gtk-4.0/gtk.css`, the file LinuxRicer writes for the others. The first rules in `style.py` say everything it could say about a widget once more, with a higher priority, so none of it reaches this window. `tests/_ui_wall.py` puts the files of several rices on the open window and compares colours and sizes. A widget of a new kind needs a line there.
 - **The panel is a function of where you are** (`panels/build()`): page, open app, review. After a change it is made again, which is cheaper to reason about than keeping widgets in step.
 - **Trying a rice touches nothing.** `app.rice` is what you are working on, `app.now` (from `engine/look.py`) is what the desktop has. The line across the monitor compares the two, and *Apply* is the only way from one to the other.
 
@@ -390,6 +394,8 @@ For tmux, the shell prompt and GTK apps the drawing can be checked against the r
 
 The service can't open network sockets (`RestrictAddressFamilies=AF_UNIX`) and can't gain privileges (`NoNewPrivileges`). Switching the timer on or off is a transaction like any other, schedule included, so undo takes it back.
 
+Two things about services are easy to miss. Only some desktops tell systemd who they are, so `env.join_session()` takes the missing variables from your other programs; if no desktop is running, nothing is switched. And systemd ends whatever a finished service has started, unless `KillMode=process` says otherwise: Conky or the snow would disappear at sunset.
+
 ## Tests
 
 Every test process gets a throw-away HOME, GSettings in memory and no session bus (`tests/_isolated.py`).
@@ -398,20 +404,32 @@ Every test process gets a throw-away HOME, GSettings in memory and no session bu
 - `test_engine.py`: an apply interrupted at every step, damaged state files and backups, a full disk, two processes at once, another program that changes things back, cancelled passwords, a failing `update-grub`, edited manifests. It also holds the rules above: the import direction, and an undo for every command.
 - `test_desktop.py`: one owner for each thing, the refresh steps (what is sent to which program, and what happens if it doesn't come back), app icons, frames, tmux bars in a real tmux, a shell that follows the next rice, the GTK 3 theme in each of its styles, and a preview that isn't fooled by the rice applied before.
 - `test_drawn.py`: all 54 drawn rices. Real GTK 3 and GTK 4 read every sheet and may not complain, zsh and bash expand every prompt, words have to be readable on every part, the preview has to understand every declaration, and your own icon theme has to come back.
+- `test_programs.py`: programs that are open, or read their files in a new way: Obsidian, the Xfce panel, Hyprland's two languages, hyprpaper, Polybar, Ptyxis. The panel and Obsidian are pretend ones, so a failure can be played at every moment.
 - `test_picking.py`: whatever you select has to be seen. Every palette in every target that names a colour for selected text, and the rectangle of the file manager drawn by the real GTK 3 in every rice.
 - `test_steady.py`: no state of a widget may change its size, in every style and drawn look. It reads all sheets, and measures GTK 3 widgets.
-- `test_ui.py`: starts the real window on Xvfb. One test goes from the first start to an undo: tries a rice, applies, lets "another program" interfere, repairs, reviews and undoes. Another opens every page, panel, app, question and dialog, and compares the controls it finds there with a list, so no control gets lost. A third gets the fonts of a rice from a pretend GitHub. A fourth drags the handles with a real pointer (XTest) and checks that they stay under it. The last one scrolls the row of rices with a real wheel while fonts arrive and apps are found, and checks that nothing else moves it.
+- `test_ui.py`: starts the real window on Xvfb. One test goes from the first start to an undo: tries a rice, applies, lets "another program" interfere, repairs, reviews and undoes. Another puts the GTK files of several rices on the window, which must not change it. Another opens every page, panel, app, question and dialog, and compares the controls it finds there with a list, so no control gets lost. A third gets the fonts of a rice from a pretend GitHub. A fourth drags the handles with a real pointer (XTest) and checks that they stay under it. The last one scrolls the row of rices with a real wheel while fonts arrive and apps are found, and checks that nothing else moves it.
 
 ## Things that are easy to get wrong
 
 - **Windows that moved when they lost the focus.** `toolbar, toolbar:backdrop { padding: 2px }` in one layer and `.thunar toolbar { padding: 6px }` in another: the second one wins, except in the background, where the first is more specific. Nobody wrote that, and with three styles and 26 looks nobody can see it coming. So the finished sheets for GTK 3 and 4 go through `core/steady.py`, which takes sizes only from rules about a widget at rest. `test_steady.py` asks the real GTK 3 about 53 widgets in ten states.
 - **A forced theme breaks newer apps.** `GTK_THEME` looks like the way to theme Flatpak apps, but libadwaita then loads none of its own style sheet, and spacing and shapes are gone. The desktop tells apps in the box the names of your themes anyway. They only have to be able to read them, so `core/flatpak.py` lets them in, read-only, and takes a forced theme back.
 - **Window buttons that stay behind.** Obsidian draws its three window buttons on their own, in the middle of its default tab bar, and no theme moves them. 42 of the 73 bundled themes moved the tab bar: a gap above the notes, a few pixels of padding, a bar of another height. Their icons sat up to 20 pixels off the line, and in one theme the title bar covered the tabs. Every sheet was measured in the real Obsidian, and `tools/level_obsidian_bars.py` writes the same section into each theme that needs it, with two numbers: how far below the edge its sidebars and its notes begin. A theme that isn't measured yet fails a test.
+- **A theme Obsidian doesn't see.** Obsidian lists a theme only if its folder has the name in `manifest.json`, and it reads the list again only when it hears of a style sheet that came or went. Of a new folder it hears first, and then begins to watch it. If it is busy at that moment, the files are already there, nobody tells it, and you get the default look. So after every apply `refresh.py obsidian` lets an empty file, `.obsidian/themes-linuxricer.css`, come and go: that is enough for Obsidian to read the list again.
+- **A setting under a name nobody reads.** dconf takes any key. A program that calls it something else never says so, it just keeps its own look. `test_every_setting_is_one_the_program_knows` asks the schemas of the programs that are installed where the tests run.
+- **A wallpaper behind a solid desktop.** Cinnamon's desktop icons are a window of Nemo with a notebook inside, so a theme that gives notebooks a ground covers the wallpaper. `FOR_CINNAMON` in `modules/gtk.py` comes last in every style and keeps that window clear.
+- **Ubuntu's `!important`.** Ubuntu's shell theme says it for the top bar, the row under the pointer and more, so the shell sheet has to say it too.
+- **A Plasma that keeps the old icons.** Plasma reads new icons and fonts when it gets the signals its own settings send. `refresh.plasma()` sends the same ones.
+- **An Xfce panel that doesn't come back.** `xfce4-panel -r` tells the old panel to start the new one as it ends. If the old one still has its name on the bus by then, the new one finds "a running instance" and ends too. `refresh.Panel` asks the old one to quit, waits until its process and its name are gone, starts the new one with the environment of the old one, and looks whether it stays.
+- **Thunar's side panel.** It is one `GtkTreeView` with the class `.sidebar`. Its rows are painted, so rules for `row` never reach them, and themes name the panel (`.thunar .sidebar`), which wins from a plain `.sidebar`. `drawn/css.py` has selectors for both. Rows have a ground of their own and no `transition`.
+- **Signs from the wrong font.** Inter and Adwaita Sans have small numbers in the private places where Nerd Fonts keep the slanted ends of a bar. A terminal that leaves the choice to the system took those. `terminals.signs()` puts the Nerd Fonts last in every list, which is still before all fonts nobody asked for.
+- **Two style sheets with the same priority.** `~/.config/gtk-3.0/gtk.css` wins from the sheet Wofi loads itself, however exact Wofi's selectors are. What is meant for chosen things leaves out `#entry`.
+- **Hyprland has two languages.** Since 0.55 a `hyprland.lua` hides `hyprland.conf`, and since 0.57 only the Lua file is read. `desktop.hypr_main()` picks the file this Hyprland reads, and never puts a new Lua file in front of settings of yours. The look is written once, in the old way, and `wayland.hypr_lua()` translates it. A new file begins as a copy of the one Hyprland ships, or there would be no shortcuts.
 - **No graphics card.** In a virtual machine GTK runs Vulkan or OpenGL on the processor. Blurred shadows and a wallpaper scaled in every frame cost most of the time there, so shadows are a few soft layers and the wallpaper is kept at the size of the monitor. If there is no render device at all, the app asks GTK for its plain renderer, which is half again as fast in that case (`_without_gpu()` in `__main__.py`).
 
 - **Handles that ran away from the pointer.** `Gtk.GestureDrag` measures on the widget it belongs to. When that widget is the handle being moved, every step changes the thing it is measured against: the line on the monitor jumps back and forth and ends about half way. `widgets.slide()` converts the pointer to a widget that doesn't move.
 - **A small change repainted everything.** GTK compares the children of a frame with those of the last one, in order. One child more on the left of the line, and nothing after it matches any more. So `Flat.beside()` gives every strip a place of its own, whichever of the two desktops it shows. The part painted for each step went from about 375,000 to 84,000 pixels in a window of 1900 by 1060.
-- **Settings files with keys in them.** The settings of AI assistants can hold keys to online services. `set_key()` in `modules/ai.py` changes one key, reads the result again and compares it with what it should be; if anything else differs or a comment would get lost, the file stays as it was. Hermes writes its own `config.yaml` while it runs, so LinuxRicer uses `hermes skin use` there and never makes a copy of that file.
+- **Settings files with keys in them.** The settings of AI assistants can hold keys to online services. `set_key()` in `modules/ai.py` changes one key, reads the result again and compares it with what it should be; if anything else differs, the file stays as it was. ChatGPT's `config.toml` is edited in the same way, without a copy in the backups. Hermes writes its own `config.yaml` while it runs, so LinuxRicer uses `hermes skin use` there and never makes a copy of that file.
+- **OpenCode Desktop keeps its choice in a database**, and locks it for as long as it is open. So the theme can only be chosen while OpenCode is closed; if it is open, LinuxRicer says so. After that first time only the theme file changes. ChatGPT reads its colours when it starts, and a contrast above its own default would switch its high contrast mode on, so LinuxRicer uses exactly that default.
 - **Claude Desktop drops a palette without a word** if some text on it can't be read. The greys are therefore built from the lightness of the page, pages of middling lightness are moved towards black or white, and every role is checked against the surface it is used on. A test does that for every bundled rice.
 - **Later lines win.** kitty, tmux, Vim and Alacritty let a later line or import override ours, and other tools append their own blocks. Blocks for those files are always moved to the end, and Alacritty's import is kept last in its `import` list.
 - **A pattern with `\s` crosses lines.** Replacing one setting with a regular expression like `^\s*theme ...\s*$` also swallows the empty lines around it. Assignments are replaced line by line.

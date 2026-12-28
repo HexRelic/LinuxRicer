@@ -26,7 +26,7 @@ from ..core import desktop as D
 from ..core import refresh, runner
 from ..core.actions import Command, FileWrite, Plan, SystemFile
 from ..core.palette import Palette
-from ..core.paths import DATA, HOME
+from ..core.paths import CONFIG, DATA, HOME
 from ..core.state import DRAWN, Rice
 from .base import Context, Detection, Module, Option
 from .drawn import CHOICES, by_look
@@ -35,6 +35,7 @@ from .drawn import apps as drawn_apps, icons as drawn_icons
 ICON_THEME = "LinuxRicer-Icons"
 DRAWN_THEMES = {k: f"LinuxRicer-{k.capitalize()}" for k in DRAWN}
 CURSOR_THEME = "LinuxRicer-Cursors"
+HICOLOR = DATA / "icons/hicolor"  # where every icon theme looks last
 
 
 # ------------------------------------------------------------------ icons
@@ -113,7 +114,7 @@ def icon_index(base_name: str, base_dir: Path, dirs: list[str]) -> str:
         pass
     inherits = [base_name] + [x for x in cp.get("Icon Theme", "Inherits", fallback="hicolor").split(",") if x]
     lines = ["[Icon Theme]", f"Name={ICON_THEME}", f"Comment={base_name} with folders in your accent (LinuxRicer)",
-             "Inherits=" + ",".join(dict.fromkeys(inherits + ["hicolor"])), "Directories=" + ",".join(dirs), ""]
+             "Inherits=" + ",".join(dict.fromkeys(inherits + ["hicolor"])), "FollowsColorScheme=true", "Directories=" + ",".join(dirs), ""]
     for d in dirs:
         lines.append(f"[{d}]")
         if cp.has_section(d):
@@ -138,13 +139,13 @@ class DrawnIcons(Module):
     options = [Option("look", "Drawn as", "choice", by_look("none"), choices=[("none", "My icon theme"), *CHOICES],
                       subtitle="Follows the character of the rice"),
                Option("apps", "App icons too", "bool", True, subtitle="Off keeps the app icons of your icon theme")]
-    apply_note = "An app you install later gets its icon the next time you apply."
+    apply_note = "An app you install later gets its icon the next time you apply. Kitty shows its new one after you close all its windows."
 
     def detect(self, env) -> Detection:
         return _made_here()
 
     def plan(self, ctx: Context) -> Plan:
-        plan, look = Plan("Icons of the rice"), ctx.o["look"]
+        plan, look, names = Plan("Icons of the rice"), ctx.o["look"], []
         now = D.current(ctx.env).get("icon_theme") or ""
         base = yours(ctx.rice.desktop.get("icon_theme") or "") or yours(now)
         r2 = Rice()
@@ -152,10 +153,22 @@ class DrawnIcons(Module):
         if look in DRAWN:
             name = DRAWN_THEMES[look]
             out = DATA / "icons" / name
-            files = drawn_icons.files(look, ctx.p) | (drawn_apps.files(look, ctx.p, base) if ctx.o["apps"] else {})
+            own = drawn_apps.with_pictures() if ctx.o["apps"] else []
+            files = drawn_icons.files(look, ctx.p) | (drawn_apps.files(look, ctx.p, base, pictures=own) if ctx.o["apps"] else {})
+            for a in own:
+                was = drawn_apps.original(a) if f"apps/{a.name}.png" in files else None
+                if was is not None:
+                    names.append(HICOLOR / was[0])
+                    plan.add(FileWrite(names[-1], was[1]), FileWrite(a.file, drawn_apps.renamed(a.name), "icon by name"))
+            if ctx.env.is_de("kde", "lxqt") or D.qt_tools() or D.kde_programs():
+                files = drawn_icons.for_qt(files)
             files["index.theme"] = drawn_icons.index(name, ",".join(dict.fromkeys(x for x in (base, "Adwaita", "hicolor") if x)), ctx.o["apps"])
             for rel, data in files.items():
                 plan.add(FileWrite(out / rel, data))
+            if names and ctx.reload and (HICOLOR / "icon-theme.cache").is_file():  # else its old list of icons counts
+                tool = next((t for t in ("gtk-update-icon-cache", "gtk4-update-icon-cache") if runner.which(t)), None)
+                if tool:
+                    plan.add(Command([tool, "-q", "-f", "-t", str(HICOLOR)], "Add the icons to your list of icons", optional=True, only_if_changed=tuple(names)))
             r2.desktop = dict(ctx.rice.desktop, icon_theme=name)
             plan.add(*D.appearance_actions(ctx.env, r2, {"icons"}))
             if ctx.reload:
@@ -163,6 +176,10 @@ class DrawnIcons(Module):
         elif now in DRAWN_THEMES.values() and base:  # the rice before this one was a drawn one
             r2.desktop = dict(ctx.rice.desktop, icon_theme=base)
             plan.add(*D.appearance_actions(ctx.env, r2, {"icons"}))
+        home = CONFIG / "kitty"
+        if home.is_dir() or runner.which("kitty"):
+            drawn = files.get("apps/kitty.png") if look in DRAWN else None
+            plan.add(*(FileWrite(home / n, data) for n, data in drawn_apps.kitty_window(home, drawn, base).items()))
         return plan
 
 
@@ -465,7 +482,7 @@ class CursorTheme(Module):
         return _made_here()
 
     def plan(self, ctx: Context) -> Plan:
-        root = DATA / "icons" / CURSOR_THEME
+        root = (HOME / ".icons" if ctx.env.is_de("kde") else DATA / "icons") / CURSOR_THEME  # Plasma doesn't look in the other one
         plan = Plan("Cursor theme")
         for name, data in cursor_files(ctx.c, dark_cursor=ctx.o["style"] == "dark").items():
             plan.add(FileWrite(root / "cursors" / name, data))

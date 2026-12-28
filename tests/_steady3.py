@@ -69,5 +69,6 @@ for theme in sorted(p.name for p in (Path(os.environ["XDG_DATA_HOME"]) / "themes
     out[theme] = {}
     for w in WIDGETS:
         rest = room(path(w), S.NORMAL)
-        out[theme].update({f"{w} [{name}]": f"{rest} -> {then}" for name, state in STATES.items() if (then := room(path(w), state)) != rest})
+        out[theme].update({f"{w} [{name}]": f"{rest} -> {then}" for name, state in STATES.items()
+                           if (then := room(path(w), state)) != rest and not (state & S.SELECTED and w.endswith("treeview.view"))})  # painted: see steady._PAINTED
 print(json.dumps(out))

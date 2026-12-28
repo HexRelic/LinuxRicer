@@ -52,7 +52,7 @@ The other themes in `linuxricer/data/obsidian-themes/` were made for LinuxRicer 
 
 ## Official colour-scheme ports
 
-Data files copied from each upstream (commits in each `SOURCES.md`), licence texts in `linuxricer/data/ports/<family>/licenses/`.
+Data files copied from each upstream (commits in each `SOURCES.md`); the Starfield and CyberNetrunner ones are LinuxRicer's own. Licence texts in `linuxricer/data/ports/<family>/licenses/`.
 
 | Family | App | Upstream | Licence |
 |---|---|---|---|
@@ -68,7 +68,7 @@ Data files copied from each upstream (commits in each `SOURCES.md`), licence tex
 | catppuccin | konsole | https://github.com/catppuccin/konsole | MIT |
 | catppuccin | tilix | https://github.com/catppuccin/tilix | MIT |
 | catppuccin | mdpad | mdpad's own Catppuccin Macchiato stylesheet | MIT |
-| cybernetrunner | kitty, tmux, oh-my-zsh, rofi, conky, mousepad, xfce4-terminal, picom, obsidian, wallpapers | CyberNetrunner XFCE theme v3.2.0 (same author as LinuxRicer) | MIT |
+| cybernetrunner | kitty, tmux, oh-my-zsh, rofi, conky, mousepad, xfce4-terminal, picom, obsidian, wallpapers | CyberNetrunner XFCE theme v3.2.0 (same author as LinuxRicer; its look is inspired by [CyberArch-Shell](https://github.com/ARCANGEL0/CyberArch-Shell) by ARCANGEL0) | MIT |
 | dracula | vim / neovim | https://github.com/dracula/vim | MIT |
 | dracula | kitty | https://github.com/dracula/kitty | MIT |
 | dracula | alacritty | https://github.com/dracula/alacritty | MIT |
@@ -163,7 +163,7 @@ Layouts that LinuxRicer draws from your palette in the style of someone else's d
 
 ## Programs it themes
 
-LinuxRicer writes colour, font and layout settings for programs made by other people, for example the [kitty](https://sw.kovidgoyal.net/kitty/) terminal by Kovid Goyal (GPL-3.0), tmux, Alacritty, WezTerm, Ghostty, Foot, Konsole, Tilix, Vim, Neovim, VS Code, Zed, Obsidian, Joplin, Firefox, Rofi, Waybar, Hyprland, Sway, i3, Polybar, Dunst, Mako, btop, Yazi, Starship, Oh My Zsh, Oh My Posh, Fish, Claude, OpenCode, Hermes, GNOME, KDE Plasma, Xfce and COSMIC. It ships none of their code, and you install them yourself. Their names belong to their authors and are used only to say what LinuxRicer works with (see [TRADEMARKS.md](TRADEMARKS.md)).
+LinuxRicer writes colour, font and layout settings for programs made by other people, for example the [kitty](https://sw.kovidgoyal.net/kitty/) terminal by Kovid Goyal (GPL-3.0), tmux, Alacritty, WezTerm, Ghostty, Foot, Konsole, Tilix, Vim, Neovim, VS Code, Zed, Obsidian, Joplin, Firefox, Rofi, Waybar, Hyprland, Sway, i3, Polybar, Dunst, Mako, btop, Yazi, Starship, Oh My Zsh, Oh My Posh, Fish, Claude, ChatGPT, OpenCode, Hermes, GNOME, KDE Plasma, Xfce and COSMIC. It ships none of their code, and you install them yourself. Their names belong to their authors and are used only to say what LinuxRicer works with (see [TRADEMARKS.md](TRADEMARKS.md)).
 
 ## Downloaded on request
 

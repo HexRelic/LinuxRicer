@@ -23,7 +23,7 @@ CATEGORIES = [
     Category("shell", "Shell & Prompt", "lr-prompt-symbolic", "Zsh, Bash, Fish and prompt engines"),
     Category("cli", "Terminal Apps", "lr-split-symbolic", "tmux, fetch tools, monitors and file managers"),
     Category("editors", "Editors & Notes", "lr-code-symbolic", "Vim, Neovim, VS Code, Obsidian and more"),
-    Category("ai", "AI Assistants", "lr-sparkle-symbolic", "Claude, OpenCode and Hermes, in the terminal and on the desktop"),
+    Category("ai", "AI Assistants", "lr-sparkle-symbolic", "Claude, ChatGPT, OpenCode and Hermes, in the terminal and on the desktop"),
     Category("apps", "Browsers & Apps", "lr-browser-symbolic", "Firefox, Chromium, Discord, Spotify, Qt"),
 ]
 

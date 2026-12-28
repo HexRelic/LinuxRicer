@@ -12,16 +12,14 @@
 @define-color insensitive_fg_color @gf_text_faint;
 
 * {
-  -GtkWidget-link-color: @gf_cyan;
-  -GtkWidget-visited-link-color: @gf_purple;
-  -GtkWidget-focus-padding: 0;
-  -GtkWidget-focus-line-width: 0;
   outline-color: alpha(@gf_lime, .70);
   outline-style: solid;
   outline-offset: 2px;
   outline-width: 2px;
   color: @gf_text;
 }
+*:link, button:link, button.link { color: @gf_cyan; }
+*:visited, button:visited { color: @gf_purple; }
 
 window, .background, dialog, messagedialog {
   background-color: @gf_void;

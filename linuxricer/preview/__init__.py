@@ -26,7 +26,7 @@ def render(kind: str, rice: dict, out: Path, extra: str = "", timeout: float = 4
         src = fh.name
     env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parent.parent.parent))
     try:
-        res = subprocess.run([sys.executable, "-m", f"linuxricer.preview.{kind}", str(out), src, extra],
+        res = subprocess.run([sys.executable, "-P", "-m", f"linuxricer.preview.{kind}", str(out), src, extra],
                              env=env, capture_output=True, text=True, timeout=timeout)
         return res.returncode == 0 and out.is_file()
     except (OSError, subprocess.TimeoutExpired):

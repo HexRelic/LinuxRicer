@@ -76,6 +76,16 @@ def icon(look: str, what: str, p: Palette) -> Gdk.Texture | None:
     return _texture(look, what, _key(p))
 
 
+@lru_cache(maxsize=64)
+def _emblem(look: str, what: str, colours: tuple[str, ...]) -> Gdk.Texture | None:
+    return _load(icons.emblem(look, what, _palette(colours)))
+
+
+def emblem(look: str, what: str, p: Palette) -> Gdk.Texture | None:
+    """The picture on the menu button of a panel (menu) and on Show Desktop (show)."""
+    return _emblem(look, what, _key(p))
+
+
 class Pictures(NamedTuple):
     """What a look paints for real programs, ready to be shown."""
     window: Nine | None

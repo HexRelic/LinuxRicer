@@ -27,7 +27,7 @@ NAMES = {
     "trash": ("user-trash",), "trash-full": ("user-trash-full",), "desktop": ("user-desktop",), "documents": ("folder-documents",), "download": ("folder-download",),
     "music": ("folder-music",), "pictures": ("folder-pictures",), "videos": ("folder-videos",), "templates": ("folder-templates",), "public": ("folder-publicshare",),
     "folder": ("folder",), "disk": ("drive-harddisk", "drive-harddisk-system", "drive-harddisk-solidstate"), "usb": ("drive-removable-media", "drive-harddisk-usb"),
-    "eject": ("media-eject",), "plus": ("list-add",),
+    "eject": ("media-eject",), "plus": ("list-add",), "computer": ("computer",),
 }
 # read from right to left, back is where on was
 MIRROR = {"back": "on", "on": "back", "pan-back": "pan-on", "pan-on": "pan-back"}
@@ -141,6 +141,8 @@ def drawing(what: str, h: Hand) -> tuple[list[Line], list[list[Point]], list[Poi
         return [*case, _run(6.8, 7.4, 7.1, 11.4), _run(9.2, 7.4, 8.9, 11.4)], [], []
     if what == "desktop":
         return [_run(1.9, 2.6, 14.1, 2.6, 14.1, 10.8, 1.9, 10.8, closed=True), _run(5.2, 13.9, 10.8, 13.9)], [], []
+    if what == "computer":
+        return [_run(1.9, 2.4, 14.1, 2.4, 14.1, 10.2, 1.9, 10.2, closed=True), _run(8, 10.4, 8, 13.4), _run(4.6, 13.7, 11.4, 13.7)], [], []
     if what == "documents":
         return [page, _run(6, 8, 10.2, 8), _run(6, 11, 10.2, 11)], [], []
     if what == "download":

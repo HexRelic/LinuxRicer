@@ -801,6 +801,20 @@ def claude_desktop(k: Kit) -> Node:
     return k.win(row(side, talk, align="stretch"), op=1)
 
 
+@screen("chatgpt")
+def chatgpt(k: Kit) -> Node:
+    e, page = k.e, k.c("bg")
+    side = C.mix(page, k.c("fg"), 0.05)
+    left = col(row(k.i("edit", "fg", 1.1), _ui(k, "New chat"), gap=e(0.5), pad=e(0.25, 0.6)), row(k.i("search", "mu", 1), _ui(k, "Search", "mu"), gap=e(0.5), pad=e(0.25, 0.6)),
+               row(_ui(k, "Projects", "mu", 0.9), pad=e(0.5, 0.6, 0.1, 0.6)),
+               *(row(_ui(k, n, "fg" if not i else "mu"), pad=e(0.25, 0.6), r=e(0.6), bg=C.mix(page, k.c("fg"), 0.13) if not i else None) for i, n in enumerate(("Bowls", "Recipes"))),
+               w=e(9), gap=e(0.2), pad=e(0.8, 0.5), bg=side)
+    ask = col(_ui(k, "Make the bowl rounder"), row(k.i("plus", "mu", 1), Gap(grow=1), _ui(k, "High", "mu", 0.95), row(k.i("upload", page, 0.9), w=e(1.7), h=e(1.7), r=99, bg=k.c("fg"), just="center"), gap=e(0.7)),
+              gap=e(0.7), pad=e(0.7, 0.8, 0.5, 0.9), r=e(1.2), bg=C.mix(page, k.c("fg"), 0.06), line=(1, C.mix(page, k.c("fg"), 0.14)), align="stretch")
+    main = col(Gap(grow=1), row(_ui(k, "What are we making?", "fg", 1.35), just="center"), ask, row(_diff(k, 0.92), r=e(0.5), clip=True), Gap(grow=1), gap=e(0.8), pad=e(0.9), grow=1, align="stretch")
+    return k.win(row(left, main, align="stretch"), op=1)
+
+
 @screen("opencode")
 def opencode(k: Kit) -> Node:
     e, t = k.e, k.t

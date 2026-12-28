@@ -9,6 +9,7 @@ running it (via pkexec) requires an opt-in in Settings plus a confirmation.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 from . import runner
 from .env import Environment
@@ -17,9 +18,18 @@ PKG_RE = re.compile(r"^[a-z0-9][a-z0-9+._-]{0,100}$")
 FLATPAK_RE = re.compile(r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+){2,}$")
 
 
+@lru_cache(maxsize=None)
+def store(manager: str | None) -> frozenset[str]:
+    """Every package your system's store has, by the list that is on this computer. Empty: there is no such list yet, or it can't
+    be asked quickly. Each release of a distribution has its own: Hyprland is in Ubuntu and not in Debian 13."""
+    ask = {"apt-get": ["apt-cache", "pkgnames"], "pacman": ["pacman", "-Slq"]}.get(manager or "")
+    names = runner.run(ask, timeout=8, quiet=True).out.split() if ask and runner.which(ask[0]) else []
+    return frozenset(names) if len(names) > 5000 else frozenset()  # fewer: only what is installed
+
+
 def install_argv(env: Environment, pkgs: list[str]) -> list[str] | None:
     pkgs = [p for p in pkgs if PKG_RE.match(p)]
-    if not pkgs:
+    if not pkgs or (there := store(env.pkg_manager)) and not there.issuperset(pkgs):
         return None
     pm = env.pkg_manager
     if pm == "apt-get":
@@ -57,7 +67,7 @@ def flatpak_display(app_id: str, scope: str = "user") -> str:
 def run_install(env: Environment, pkgs: list[str]) -> runner.Result:
     argv = install_argv(env, pkgs)
     if argv is None:
-        return runner.Result(False, 1, "", "No supported package manager or invalid package names.")
+        return runner.Result(False, 1, "", "Your system's store doesn't have it.")
     return runner.run(["pkexec", *argv], timeout=1800)
 
 

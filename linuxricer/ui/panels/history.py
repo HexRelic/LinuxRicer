@@ -10,7 +10,7 @@ import gi
 gi.require_version("Gtk", "4.0")
 from gi.repository import Gtk  # noqa: E402
 
-from ...core import history, paths  # noqa: E402
+from ...core import appsettings, history, paths  # noqa: E402
 from ...core.palette import Palette  # noqa: E402
 from ...core.schemes import by_name  # noqa: E402
 from ...core.state import Rice  # noqa: E402
@@ -115,6 +115,9 @@ def _inside(t: history.Transaction) -> Gtk.Widget:
     for f in t.system[:50]:
         line("shield", f["path"], "changed" if f.get("existed") else "made")
     for s in t.settings[:300]:
+        if s.get("kind") == "app":
+            line("sliders", f"{appsettings.NAMES.get(s['app'], s['app'])} settings", appsettings.words(s["old"]) if snap else "changed")
+            continue
         where = (s.get("schema") or s.get("channel") or "dconf").removeprefix("org.gnome.")
         line("sliders", f"{where} {s.get('key') or s.get('prop')}", f"{'' if snap else 'was '}{s.get('old') or '(not set)'}")
     for w in t.warnings[:20]:

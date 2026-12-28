@@ -14,7 +14,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, GLib, Gtk, Pango  # noqa: E402
 
 from .. import APP_NAME  # noqa: E402
 from .. import modules as M  # noqa: E402
@@ -634,7 +634,7 @@ class MainWindow(Adw.ApplicationWindow):
         if shown:
             n = len(found)
             names = ", ".join(d.text for d in found[:3]) + (f" and {n - 3} more" if n > 3 else "")
-            text = Gtk.Label(xalign=0, wrap=True, hexpand=True, use_markup=True,
+            text = Gtk.Label(xalign=0, wrap=True, lines=2, ellipsize=Pango.EllipsizeMode.END, hexpand=True, use_markup=True,  # “Which?” has them all
                              label=f"<b>{'One thing' if n == 1 else f'{n} things'} changed on {'its' if n == 1 else 'their'} own:</b> {GLib.markup_escape_text(names)}")
             self.notice_text = text
             self.notice.set_child(W.hbox(W.icon("info"), text, W.button("Which?", self.which), W.button("Put back", self.app.repair, "", "go"),

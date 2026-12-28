@@ -16,9 +16,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import actions, dsettings, fsutil, history, paths, privileged, runner
-from .actions import (Action, Command, DconfWrite, FileWrite, GSet, Plan, SystemFile, Xfconf, conflicts, describe,
-                      owned, sha, xfconf_get, xfconf_set_argv)
+from . import actions, appsettings, dsettings, fsutil, history, paths, privileged, runner
+from .actions import (Action, AppSetting, Command, DconfWrite, FileWrite, GSet, Plan, SystemFile, Xfconf, conflicts, describe,
+                      owned, sha, xfconf_get, xfconf_same, xfconf_set_argv)
 from .log import log
 
 SPARE_BYTES = 16 * 1024 * 1024  # never fill the disk to the last byte
@@ -110,6 +110,7 @@ class _Run:
         self.settings("gsettings", self.of(GSet))
         self.settings("dconf", self.of(DconfWrite))
         self.xfconf(self.of(Xfconf))
+        self.apps(self.of(AppSetting))
         self.step("Settings saved")
         for plan in self.plans:
             self.system(plan)
@@ -260,7 +261,7 @@ class _Run:
         todo = []
         for a in acts:
             old = xfconf_get(a.channel, a.prop)
-            if old != [v for _t, v in a.values]:
+            if not xfconf_same(old, [v for _t, v in a.values]):
                 todo.append((a, {"kind": "xfconf", "channel": a.channel, "prop": a.prop, "types": [t for t, _v in a.values],
                                  "old": old, "array": a.force_array or len(a.values) > 1}))
         if not todo:
@@ -278,6 +279,24 @@ class _Run:
                 self.warnings.append(f"xfconf {a.prop}: {res.err.strip()[:200]}")
         self.manifest["settings"] = had + kept
         self.changed += len(kept)
+
+    def apps(self, acts: list[AppSetting]) -> None:
+        for a in acts:
+            self.step(describe(a))
+            had = self.manifest["settings"]
+            try:
+                old = appsettings.read(a.app, a.values)
+                if old == a.values:
+                    continue
+                self.manifest["settings"] = [*had, {"kind": "app", "app": a.app, "old": old}]
+                self.save(history.SETTINGS)
+                appsettings.write(a.app, a.values)
+                self.changed += 1
+            except Exception as e:  # noqa: BLE001
+                log.warning("%s: %s", describe(a), e)
+                self.manifest["settings"] = had
+                self.failed.add(owned(a))
+                self.warnings.append(f"{appsettings.NAMES[a.app]}: {e}")
 
     # ------------------------------------------------------- system files
     def system(self, plan: Plan) -> None:

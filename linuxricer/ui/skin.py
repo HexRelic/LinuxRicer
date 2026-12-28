@@ -141,7 +141,8 @@ def icon_theme(name: str) -> Gtk.IconTheme:
         own = [str(d) for d, _user in themes._icon_dirs()]
         rest = [p for p in Gtk.IconTheme.get_for_display(Gdk.Display.get_default()).get_search_path() if p not in own]
         t.set_search_path(own + rest)
-        t.set_theme_name(name)
+        here = any((Path(p) / name / "index.theme").is_file() for p in own + rest)
+        t.set_theme_name(name if here else "Adwaita")  # GTK 4.18 doesn't look anywhere else for one that is not installed
         _THEMES[name] = t
     return _THEMES[name]
 

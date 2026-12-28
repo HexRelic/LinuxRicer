@@ -1,4 +1,4 @@
-# Starfield: official ports bundled with LinuxRicer
+# Starfield: LinuxRicer's own files for single apps
 
 | App | Upstream | Commit | Licence | Notes |
 |---|---|---|---|---|

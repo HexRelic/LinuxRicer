@@ -4,8 +4,9 @@ Nobody can draw every app there is, so each app's own logo is printed again the
 way the rice draws: as a panel of a comic, a figure with boots, a tile of evening
 sky, a puppet in front of a lamp, or gold on a night of fireworks. The logo stays
 what you know it by, and every app on the computer gets one, also those nobody
-has heard of. Apps whose launcher names a picture file instead of an icon keep it:
-no icon theme can change those.
+has heard of. No icon theme can change an app whose launcher names a picture file
+instead of an icon. Where that launcher is your own (AppImages, most installers that
+need no password), it gets a name for the same picture; one of the system keeps it.
 """
 
 from __future__ import annotations
@@ -14,11 +15,12 @@ import configparser
 import io
 import os
 import re
+import struct
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, NamedTuple
 
 import cairo
 
@@ -61,6 +63,56 @@ def installed() -> list[str]:
             if m and re.fullmatch(r"[\w.+@-]{1,120}", m.group(1)):
                 out.add(re.sub(r"\.(png|svg|xpm)$", "", m.group(1)))
     return sorted(out)
+
+
+class Launcher(NamedTuple):
+    """A launcher in your own folder that names a picture file, and the name that picture gets."""
+    file: Path
+    picture: Path
+    name: str
+
+
+OUR_NAME = "linuxricer-app-"
+
+
+def _icon_line(text: str) -> re.Match[str] | None:
+    """The Icon= line of the app itself, not one of its menu entries."""
+    head = re.search(r"^\[Desktop Entry\][^\n]*\n(?:(?!\[)[^\n]*(?:\n|\Z))*", text, re.M)
+    return re.compile(r"^(Icon[ \t]*=[ \t]*)([^\r\n]*?)[ \t\r]*$", re.M).search(text, head.start(), head.end()) if head else None
+
+
+def with_pictures() -> list[Launcher]:
+    """Your own launchers whose icon is a picture file somewhere on the disk."""
+    base, out = paths.DATA / "applications", []
+    for f in sorted(base.glob("**/*.desktop")):
+        try:
+            text = f.read_text(encoding="utf-8")
+            line = _icon_line(text)
+            if len(text) > 20_000 or line is None or re.search(r"^(NoDisplay|Hidden)\s*=\s*true", text, re.M | re.I):
+                continue
+            picture = Path(line[2].replace("\\s", " ").replace("\\\\", "\\"))
+            if picture.is_absolute() and picture.is_file() and picture.stat().st_size <= 4_000_000:
+                out.append(Launcher(f, picture, OUR_NAME + re.sub(r"[^\w.+@-]+", "-", f.relative_to(base).with_suffix("").as_posix())[:80]))
+        except (OSError, UnicodeDecodeError):
+            continue
+    return out
+
+
+def renamed(name: str):
+    """The edit that gives a launcher the name of an icon. Nothing else in it changes."""
+    def edit(old: str | None) -> str | None:
+        line = _icon_line(old or "")
+        return old[:line.start(2)] + name + old[line.end(2):] if old and line else None
+    return edit
+
+
+def original(a: Launcher) -> tuple[str, bytes] | None:
+    """(place in the hicolor theme, picture): what the launcher showed until now, for every rice that draws no icons."""
+    kind = a.picture.suffix.lower()
+    if kind in (".svg", ".png"):
+        return f"scalable/apps/{a.name}.svg" if kind == ".svg" else f"256x256/apps/{a.name}.png", a.picture.read_bytes()
+    s = _load(a.picture, 256)
+    return (f"256x256/apps/{a.name}.png", _bytes(s)) if s is not None else None
 
 
 class Sources:
@@ -108,6 +160,12 @@ class Sources:
 # ------------------------------------------------------------------- pictures
 def _png(data: bytes) -> cairo.ImageSurface:
     return cairo.ImageSurface.create_from_png(io.BytesIO(data))
+
+
+def _bytes(s: cairo.ImageSurface) -> bytes:
+    buf = io.BytesIO()
+    s.write_to_png(buf)
+    return buf.getvalue()
 
 
 def _load(path: Path, size: int) -> cairo.ImageSurface | None:
@@ -192,9 +250,7 @@ def draw(look: str, name: str, source: cairo.ImageSurface, tint: Tint | None, da
         cr.scale(0.96, 0.96)
         spread(cr, art, 0, 0, 3.6, "#f7f2e6", 20)
         put(cr, art, 0, 0)
-    buf = io.BytesIO()
-    out.write_to_png(buf)
-    return buf.getvalue()
+    return _bytes(out)
 
 
 @lru_cache(maxsize=600)
@@ -211,18 +267,19 @@ def _key(p: Palette) -> tuple:
     return (tuple(sorted((k, v) for k, v in d.items() if isinstance(v, str))), tuple(d["ansi"]))
 
 
-def files(look: str, p: Palette, base_theme: str = "", names: Iterable[str] | None = None) -> dict[str, bytes]:
-    """{"apps/firefox.png": …} for the apps on this computer. An app without a picture is left out."""
+def files(look: str, p: Palette, base_theme: str = "", names: Iterable[str] | None = None, pictures: Iterable[Launcher] = ()) -> dict[str, bytes]:
+    """{"apps/firefox.png": …} for the apps on this computer, and for these ``pictures``. An app without a logo is left out."""
     sources, key, out = Sources([base_theme]), _key(p), {}
+    known = {a.name: a.picture for a in pictures}
 
     def one(name: str) -> bytes | None:
-        path = sources.get(name)
+        path = known.get(name) or sources.get(name)
         try:
             return _one(look, name, str(path), path.stat().st_mtime, key) if path is not None else None
         except Exception:  # noqa: BLE001 - one odd picture must not cost you the others
             log.exception("drawing the icon of %s failed", name)
             return None
-    wanted = list(names if names is not None else installed())
+    wanted = list(dict.fromkeys([*(names if names is not None else installed()), *known]))
     own = [n for n in wanted if n in FILES_APPS or n.startswith("folder")]
     if own:
         folder = icons.svg(look, "folder", icons.tint(look, p)).encode()
@@ -231,3 +288,39 @@ def files(look: str, p: Palette, base_theme: str = "", names: Iterable[str] | No
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:  # Cairo lets others work while it paints
         out.update({f"apps/{n}.png": data for n, data in zip(others, pool.map(one, others)) if data})
     return out
+
+
+# ----------------------------------------------------- the window of kitty
+# On X11 kitty hangs its own logo on its window, whatever the icon theme says, and it is what panels and Alt+Tab show.
+# A picture in its folder takes the place of the logo; X11 needs a second one that is no larger than 128 pixels.
+KITTY = ("kitty.app.png", "kitty.app-128.png")
+_NOTE = b"Software\0LinuxRicer"
+
+
+def _signed(png: bytes) -> bytes:
+    """With a note in the file that says who made it."""
+    chunk = b"tEXt" + _NOTE
+    return png[:33] + struct.pack(">I", len(_NOTE)) + chunk + struct.pack(">I", zlib.crc32(chunk)) + png[33:]
+
+
+def kitty_window(home: Path, drawn: bytes | None, base_theme: str = "") -> dict[str, bytes]:
+    """{file in kitty's folder: picture}. ``drawn``: None gives kitty its own logo back, if there is one of ours.
+    A picture you put there yourself stays."""
+    have = []
+    for name in KITTY:
+        try:
+            have.append((home / name).read_bytes()[:200])
+        except OSError:
+            continue
+    if any(_NOTE not in h for h in have) or drawn is None and not have:
+        return {}
+    logo = Sources([base_theme]).get("kitty") if drawn is None else None
+    big = _png(drawn) if drawn is not None else _load(logo, 192) if logo else None
+    if big is None:
+        return {}
+    small, cr = surface(128, 128)
+    cr.scale(128 / big.get_width(), 128 / big.get_height())
+    cr.set_source_surface(big, 0, 0)
+    cr.get_source().set_filter(cairo.FILTER_BEST)
+    cr.paint()
+    return dict(zip(KITTY, (_signed(_bytes(big)), _signed(_bytes(small)))))

@@ -1,7 +1,7 @@
 # Maintainer: HexRelic
 # Build from a local checkout:  cd packaging && makepkg -si
 pkgname=linuxricer
-pkgver=1.11.2
+pkgver=1.12.2
 pkgrel=1
 pkgdesc="Theme (rice) your whole Linux desktop from one app, local-first"
 arch=('any')

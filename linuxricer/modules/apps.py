@@ -8,13 +8,14 @@ import re
 from pathlib import Path
 
 from ..core import color as C
+from ..core import desktop as D
 from ..core import env as E
 from ..core import flatpak, fsutil, ports, runner
 from ..core.actions import Command, FileWrite, Plan
 from ..core.paths import CONFIG, EXPORT_DIR, HOME
 from ..core.state import DRAWN
 from .base import Context, Detection, Module, Option, by_flavor, official_option
-from .desktops import kde_scheme
+from .desktops import kate_actions, kde_colours, kde_scheme_file
 from .drawn import LOOKS, css as drawn_css, look_option, tones
 from .gtk import THEME_NAME
 
@@ -521,15 +522,18 @@ class Spicetify(Module):
 # -------------------------------------------------------------------- Qt
 class QtCt(Module):
     id = "qt"
-    rice_default = False
-    name = "Qt apps (qt5ct / qt6ct)"
+    name = "Qt and KDE apps"
     category = "apps"
     icon = "lr-window-symbolic"
-    description = "Gives Qt applications a palette that matches your GTK apps."
-    binaries = ["qt5ct", "qt6ct"]
+    description = "KDE's own programs, such as Dolphin and Kate, in your colours on a desktop that is not Plasma, and all other Qt programs through qt5ct and qt6ct."
+    binaries = [*D.QT_TOOLS, *D.KDE_PROGRAMS]
     packages = {"debian": ["qt5ct", "qt6ct"], "arch": ["qt5ct", "qt6ct"]}
     options = [Option("env", "Set QT_QPA_PLATFORMTHEME for my session", "bool", False,
                       subtitle="Writes ~/.config/environment.d/90-linuxricer-qt.conf (log out to apply)")]
+
+    def detect(self, env) -> Detection:
+        got = super().detect(env)
+        return got if not env.is_de("kde") or D.qt_tools() else Detection(False, [])  # there the Plasma target does it
 
     def plan(self, ctx: Context) -> Plan:
         c = ctx.c
@@ -545,15 +549,16 @@ class QtCt(Module):
         scheme = ("[ColorScheme]\n" f"active_colors={', '.join(roles)}\n" f"disabled_colors={', '.join(disabled)}\n"
                   f"inactive_colors={', '.join(inactive)}\n")
         plan = Plan("Qt")
-        for tool in ("qt5ct", "qt6ct"):
-            if runner.which(tool) or (CONFIG / tool).exists():
-                path = CONFIG / tool / "colors/LinuxRicer.conf"
+        for tool in D.qt_tools():
+            path = CONFIG / tool / "colors/LinuxRicer.conf"
 
-                def edit(old, path=path):
-                    t = fsutil.ini_set(old, "Appearance", "color_scheme_path", str(path), spaced=False)
-                    t = fsutil.ini_set(t, "Appearance", "custom_palette", "true", spaced=False)
-                    return t
-                plan.add(FileWrite(path, scheme), FileWrite(CONFIG / tool / f"{tool}.conf", edit))
+            def edit(old, path=path):
+                t = fsutil.ini_set(old, "Appearance", "color_scheme_path", str(path), spaced=False)
+                t = fsutil.ini_set(t, "Appearance", "custom_palette", "true", spaced=False)
+                return t
+            plan.add(FileWrite(path, scheme), FileWrite(CONFIG / tool / f"{tool}.conf", edit))
+        if not ctx.env.is_de("kde") and (plan.actions or D.kde_programs()):
+            plan.add(kde_scheme_file(ctx.c), FileWrite(CONFIG / "kdeglobals", kde_colours(ctx.c), "Colours for KDE apps"), *kate_actions(ctx))
         if ctx.o["env"]:
             theme = "qt6ct" if runner.which("qt6ct") and not runner.which("qt5ct") else "qt5ct"
             plan.add(FileWrite(CONFIG / "environment.d/90-linuxricer-qt.conf", f"QT_QPA_PLATFORMTHEME={theme}\n"))
@@ -593,12 +598,7 @@ class FlatpakApps(Module):
             folders.append("xdg-config/kdeglobals:ro")
             env["QT_QPA_PLATFORMTHEME"] = "kde"
             if not ctx.env.is_de("kde"):  # there the Plasma target does it
-                def colours(text: str | None) -> str:
-                    for group, keys in {"General": {"ColorScheme": THEME_NAME}, **kde_scheme(ctx.c)}.items():
-                        for k, v in keys.items():
-                            text = fsutil.ini_set(text, group, k, v, spaced=False)
-                    return text or ""
-                plan.add(FileWrite(CONFIG / "kdeglobals", colours, "Colours for KDE apps"))
+                plan.add(FileWrite(CONFIG / "kdeglobals", kde_colours(ctx.c), "Colours for KDE apps"))
         return plan.add(flatpak.for_all(folders, env))
 
 

@@ -9,7 +9,7 @@ import tomllib
 from ..core import color as C
 from ..core import fsutil, ports, runner
 from ..core.actions import DconfWrite, FileWrite, Plan, Xfconf, dconf_read
-from ..core.desktop import font_str, gv
+from ..core.desktop import font_str, gv, program_version
 from ..core.paths import CONFIG, DATA, HOME
 from ..core.state import DRAWN
 from .base import Context, Module, Option, official_option, signal
@@ -41,6 +41,29 @@ def _can_be_seen(c: dict[str, str], ground: str | None, words: str | None) -> bo
 def _selection(c: dict[str, str], ground: str | None, words: str | None) -> dict[str, str]:
     """Selected text of an official theme, or of the rice where that could hardly be seen."""
     return {"selection": ground, "sel_fg": words} if words and _can_be_seen(c, ground, words) else {k: c[k] for k in ("selection", "sel_fg")}
+
+
+# Signs of a Nerd Font a terminal doesn't draw itself come from whichever font the system finds first. Inter and Adwaita Sans have
+# small numbers in the places of the slanted and round ends, so Nerd Fonts are asked before all fonts nobody named.
+NERD_FONTS = ("Symbols Nerd Font Mono", "Symbols Nerd Font", "JetBrainsMono Nerd Font Mono", "JetBrainsMono Nerd Font", "ComicShannsMono Nerd Font Mono",
+              "FantasqueSansM Nerd Font Mono", "FiraCode Nerd Font Mono", "FiraCode Nerd Font", "CaskaydiaCove Nerd Font Mono", "CaskaydiaCove Nerd Font",
+              "Iosevka Nerd Font Mono", "Iosevka Nerd Font", "Hack Nerd Font Mono", "Hack Nerd Font", "MesloLGS Nerd Font Mono", "MesloLGS NF")
+
+
+def signs() -> FileWrite:
+    """The same file for every terminal that leaves the choice to the system."""
+    names = "\n".join(f"      <string>{n}</string>" for n in NERD_FONTS)
+    return FileWrite(CONFIG / "fontconfig/conf.d/60-linuxricer-signs.conf", f"""<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <description>LinuxRicer: the signs of bars and prompts come from a Nerd Font</description>
+  <match target="pattern">
+    <edit name="family" mode="append_last" binding="same">
+{names}
+    </edit>
+  </match>
+</fontconfig>
+""")
 
 
 # ---------------------------------------------------------------- kitty
@@ -85,7 +108,7 @@ class Kitty(Module):
                  f"active_border_color {c['accent']}", f"inactive_border_color {c['border']}",
                  f"bell_border_color {c['yellow']}", f"visual_bell_color {c['yellow']}",
                  f"mark1_foreground {c['bg']}", f"mark1_background {c['accent']}",
-                 f"wayland_titlebar_color {_title_bar(ctx)}", f"macos_titlebar_color {_title_bar(ctx)}", ""]
+                 f"wayland_titlebar_color {_title_bar(ctx)}", ""]
         if tab == "hidden":
             lines.append("tab_bar_style hidden")
         else:
@@ -218,6 +241,7 @@ class Alacritty(Module):
         theme = "\n".join(t) + "\n"
         official = o["official"] and ports.text(ctx.p, "alacritty")
         if official:
+            official = official.replace("[colors.search.bar]", "[colors.footer_bar]")  # Nord still has the old name: a warning in every new window
             theme = "\n".join(t[:t.index("[colors.primary]")]) + \
                 f"\n# ---- {ports.label(ctx.p)} Alacritty colours (upstream file) ----\n" + official
             own = tomllib.loads(official).get("colors", {}).get("selection")
@@ -245,7 +269,7 @@ class Alacritty(Module):
                 return old or ""  # never leave a config Alacritty can't read
             return out
 
-        return Plan("Alacritty").add(FileWrite(CONFIG / "alacritty/linuxricer.toml", theme),
+        return Plan("Alacritty").add(signs(), FileWrite(CONFIG / "alacritty/linuxricer.toml", theme),
                                       FileWrite(CONFIG / "alacritty/alacritty.toml", edit))
 
 
@@ -266,11 +290,18 @@ class Foot(Module):
         c, o, a = ctx.c, ctx.o, ctx.p.ansi
         cur = {"beam": "beam", "block": "block", "underline": "underline"}[o["cursor"]]
         t = [header(ctx), "[main]", f"font={o['font']}:size={o['font_size']}", f"pad={o['padding']}x{o['padding']}", "",
-             "[cursor]", f"style={cur}", f"color={C.bare(c['bg'])} {C.bare(c['cursor'])}", "",
-             "[colors]", f"alpha={o['opacity']:.2f}", f"foreground={C.bare(c['fg'])}", f"background={C.bare(c['bg'])}",
-             f"selection-foreground={C.bare(c['sel_fg'])}", f"selection-background={C.bare(c['selection'])}",
-             f"urls={C.bare(c['accent'])}"]
-        t += [f"regular{i}={C.bare(a[i])}" for i in range(8)] + [f"bright{i}={C.bare(a[i + 8])}" for i in range(8)]
+             "[cursor]", f"style={cur}"]
+        cursor = f"{C.bare(c['bg'])} {C.bare(c['cursor'])}"
+        colours = [f"alpha={o['opacity']:.2f}", f"foreground={C.bare(c['fg'])}", f"background={C.bare(c['bg'])}",
+                   f"selection-foreground={C.bare(c['sel_fg'])}", f"selection-background={C.bare(c['selection'])}", f"urls={C.bare(c['accent'])}"]
+        colours += [f"regular{i}={C.bare(a[i])}" for i in range(8)] + [f"bright{i}={C.bare(a[i + 8])}" for i in range(8)]
+        ver = program_version("foot")  # a wrong name for a section, and Foot reads none of it
+        if ver >= (1, 26):
+            t += ["", "[colors-dark]", f"cursor={cursor}", *colours, "", "[colors-light]", f"cursor={cursor}", *colours]
+        elif ver >= (1, 23):
+            t += ["", "[colors]", f"cursor={cursor}", *colours]
+        else:
+            t += [f"color={cursor}", "", "[colors]", *colours]
         return Plan("Foot").add(
             FileWrite(CONFIG / "foot/linuxricer.ini", "\n".join(t) + "\n"),
             FileWrite(CONFIG / "foot/foot.ini", lambda old: fsutil.upsert_block(
@@ -371,6 +402,7 @@ class Ghostty(Module):
 # --------------------------------------------------------- GNOME Terminal
 GT_UUID = "5ce1a7e2-1c3e-4b8e-9a4f-11c3e5e7a9b1"
 GT_ROOT = "/org/gnome/terminal/legacy/profiles:/"
+MT_ROOT = "/org/mate/terminal/"
 
 
 def _gv_list(items: list[str]) -> str:
@@ -385,19 +417,42 @@ def _parse_list(v: str | None) -> list[str]:
 
 class GnomeTerminal(Module):
     id = "gnome_terminal"
-    name = "GNOME Terminal"
+    name = "GNOME Terminal / MATE Terminal"
     category = "terminals"
     icon = "lr-terminal-symbolic"
     description = "Adds a 'LinuxRicer' profile (your other profiles are untouched)."
-    binaries = ["gnome-terminal"]
+    binaries = ["gnome-terminal", "mate-terminal"]
     packages = {"debian": ["gnome-terminal"], "arch": ["gnome-terminal"]}
     options = [FONT, SIZE, CURSOR,
                Option("make_default", "Make it the default profile", "bool", True, group="Profile")]
 
     def plan(self, ctx: Context) -> Plan:
+        plan = Plan("GNOME Terminal").add(signs())
+        mate = runner.which("mate-terminal")
+        if mate:
+            self._mate(ctx, plan)
+        if runner.which("gnome-terminal") or not mate:
+            self._gnome(ctx, plan)
+        return plan
+
+    @staticmethod
+    def _mate(ctx: Context, plan: Plan) -> None:
+        """The same ideas under older names."""
+        c, o = ctx.c, ctx.o
+        known = _parse_list(dconf_read(MT_ROOT + "global/profile-list")) or ["default"]
+        if "linuxricer" not in known:
+            plan.add(DconfWrite(MT_ROOT + "global/profile-list", _gv_list([*known, "linuxricer"])))
+        for k, v in [("visible-name", gv("LinuxRicer")), ("use-theme-colors", "false"), ("foreground-color", gv(c["fg"])), ("background-color", gv(c["bg"])),
+                     ("bold-color-same-as-fg", "true"), ("palette", gv(":".join(ctx.p.ansi))), ("use-system-font", "false"), ("font", gv(font_str(o["font"], o["font_size"]))),
+                     ("cursor-shape", gv({"beam": "ibeam", "block": "block", "underline": "underline"}[o["cursor"]]))]:
+            plan.add(DconfWrite(f"{MT_ROOT}profiles/linuxricer/{k}", v))
+        if o["make_default"]:
+            plan.add(DconfWrite(MT_ROOT + "global/default-profile", gv("linuxricer")))
+
+    @staticmethod
+    def _gnome(ctx: Context, plan: Plan) -> None:
         c, o = ctx.c, ctx.o
         p = f"{GT_ROOT}:{GT_UUID}/"
-        plan = Plan("GNOME Terminal")
         current = _parse_list(dconf_read(GT_ROOT + "list"))
         if GT_UUID not in current:
             if not current:
@@ -417,7 +472,6 @@ class GnomeTerminal(Module):
             plan.add(DconfWrite(p + k, v))
         if o["make_default"]:
             plan.add(DconfWrite(GT_ROOT + "default", gv(GT_UUID)))
-        return plan
 
 
 # ------------------------------------------------------------------ ptyxis
@@ -439,7 +493,7 @@ class Ptyxis(Module):
               [f"Color{i}={x}" for i, x in enumerate(ctx.p.ansi)]
         body = "\n".join(sec)
         palette = (f"[Palette]\nName=LinuxRicer ({ctx.p.name})\nPrimary=true\n\n[Light]\n{body}\n\n[Dark]\n{body}\n")
-        plan = Plan("Ptyxis")
+        plan = Plan("Ptyxis").add(signs())
         native = runner.which("ptyxis") is not None
         if native:
             plan.add(FileWrite(DATA / "org.gnome.Ptyxis/palettes/linuxricer.palette", palette))
@@ -450,12 +504,11 @@ class Ptyxis(Module):
         if not uuid:
             ids = _parse_list(dconf_read("/org/gnome/Ptyxis/profile-uuids"))
             uuid = ids[0] if ids else ""
-        if uuid:
-            base = f"/org/gnome/Ptyxis/Profiles/{uuid}/"
-            plan.add(DconfWrite(base + "palette-id", gv("linuxricer")),
-                     DconfWrite(base + "opacity", f"{o['opacity']:.2f}"))
-        else:
-            plan.notes.append("Open Ptyxis once, then re-apply to select the palette automatically.")
+        if not uuid:  # it makes its first profile when it is opened, and stays purple on Ubuntu until then: this is that profile
+            uuid = "4c696e75785269636572507479786973"
+            plan.add(DconfWrite("/org/gnome/Ptyxis/profile-uuids", f"[{gv(uuid)}]"), DconfWrite("/org/gnome/Ptyxis/default-profile-uuid", gv(uuid)))
+        base = f"/org/gnome/Ptyxis/Profiles/{uuid}/"
+        plan.add(DconfWrite(base + "palette", gv("linuxricer")), DconfWrite(base + "opacity", f"{o['opacity']:.2f}"))
         plan.add(DconfWrite("/org/gnome/Ptyxis/use-system-font", "false"),
                  DconfWrite("/org/gnome/Ptyxis/font-name", gv(font_str(o["font"], o["font_size"]))))
         return plan
@@ -488,7 +541,7 @@ class XfceTerminal(Module):
                   f"ColorBoldUseDefault=FALSE\nColorSelection={c['sel_fg']}\nColorSelectionBackground={c['selection']}\n"
                   f"ColorSelectionUseDefault=FALSE\nTabActivityColor={c['accent']}\nColorPalette={pal}\n")
         ch = "xfce4-terminal"
-        plan = Plan("Xfce Terminal").add(
+        plan = Plan("Xfce Terminal").add(signs(), 
             FileWrite(DATA / "xfce4/terminal/colorschemes/linuxricer.theme", scheme),
             Xfconf(ch, "/color-foreground", [("string", c["fg"])]),
             Xfconf(ch, "/color-background", [("string", c["bg"])]),
@@ -542,7 +595,7 @@ class Konsole(Module):
             lines = [t]
         profile = (f"[Appearance]\nColorScheme=LinuxRicer\nFont={o['font']},{o['font_size']},-1,5,400,0,0,0,0,0,0,0,0,0,0,1\n\n"
                    f"[General]\nName=LinuxRicer\nParent=FALLBACK/\n")
-        return Plan("Konsole").add(
+        return Plan("Konsole").add(signs(), 
             FileWrite(DATA / "konsole/LinuxRicer.colorscheme", "\n".join(lines)),
             FileWrite(DATA / "konsole/LinuxRicer.profile", profile),
             FileWrite(CONFIG / "konsolerc", lambda old: fsutil.ini_set(old, "Desktop Entry", "DefaultProfile",
@@ -567,7 +620,7 @@ class Tilix(Module):
             ids = _parse_list(dconf_read("/com/gexperts/Tilix/profiles/list"))
             uuid = ids[0] if ids else "2b7c4080-0ddd-46c5-8f23-563fd3ba789d"
         p = f"/com/gexperts/Tilix/profiles/{uuid}/"
-        plan = Plan("Tilix")
+        plan = Plan("Tilix").add(signs())
         c = dict(c)
         palette = ctx.p.ansi
         official = o["official"] and ports.text(ctx.p, "tilix")

@@ -26,6 +26,8 @@ def drag(ptr, win, still, x, y: float, by: int, seen: list):
         ptr.move(at.x + ox + 4 * i, at.y + oy)
         yield 0.03
         seen.append(round(x() - start))
+    yield 0.4  # on a busy computer the last step comes later
+    out.setdefault("at rest", []).append(round(x() - start))
 
 
 def picture(win, widget) -> bytes:

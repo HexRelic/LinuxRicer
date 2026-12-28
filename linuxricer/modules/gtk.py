@@ -10,12 +10,14 @@ import cairo
 
 from ..core import color as C
 from ..core import desktop as D
+from ..core import env as E
 from ..core import fsutil, ports, refresh
 from ..core.actions import FileWrite, GSet, Plan
 from ..core.paths import CONFIG, DATA, TEMPLATES
 from ..core.state import DRAWN, Rice
 from ..core.steady import steady
 from .base import Context, Module, Option, by_flavor
+from . import panels
 from .drawn import CHOICES, borders, by_look, css as drawn_css, look_option
 
 
@@ -45,11 +47,13 @@ def adw_colors(c: dict[str, str], dark: bool) -> dict[str, str]:
     }
 
 
-def color_layer(ctx_c: dict[str, str], dark: bool, accent_only: bool = False) -> str:
+def color_layer(ctx_c: dict[str, str], dark: bool, accent_only: bool = False, gtk3: bool = False) -> str:
     cols = adw_colors(ctx_c, dark)
     if accent_only:
         cols = {k: v for k, v in cols.items() if k.startswith("accent")}
     defs = "\n".join(f"@define-color {k} {v};" for k, v in cols.items())
+    if gtk3:
+        return defs  # it has no variables, and says so at every start of a program
     var = "\n".join(f"  --{k.replace('_', '-')}: {v};" for k, v in cols.items())
     return f"{defs}\n:root {{\n{var}\n}}"
 
@@ -156,11 +160,9 @@ class GtkColors(Module):
     restart = GTK_APPS
 
     def plan(self, ctx: Context) -> Plan:
-        body = body3 = color_layer(ctx.c, ctx.dark, ctx.o["scope"] == "accent")
-        if ctx.o["scope"] == "full":
-            body = body3 = body + picked_css(ctx.c)
-        if ctx.o["pasteup"]:
-            body = body3 = body + "\n" + pasteup_css(pasteup_literals(ctx.c))
+        body, body3 = (color_layer(ctx.c, ctx.dark, ctx.o["scope"] == "accent", gtk3) for gtk3 in (False, True))
+        both = (picked_css(ctx.c) if ctx.o["scope"] == "full" else "") + ("\n" + pasteup_css(pasteup_literals(ctx.c)) if ctx.o["pasteup"] else "")
+        body, body3 = body + both, body3 + both
         if ctx.o["look"] in DRAWN and ctx.o["scope"] == "full":
             body += "\n" + drawn_css.gtk4(ctx.o["look"], ctx.c, ctx.dark, ctx.fonts["title"])
             body3 += "\n" + drawn_css.gtk3(ctx.o["look"], ctx.c, ctx.dark, ctx.fonts["title"])
@@ -226,8 +228,8 @@ def debox_gtk3(c: dict[str, str], dark: bool) -> str:
         "lr_sep": C.mix(c["border"], c["bg"], 0.35), "lr_accent": c["accent"], "lr_accent_fg": c["accent_fg"],
         "lr_accent_text": c["accent"] if C.contrast(c["accent"], c["bg"]) >= 3 else c["fg"],
         "lr_tint_hover": C.rgba(c["fg"], 0.07), "lr_tint_active": C.rgba(c["accent"], 0.20),
-        "lr_selected": picked_row(c),
-        "lr_scroll": C.rgba(c["fg"], 0.28), "lr_scroll_hover": C.rgba(c["fg"], 0.45),
+        "lr_button": C.rgba(c["fg"], 0.10), "lr_button_hover": C.rgba(c["fg"], 0.16), "lr_selected": picked_row(c),
+        "lr_warn": c["yellow"], "lr_bad": c["red"], "lr_bad_fg": C.best_fg(c["red"]), "lr_scroll": C.rgba(c["fg"], 0.28), "lr_scroll_hover": C.rgba(c["fg"], 0.45),
     }
     defs = "\n".join(f"@define-color {k} {v};" for k, v in m.items())
     return defs + "\n" + (TEMPLATES / "gtk3-debox.css").read_text(encoding="utf-8") + picked_css(c)
@@ -542,13 +544,22 @@ def starfield_gtk3(c: dict[str, str], dark: bool) -> str:
     return css
 
 
+# Cinnamon draws the frame around programs without a title bar of their own, with no room for a shadow: what falls outside is painted black.
+# And its desktop is a window of Nemo with its icons in a notebook: the wallpaper shows through it
+_ND = "window.background.nemo-desktop-window"
+FOR_CINNAMON = f"\n.ssd decoration, .ssd decoration:backdrop {{ box-shadow: none; margin: 0; }}\n{', '.join(_ND + x for x in ('', ':backdrop', ' notebook', ' notebook:hover', ' notebook:backdrop', ' notebook > stack'))} {{ background: none; background-color: transparent; border: none; box-shadow: none; }}\n"
+
+
+GTK4_OWN = '@import url("resource:///org/gtk/libgtk/theme/Default/Default-{}.css");\n'  # a theme takes its place, and has to bring it back
+
+
 class GtkTheme(Module):
     id = "gtk_theme"
     rice_default = False
     name = "LinuxRicer GTK theme"
     category = "desktop"
     icon = "lr-window-symbolic"
-    description = ("Builds a complete GTK2/GTK3/GTK4 theme plus Xfwm4 window decorations from your palette "
+    description = ("Builds a complete GTK2/GTK3/GTK4 theme from your palette, with window frames for Xfce and MATE and a panel for Cinnamon, "
                    "and applies it. Perfect for Xfce, Cinnamon, MATE and GNOME's GTK3 apps.")
     binaries = ["gsettings", "xfconf-query"]
     options = [Option("template", "Style", "choice", _default_template,
@@ -557,7 +568,7 @@ class GtkTheme(Module):
                Option("apply", "Apply after building", "bool", True),
                Option("libadwaita", "Also restyle libadwaita (GTK4) apps", "bool", True,
                       subtitle="libadwaita ignores GTK themes; this uses ~/.config/gtk-4.0/gtk.css"),
-               Option("xfwm", "Build Xfwm4 window decorations", "bool", True, group="Window decorations"),
+               Option("xfwm", "Build window decorations for Xfce and MATE", "bool", True, group="Window decorations"),
                look_option("Frames, buttons, menus and lists as in one of the drawn rices, on top of the style"),
                Option("buttons", "Button style", "choice", by_look("glyph", graffiti="paint"),
                       choices=[("glyph", "Glyphs with hover pill"), ("dots", "Coloured dots"),
@@ -567,6 +578,11 @@ class GtkTheme(Module):
                Option("align", "Title alignment", "choice", "center",
                       choices=[("left", "Left"), ("center", "Centre"), ("right", "Right")], group="Window decorations")]
     apply_note = "Some applications only pick up the new theme after restarting."
+
+    def by_itself(self) -> bool:
+        """Where most programs are GTK 3, new colours are not enough: Adwaita has its own written in, so Thunar would get the words of a dark rice on
+        its own white. GNOME's programs are GTK 4 and take the colours."""
+        return E.session().desktop in D.GTK3_DESKTOPS
 
     def plan(self, ctx: Context) -> Plan:
         c, o = ctx.c, ctx.o
@@ -589,12 +605,12 @@ class GtkTheme(Module):
             g3 = g3.replace("/*@@PALETTE@@*/", gtk3_palette(c, ctx.dark)) + debox_gtk3(c, ctx.dark)
             g4 = (TEMPLATES / "gtk-theme/gtk-4.0/gtk.css").read_text(encoding="utf-8")
             g4 = g4.replace("/*@@PALETTE@@*/", gtk4_palette(c, ctx.dark))
-        g4 += picked_css(c)
+        g4 += (TEMPLATES / "gtk4-base.css").read_text(encoding="utf-8") + picked_css(c)
         drawn4 = ""
         if o["look"] in DRAWN:
             g3 += "\n" + drawn_css.gtk3(o["look"], c, ctx.dark, ctx.fonts["title"])
             drawn4 = "\n" + drawn_css.gtk4(o["look"], c, ctx.dark, ctx.fonts["title"])
-        g3, g4 = steady(g3), steady(g4 + drawn4)
+        g3, g4 = steady(g3 + FOR_CINNAMON), GTK4_OWN.format("dark" if ctx.dark else "light") + steady(g4 + drawn4)
         index = (f"[Desktop Entry]\nType=X-GNOME-Metatheme\nName={THEME_NAME}\nComment={ctx.p.name} - generated by LinuxRicer\n"
                  f"Encoding=UTF-8\n\n[X-GNOME-Metatheme]\nGtkTheme={THEME_NAME}\nMetacityTheme={THEME_NAME}\n"
                  f"IconTheme={ctx.rice.desktop.get('icon_theme') or 'Adwaita'}\nCursorTheme={ctx.rice.desktop.get('cursor_theme') or 'Adwaita'}\n"
@@ -613,8 +629,15 @@ class GtkTheme(Module):
                      FileWrite(root / "LICENSE.Wildstyle-Graffiti",
                                (TEMPLATES / "wildstyle-theme/LICENSE.Wildstyle-Graffiti").read_text(encoding="utf-8")))
         if o["xfwm"]:
-            for name, data in xfwm_theme(c, o["titlebar"], o["radius"], o["buttons"], o["align"], ctx.dark).items():
+            frames = xfwm_theme(c, o["titlebar"], o["radius"], o["buttons"], o["align"], ctx.dark)
+            for name, data in frames.items():
                 plan.add(FileWrite(root / "xfwm4" / name, data))
+            if ctx.env.desktop == "mate":
+                plan.add(FileWrite(root / "metacity-1/metacity-theme-2.xml",
+                                   panels.metacity(THEME_NAME, ctx.p.name, frames, max(0, min(14, o["radius"])), o["align"], {"active": c["fg"], "inactive": c["muted"]})))
+        if ctx.env.desktop == "cinnamon":
+            for name, data in panels.cinnamon(c, ctx.dark, o["look"], ctx.fonts["title"], o["radius"]).items():
+                plan.add(FileWrite(root / "cinnamon" / name, data))
         if o["libadwaita"]:
             layer = steady(color_layer(c, ctx.dark) + picked_css(c) + ("\n" + pasteup_css(pasteup_literals(c)) if wild else "") + drawn4)
             plan.add(FileWrite(CONFIG / "gtk-4.0/gtk.css", lambda old: fsutil.upsert_block(
@@ -631,8 +654,13 @@ class GtkTheme(Module):
             if ctx.env.desktop == "xfce" and o["xfwm"]:
                 from ..core.actions import Xfconf
                 plan.add(Xfconf("xfwm4", "/general/theme", [("string", THEME_NAME)]))
+            panel = root / "cinnamon/cinnamon.css"
+            if any(isinstance(a, FileWrite) and a.path == panel for a in plan.actions) and not ctx.rice.desktop.get("shell_theme") and E.has_key("org.cinnamon.theme", "name"):
+                plan.add(GSet("org.cinnamon.theme", "name", D.gv(THEME_NAME)))
+                if ctx.reload:
+                    plan.add(refresh.command("shell", panel))
             if ctx.reload:
-                plan.add(refresh.command("gtk", root / "gtk-3.0/gtk.css", root / "gtk-2.0/gtkrc", root / "xfwm4/themerc"))
+                plan.add(refresh.command("gtk", root / "gtk-3.0/gtk.css", root / "gtk-2.0/gtkrc", root / "xfwm4/themerc", root / "metacity-1/metacity-theme-2.xml"))
         return plan
 
 

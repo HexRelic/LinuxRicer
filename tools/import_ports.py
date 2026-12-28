@@ -64,9 +64,10 @@ class Family:
                 self.copy(lic, "licenses/" + re.sub(r"[^a-z0-9]+", "-", app.lower()).strip("-") + ".LICENSE")
         self.sources.append(f"| {app} | {url} | {commit(repo) if repo else 'local'} | {licence} | {note} |")
 
-    def finish(self, title: str) -> None:
+    def finish(self, title: str, own: bool = False) -> None:
+        what = "LinuxRicer's own files for single apps" if own else "official ports bundled with LinuxRicer"
         (self.dir / "SOURCES.md").write_text(
-            f"# {title}: official ports bundled with LinuxRicer\n\n"
+            f"# {title}: {what}\n\n"
             "| App | Upstream | Commit | Licence | Notes |\n|---|---|---|---|---|\n" + "\n".join(self.sources) + "\n",
             encoding="utf-8")
 
@@ -243,7 +244,7 @@ def starfield() -> None:
     f.sources.append("| kitty, vim, tmux, starship, oh-my-zsh, sourceview, vscode, brave/chromium, gtk3 | Starfield rice (same author as LinuxRicer) "
                      "| local | MIT (per file headers) | tmux compiled from starfield.tmux; "
                      "vim list-name fix from the bundled installer applied |")
-    f.finish("Starfield")
+    f.finish("Starfield", own=True)
 
 
 def _with_flavor(script: Path, flavor: str) -> Path:
@@ -353,9 +354,9 @@ def cybernetrunner() -> None:
             text = get(rel)
             f.copy(None, out, level(text, PORT_BARS) if out == "obsidian/theme.css" else text)
     f.sources.append("| kitty, tmux, oh-my-zsh, rofi, conky, mousepad, xfce4-terminal, picom, obsidian, wallpapers | "
-                     "CyberNetrunner XFCE theme v3.2.0 (same author as LinuxRicer) | v3.2.0 | MIT | static files only; "
+                     "CyberNetrunner XFCE theme v3.2.0 (same author as LinuxRicer; its look is inspired by [CyberArch-Shell](https://github.com/ARCANGEL0/CyberArch-Shell) by ARCANGEL0) | v3.2.0 | MIT | static files only; "
                      "cyberhud.py, cyberctl.py, conkyctl.py, rofi-launch.py and install scripts are not shipped |")
-    f.finish("CyberNetrunner")
+    f.finish("CyberNetrunner", own=True)
 
 
 def main() -> int:

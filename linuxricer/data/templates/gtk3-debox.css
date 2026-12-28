@@ -19,6 +19,10 @@ menubar > menuitem, menubar > menuitem:hover, menubar > menuitem:disabled, menub
 menubar > menuitem:hover { background-color: @lr_tint_hover; color: @lr_fg; }
 menubar > menuitem label, menuitem label, menuitem accelerator { background: transparent; border: 0; box-shadow: none; }
 
+/* a menu has an edge of its own: the window behind it gets neither the edge of a window nor a ground, which would show in the round corners */
+window.background.csd.popup { background: none; border: none; }
+.csd.popup decoration { border: none; border-radius: 0; box-shadow: 0 2px 6px alpha(black, 0.35); }
+
 /* popup menus: one surface, flat rows */
 menu, .menu, .context-menu { padding: 4px 0; background-color: @lr_popup; border: 1px solid @lr_sep; border-radius: 0; box-shadow: none; }
 menu menuitem, .menu menuitem, .context-menu menuitem, menuitem:disabled, menuitem:backdrop {
@@ -123,6 +127,7 @@ iconview, iconview:hover, iconview:backdrop, .view, .view:hover, .view:backdrop 
 treeview.view:selected, treeview.view:selected:focus, treeview.view:selected:backdrop, treeview.view:checked,
 iconview:selected, iconview:selected:focus, .view:selected, .view:selected:focus, .view:selected:backdrop {
   background-color: @lr_selected; color: @lr_fg; border: 0; border-radius: 0; box-shadow: none; }
+treeview.view, treeview.view:hover, treeview.view:selected { transition: none; }
 treeview.view:hover:not(:selected) { background-color: @lr_base; }
 treeview.view.separator { min-height: 1px; color: @lr_sep; }
 treeview.view header button, treeview.view header button:hover, treeview.view header button:active,
@@ -143,8 +148,10 @@ textview border { background-color: @lr_bg; }
 .sidebar, placessidebar, stacksidebar, .shortcuts-pane, .sidebar:backdrop, placessidebar:backdrop {
   background-color: @lr_bg; background-image: none; color: @lr_fg; border: 0; border-radius: 0;
   box-shadow: inset -1px 0 @lr_sep; }
-.sidebar list, placessidebar list, stacksidebar list, .sidebar .view, .sidebar treeview.view, .shortcuts-pane treeview.view {
-  background-color: transparent; }
+.sidebar list, placessidebar list, stacksidebar list, .sidebar .view { background-color: transparent; }
+/* Thunar's panel is one drawn list, not widgets: a row that lost the pointer is covered by its own ground, at once */
+.sidebar treeview.view, .shortcuts-pane treeview.view { background-color: @lr_bg; background-image: none; transition: none; }
+.sidebar treeview.view:hover:not(:selected), .shortcuts-pane treeview.view:hover:not(:selected) { background-color: @lr_tint_hover; }
 .sidebar row, placessidebar row, stacksidebar row { min-height: 30px; padding: 0 6px; border-radius: 0; }
 .sidebar row:selected, placessidebar row:selected, stacksidebar row:selected,
 .sidebar .view:selected, .shortcuts-pane .view:selected {
@@ -164,6 +171,68 @@ scrollbar slider, scrollbar slider:hover, scrollbar slider:active {
 scrollbar slider:hover { background-color: @lr_scroll_hover; }
 scrollbar slider:active { background-color: @lr_accent; }
 scrollbar button { min-width: 0; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+
+/* a button with words on it, and a drop-down box, look like one before the pointer is there: the soft fill GTK 4 gives them */
+button.text-button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action), combobox button.combo, button.color, button.font, button.file {
+  background-color: @lr_button; background-image: none; border-color: transparent; }
+button.text-button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):hover, combobox button.combo:hover, button.color:hover, button.font:hover, button.file:hover {
+  background-color: @lr_button_hover; border-color: transparent; }
+button.text-button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):active, combobox button.combo:active, button.color:active, button.font:active, button.file:active, button.text-button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):checked, combobox button.combo:checked {
+  background-color: @lr_tint_active; border-color: transparent; }
+button.text-button:not(.flat):not(.titlebutton):not(.suggested-action):not(.destructive-action):disabled, combobox button.combo:disabled, button.color:disabled, button.font:disabled, button.file:disabled { background-color: @lr_tint_hover; }
+
+button.suggested-action:not(:disabled) { background-color: @lr_accent; background-image: none; color: @lr_accent_fg; border-color: transparent; }
+button.destructive-action:not(:disabled) { background-color: @lr_bad; background-image: none; color: @lr_bad_fg; border-color: transparent; }
+button.suggested-action:not(:disabled):hover { background-color: shade(@lr_accent, 1.08); }
+button.destructive-action:not(:disabled):hover { background-color: shade(@lr_bad, 1.08); }
+
+/* the small parts: GTK 3 draws an arrow, a mark or a handle only where the sheet says how big it is */
+combobox arrow, expander arrow, menuitem arrow, modelbutton arrow, menu > arrow { min-width: 16px; min-height: 16px; }
+combobox arrow, expander arrow:checked, menu > arrow.bottom { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
+expander arrow:not(:checked), menuitem arrow, modelbutton arrow.right { -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
+expander arrow:not(:checked):dir(rtl), menuitem arrow:dir(rtl) { -gtk-icon-source: -gtk-icontheme("pan-end-symbolic-rtl"); }
+modelbutton arrow.left { -gtk-icon-source: -gtk-icontheme("pan-start-symbolic"); }
+menu > arrow.top { -gtk-icon-source: -gtk-icontheme("pan-up-symbolic"); }
+menu > arrow { padding: 2px; background-color: @lr_popup; color: @lr_fg; }
+menuitem arrow { margin-left: 12px; }
+menuitem arrow:dir(rtl) { margin-left: 0; margin-right: 12px; }
+expander arrow { margin-right: 4px; }
+expander arrow:dir(rtl) { margin-right: 0; margin-left: 4px; }
+check, radio { min-width: 14px; min-height: 14px; }
+check { border-radius: 4px; }
+radio { border-radius: 99px; }
+treeview.view check, treeview.view radio { border: 1px solid @lr_fg_dim; }
+treeview.view check:checked, treeview.view radio:checked, treeview.view check:indeterminate { border-color: @lr_accent; }
+treeview.view radio { border-radius: 99px; }
+menuitem check, menuitem radio { margin: 0 8px 0 0; }
+menuitem check:dir(rtl), menuitem radio:dir(rtl) { margin: 0 0 0 8px; }
+menuitem check:checked { -gtk-icon-source: -gtk-icontheme("object-select-symbolic"); }
+menuitem radio:checked { -gtk-icon-source: -gtk-icontheme("media-record-symbolic"); }
+menuitem check:indeterminate, menuitem radio:indeterminate { -gtk-icon-source: -gtk-icontheme("list-remove-symbolic"); }
+menuitem check, menuitem radio { -gtk-icon-transform: scale(0.8); }
+*:link, button.link, button.link:hover, button.link > label { color: @lr_accent_text; }
+infobar.warning > revealer > box { box-shadow: inset 4px 0 @lr_warn; }
+infobar.error > revealer > box { box-shadow: inset 4px 0 @lr_bad; }
+infobar.question > revealer > box, infobar.info > revealer > box { box-shadow: inset 4px 0 @lr_accent; }
+scale { min-width: 14px; min-height: 14px; padding: 8px; }
+scale trough { min-width: 4px; min-height: 4px; }
+scale slider { min-width: 14px; min-height: 14px; margin: -7px; border: 2px solid @lr_popup; border-radius: 99px;
+  background-color: @lr_accent; background-image: none; box-shadow: 0 0 0 1px @lr_sep; }
+scale slider:hover, scale slider:active { background-color: @lr_accent; border-color: @lr_popup; box-shadow: 0 0 0 2px @lr_accent; }
+scale slider:backdrop { background-color: @lr_accent; border-color: @lr_popup; }
+scale slider:disabled { background-color: @lr_sep; border-color: @lr_popup; }
+scale indicator { min-width: 1px; min-height: 6px; background-color: @lr_fg_dim; }
+scale.vertical indicator { min-width: 6px; min-height: 1px; }
+calendar, calendar:hover, calendar:backdrop { background-color: @lr_base; color: @lr_fg; border-color: @lr_sep; }
+calendar:selected { background-color: @lr_accent; color: @lr_accent_fg; border-radius: 4px; }
+calendar:indeterminate { color: alpha(@lr_fg, 0.45); }
+calendar.highlight { color: @lr_accent_text; }
+calendar.button, calendar.button:hover { background-color: transparent; color: @lr_fg_dim; border: 0; }
+calendar.button:hover { color: @lr_accent_text; }
+spinner { background: none; opacity: 0; -gtk-icon-source: -gtk-icontheme("process-working-symbolic"); }
+spinner:checked { opacity: 1; animation: lr_spin 1s linear infinite; }
+@keyframes lr_spin { to { -gtk-icon-transform: rotate(1turn); } }
+entry progress { margin: 0 -6px; background: none; border: 0; border-bottom: 2px solid @lr_accent; box-shadow: none; }
 
 /* GtkSourceView gutters (Mousepad line numbers) */
 textview.view border, .mousepad textview border, sourceview border, sourceview gutter {

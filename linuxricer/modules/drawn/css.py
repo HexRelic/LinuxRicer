@@ -108,11 +108,13 @@ def gtk4(look: str, c: dict[str, str], dark: bool, title_font: str) -> str:
 # ------------------------------------------------------------------------ GTK 3
 _WB = "headerbar button.titlebutton.titlebutton"  # said twice, to win from what a theme says about it
 _TB = "headerbar button.image-button:not(.titlebutton), headerbar button.toggle:not(.titlebutton)"
+_PANE = ".sidebar:not(.x):not(.x)"  # themes have rules for Thunar's panel by name
+_ROWS = f"{_PANE} treeview.view"  # it is one drawn list, not widgets
 GTK3: Table = (
     ("header", "headerbar, .titlebar:not(.x)"),
-    ("side", "placessidebar, .sidebar"),
-    ("row_hover", ".sidebar row:hover:not(:selected), placessidebar row:hover:not(:selected)"),
-    ("row_on", ".sidebar row:selected, placessidebar row:selected, list row:selected"),
+    ("side", f"placessidebar, {_PANE}"),
+    ("row_hover", f".sidebar row:hover:not(:selected), placessidebar row:hover:not(:selected), {_ROWS}:hover:not(:selected)"),
+    ("row_on", f".sidebar row:selected, placessidebar row:selected, list row:selected, {_ROWS}:selected{SURE}"),
     ("button", f"{PLAIN}, {_TB}, combobox button, spinbutton"),
     ("button_hover", f"{PLAIN}:hover, {', '.join(x + ':hover' for x in _TB.split(', '))}"),
     ("button_down", f"{PLAIN}:active, {PLAIN}:checked, {', '.join(f'{x}:active, {x}:checked' for x in _TB.split(', '))}"),
@@ -122,7 +124,7 @@ GTK3: Table = (
     ("menu", "menu, .menu, .context-menu, popover.background"),
     ("item_hover", "menu > menuitem:hover, .menu menuitem:hover, menubar > menuitem:hover, modelbutton.flat:hover"),
     ("tab_on", f"notebook > header tab:checked{SURE}"),
-    ("thing_on", "iconview:selected, .view.cell:selected, flowboxchild:selected"),
+    ("thing_on", "iconview:selected, .view.cell:selected, flowboxchild:not(#entry):selected"),  # #entry: Wofi, where this file would win from Wofi's own
     ("mark", "check, radio"), ("mark_on", "check:checked, radio:checked, check:indeterminate"),
     ("switch", "switch"), ("switch_on", "switch:checked"), ("knob", "switch slider"),
     ("trough", "scale trough, progressbar trough"), ("fill", "scale highlight, progressbar progress"),
@@ -137,9 +139,14 @@ checkbutton check, radiobutton radio { margin-right: 6px; }
 """
 
 
+SHADOWS = re.compile(r"(?<![\w-])((?:box|text|icon)-shadow:\s*)([^;{}]*,[^;{}]*?)(?=\s*(?:!important|[;}]))")
+
+
 def _for_gtk3(css: str) -> str:
-    """GTK 3 reads no data addresses and has fewer words: those declarations are left out."""
-    return DECLARATION.sub(lambda m: "" if '"data:' in m.group(2) else m.group(0), css)
+    """GTK 3 reads no data addresses and has fewer words: those declarations are left out. And it paints the last shadow of a list
+    on top, where CSS and GTK 4 put the first: three lines around a window were one broad one."""
+    css = DECLARATION.sub(lambda m: "" if '"data:' in m.group(2) else m.group(0), css)
+    return SHADOWS.sub(lambda m: m.group(1) + ", ".join(reversed(re.split(r",\s*(?![^()]*\))", m.group(2)))), css)
 
 
 def _discs(look: str, t: dict[str, str]) -> str:
@@ -160,18 +167,20 @@ def _frame3(look: str, t: dict[str, str]) -> str:
     lines, r = LOOKS[look].frame3(t)
     free = "window.csd:not(.maximized):not(.fullscreen):not(.tiled)"
     return (f"decoration {{ border-radius: {r}px; box-shadow: {lines}; }}\n{free} headerbar, {free} .titlebar {{ border-radius: {r}px {r}px 0 0; }}\n"
-            f".maximized decoration, .fullscreen decoration, .tiled decoration {{ border-radius: 0; box-shadow: none; }}\n{free}, {free}.background {{ border-radius: {r}px {r}px 0 0; }}")
+            f".maximized decoration, .fullscreen decoration, .tiled decoration {{ border-radius: 0; box-shadow: none; }}\ntooltip decoration, .csd.popup decoration {{ border: none; border-radius: 0; box-shadow: none; background: none; }}\n{free}, {free}.background {{ border-radius: {r}px {r}px 0 0; }}")
 
 
 def gtk3(look: str, c: dict[str, str], dark: bool, title_font: str) -> str:
     keep, t = parts(look, c, dark, pictures=False), tones(look, c, dark)
     LOOKS[look].gtk3(keep, t)
     ink = re.search(r"(?:^|;)\s*color: ([^;]+);", keep["side"])
+    flat = re.search(r"(?:^|;)\s*background: (#[0-9a-fA-F]{6});", keep["side"])  # each row lies on its own ground, so nothing of the pointer stays behind
     more = f"""
+{_ROWS} {{ background: {flat.group(1) if flat else "none"}; border: none; box-shadow: none; transition: none; }}
 headerbar .title {{ font-family: "{title_font}"; }}
 window {{ font-feature-settings: "lnum"; }}
 {_TB} {{ border-radius: {keys.radius(LOOKS[look].key)}; min-width: 22px; min-height: 22px; }}
-.sidebar row:not(:selected), .sidebar row:not(:selected) label, placessidebar row:not(:selected) label, .sidebar treeview.view:not(:selected) {{ color: {ink.group(1) if ink else c['fg']}; }}
+.sidebar row:not(:selected), .sidebar row:not(:selected) label, placessidebar row:not(:selected) label, {_ROWS}:not(:selected) {{ color: {ink.group(1) if ink else c['fg']}; }}
 .sidebar row:selected label, placessidebar row:selected label, notebook > header tab:checked{SURE} label {{ color: inherit; }}
 treeview.view header button{SURE} {{ border-width: 0 0 2px 0; border-radius: 0; box-shadow: none; margin: 0; }}
 treeview.view:selected{SURE} {{ border-radius: 0; box-shadow: none; }}
@@ -243,6 +252,12 @@ OBSIDIAN: Table = (
 )
 
 
+def side_ink(look: str, c: dict[str, str], dark: bool) -> str:
+    """The colour of the words in a sidebar."""
+    found = re.search(r"(?:^|;)\s*color: (#[0-9a-fA-F]{6})", parts(look, c, dark)["side"])
+    return found.group(1) if found else c["fg"]
+
+
 def obsidian(look: str, c: dict[str, str], dark: bool, title_font: str) -> str:
     """After the recoloured Wildstyle theme: this look's lines, corners and selections instead of stickers."""
     t, s = tones(look, c, dark), LOOKS[look].shape
@@ -267,7 +282,7 @@ WAYBAR: Table = (
     ("danger", "#workspaces button.urgent"),
     ("tip", "tooltip"),
 )
-WOFI: Table = (("bar", "window"), ("entry", "#input"), ("entry_focus", "#input:focus"), ("row_on", "#entry:selected"))
+WOFI: Table = (("bar", "#outer-box"), ("entry", "#input"), ("entry_focus", "#input:focus"), ("row_on", "#entry:selected"))
 
 
 ULAUNCHER: Table = (("menu", ".app"), ("entry", ".input"), ("entry_focus", ".input:focus"), ("item", ".item-box"), ("item_hover", ".selected.item-box"))
@@ -284,14 +299,25 @@ def ulauncher(look: str, c: dict[str, str], dark: bool) -> tuple[str, dict[str, 
     return out + f"\n.input {{ padding: 8px 12px; margin: 4px; }}\n.item-box {{ margin: 1px 8px; }}\n.input selection {{ background-color: {t['marker']}; color: {t['on_marker']}; }}\n", files
 
 
-def waybar(look: str, c: dict[str, str], dark: bool, title_font: str, size: int) -> str:
+def waybar_ground(look: str, c: dict[str, str], dark: bool) -> tuple[str, str]:
+    """The colour of the bar, and of the words on it."""
+    bar = parts(look, c, dark)["bar"]
+    found = [re.search(rf"(?:^|;)\s*{k}: [^;]*?(#[0-9a-fA-F]{{6}})", bar) for k in ("background(?:-color)?", "color")]
+    return found[0][1] if found[0] else c["bg_alt"], found[1][1] if found[1] else c["fg"]
+
+
+SMALL_FIGURES = ("Mountains of Christmas", "Elsie Swash Caps", "IM FELL English SC")  # a zero half as high as a letter: fine in a title, no time to read in a bar
+
+
+def waybar(look: str, c: dict[str, str], dark: bool, title_font: str, size: int, ui_font: str = "") -> str:
+    clock = f'"{ui_font}"; font-weight: bold; font-size: {size}px' if ui_font and title_font in SMALL_FIGURES else f'"{title_font}"; font-size: {size + 3}px'
     return _for_gtk3(f"""
 window#waybar {{ background: transparent; color: {c['fg']}; font-feature-settings: "lnum"; }}
 {_rules(WAYBAR, parts(look, c, dark))}
 .modules-left, .modules-center, .modules-right {{ padding: 2px 10px; margin: 6px 10px {LOOKS[look].under}px 10px; }}
 #workspaces button.active label, #workspaces button.focused label {{ color: inherit; }}
 tooltip label {{ color: inherit; }}
-#clock {{ font-family: "{title_font}"; font-size: {size + 3}px; }}
+#clock {{ font-family: {clock}; }}
 """)
 
 
@@ -312,6 +338,9 @@ def shell_files(look: str, c: dict[str, str], dark: bool) -> dict[str, bytes]:
 def bar_words(look: str, c: dict[str, str], dark: bool) -> str:
     """The colour of what is written on the top bar."""
     return C.ensure_contrast(c["fg"], tones(look, c, dark)[LOOKS[look].shape["bar"]], 7)
+
+
+DOCK = ", ".join(f"#dashtodockContainer.{side}{more} #dash .dash-background" for side in ("bottom", "left", "right", "top") for more in ("", ".shrink", ".fixed", ".shrink.fixed"))
 
 
 def calendar(ink: str, quiet: str, paper: str, over: str, on: str, on_fg: str) -> str:
@@ -343,16 +372,16 @@ def shell(look: str, c: dict[str, str], dark: bool, title_font: str = "", floati
     wall = t[LOOKS[look].wall]  # behind the overview
     on_wall = C.ensure_contrast(c["fg"], wall, 7)
     thin, box = max(1, wide - 1), s.get("box", small)
-    dock = ", ".join(f"#dashtodockContainer.{side}{more} #dash .dash-background" for side in ("bottom", "left", "right", "top") for more in ("", ".shrink", ".fixed", ".shrink.fixed"))
     words = f' font-family: "{title_font}";' if title_font else ""
     heading = words + (f" font-size: {LOOKS[look].title_size}em;" if words and LOOKS[look].title_size > 1.2 else "")  # narrow title fonts need the room
-    top = plates.use(look, "bar.svg").replace(";", " !important;") if floating else f"background-color: {bar}; border-bottom: {thin}px solid {line};"
+    top = plates.use(look, "bar.svg").replace(";", " !important;") if floating else f"background-color: {bar} !important; border-bottom: {thin}px solid {line};"  # Ubuntu's own sheet says !important too
     return f"""
 /* ---- drawn look: {look} ---- */
 stage {{ font-feature-settings: "lnum"; }}
 #panel, .calendar .calendar-day, .calendar .calendar-day-heading, .calendar .calendar-week-number, .unlock-dialog-clock .unlock-dialog-clock-time {{ font-feature-settings: "lnum", "tnum"; }}
 #panel, #panel:overview {{ {top} }}
 #panel .panel-button, #panel:overview .panel-button, #panel:overview .panel-button.clock-display, #panel .panel-button StLabel, #panel .panel-button StIcon, #panel .clock {{ color: {on_bar}; }}
+#panel .system-status-icon {{ color: {on_bar} !important; }}
 #panel .panel-button:hover, #panel .panel-button:active, #panel .panel-button:checked,
 #panel:overview .panel-button:hover, #panel:overview .panel-button:active, #panel:overview .panel-button:checked, #panel:overview .panel-button:active:hover, #panel:overview .panel-button:checked:hover {{ background-color: {hit}; color: {on_hit}; border-radius: {small}; box-shadow: none; }}
 #panel .panel-button:hover StLabel, #panel .panel-button:active StLabel, #panel .panel-button:checked StLabel, #panel .panel-button:hover .clock, #panel .panel-button:checked .clock,
@@ -363,7 +392,7 @@ stage {{ font-feature-settings: "lnum"; }}
 .popup-menu-content, .candidate-popup-content, .quick-settings, .modal-dialog, .osd-window, .switcher-list, .notification-banner {{
   {plates.use(look, "plate.svg")} color: {ink}; padding: {plates.padding(look)}; }}
 .popup-menu-item {{ border-radius: {small}; }}
-.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item.selected {{ background-color: {hot}; color: {on_hot}; }}
+.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected, .popup-menu-item.selected {{ background-color: {hot} !important; color: {on_hot}; }}
 .popup-separator-menu-item .popup-separator-menu-item-separator {{ background-color: {line}; }}
 .quick-toggle {{ border: {thin}px solid {line}; border-radius: {small}; background-color: {paper}; color: {ink}; }}
 .quick-toggle:hover, .quick-toggle:focus {{ background-color: {C.mix(paper, on, 0.25)}; }}
@@ -379,7 +408,7 @@ stage {{ font-feature-settings: "lnum"; }}
 .quick-toggle-menu {{ background-color: {paper}; border: {thin}px solid {line}; border-radius: {box}; color: {ink}; }}
 .slider {{ -barlevel-active-background-color: {on}; -barlevel-background-color: {C.mix(paper, line, 0.25)}; -barlevel-border-color: {line}; -barlevel-border-width: {1 if wide < 3 else 2}px;
   -barlevel-active-border-color: {line}; color: {hot}; }}
-#dash .dash-background, {dock} {{ {plates.use(look, "bar.svg").replace(";", " !important;")} }}
+#dash .dash-background, {DOCK} {{ {plates.use(look, "bar.svg").replace(";", " !important;")} }}
 #dash .dash-item-container .show-apps .overview-icon, #dash .dash-item-container .show-apps StIcon {{ color: {on_bar}; background-color: transparent; }}
 #dash .dash-item-container .overview-tile .overview-icon {{ color: {on_bar}; background-color: transparent; }}
 #dash .dash-item-container .show-apps:hover .overview-icon, #dash .dash-item-container .overview-tile:hover .overview-icon {{ background-color: {C.rgba(on, 0.45)}; border-radius: {s.get("app", small)}; }}

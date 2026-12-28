@@ -15,6 +15,7 @@ import sys
 import tarfile
 import tempfile
 import threading
+import time
 import tomllib
 import unittest
 import zipfile
@@ -113,6 +114,24 @@ class TestBlocks(unittest.TestCase):
         self.assertEqual(fsutil.load_jsonc(out)["a"], 1)
         empty = fsutil.jsonc_set_top("", "x", True)
         self.assertEqual(json.loads(empty), {"x": True})
+
+    def test_one_key_at_the_top_of_a_json_file(self):
+        put = fsutil.jsonc_set_top
+        nested = put('{\n  "[markdown]": {"font": "a"},\n  "x": 1\n}', "font", "b")
+        self.assertEqual(json.loads(nested), {"font": "b", "[markdown]": {"font": "a"}, "x": 1}, "the one inside is another setting")
+        for old in ('{"t": {"name": "a", "mode": "dark"}, "x": 1}', '{\n  "t": { // "}" mine\n    "name": "a" },\n  "x": 1 }', '{"x": "\\"}, \\"t\\": 1", "t": [1, {"t": 2}]}'):
+            with self.subTest(old):
+                x = fsutil.load_jsonc(old)["x"]
+                once = put(old, "t", {"name": "b"})
+                self.assertEqual(fsutil.load_jsonc(once), {"x": x, "t": {"name": "b"}})
+                self.assertEqual(put(once, "t", {"name": "b"}), once, "a second time changes nothing")
+        # until 1.12.1 every apply added one more of these to the cli.json of OpenCode
+        many = '{\n    "t": {"name": "b"},\n    "t": {"name": "b"},\n  // mine\n    "t": {"name": "b"},\n  "x": 1\n}\n'
+        self.assertEqual(put(many, "t", {"name": "b"}), '{\n  // mine\n    "t": {"name": "b"},\n  "x": 1\n}\n')
+        self.assertEqual(put('{"t": 1, "x": 2, "t": 3}', "t", 4), '{"x": 2, "t": 4}')
+        for bad in ("[1]", "{broken", '{"a": }', '{"a": 1', '{"a" 1}'):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                put(bad, "t", 1)
 
 
 class TestAssignments(unittest.TestCase):
@@ -1897,8 +1916,72 @@ class TestFonts(unittest.TestCase):
         self.assertFalse(self.folder.exists())
 
 
+class TestStaying(unittest.TestCase):
+    def test_an_apply_does_not_wait_for_a_program_that_goes_on_running(self):
+        t = time.monotonic()
+        self.assertTrue(runner.run(runner.staying(["sleep", "8"]), timeout=6).ok)
+        self.assertLess(time.monotonic() - t, 4)
+
+
+class TestXfconfNumbers(unittest.TestCase):
+    def test_the_way_xfconf_writes_a_number_is_not_a_change(self):
+        same = actions.xfconf_same
+        self.assertTrue(same(["0.070600", "0.950000"], ["0.0706", "0.95"]) and same(["true"], ["true"]) and same(None, None))
+        self.assertFalse(same(["0.0706"], ["0.0707"]) or same(["Sans 10"], ["Sans 11"]) or same(["1"], ["1", "2"]) or same(None, ["1"]) or same(["true"], ["false"]))
+        from linuxricer.engine import drift
+        self.assertTrue(drift.is_same(["0.930000"], ["0.93"]))
+
+
+class TestPicomOnXfce(unittest.TestCase):
+    """Without a compositor every transparent window is black, so Xfwm4's never goes off unless Picom runs."""
+
+    AUTO = paths.CONFIG / "autostart/linuxricer-picom.desktop"
+
+    def plan(self, mid, also=("picom", "xfwm"), desktop="xfce", **options):
+        from linuxricer.modules.base import Context
+        rice = Rice()
+        rice.modules["picom"] = options
+        env = mock.Mock(desktop=desktop, is_wayland=False)
+        return M.get(mid).plan(Context(rice, env, M.get(mid), None, frozenset(also)))
+
+    def compositing(self, plan):
+        return [a.values[0][1] for a in plan.actions if isinstance(a, actions.Xfconf) and a.prop == "/general/use_compositing"]
+
+    def test_picom_alone_changes_nothing_about_xfwm(self):
+        plan = self.plan("picom")
+        self.assertEqual([a.path.name for a in plan.files], ["picom.conf"], "it would fight with Xfwm4 at every login")
+        self.assertEqual(self.compositing(plan) + self.compositing(self.plan("xfwm")), ["true"])
+        self.assertEqual(self.compositing(self.plan("picom", also=("picom",))), ["true"], "earlier versions turned it off")
+
+    def test_an_old_autostart_file_is_switched_off(self):
+        self.AUTO.parent.mkdir(parents=True, exist_ok=True)
+        self.AUTO.write_text("[Desktop Entry]")
+        self.addCleanup(self.AUTO.unlink)
+        plan = self.plan("picom")
+        self.assertIn("Hidden=true", next(a.content for a in plan.files if a.path == self.AUTO))
+        self.assertEqual([a.label for a in plan.actions if isinstance(a, actions.Command)], ["Give transparency back to Xfwm4"])
+
+    def test_picom_may_replace_it_and_other_desktops_are_as_before(self):
+        plan = self.plan("picom", xfwm_off=True)
+        self.assertEqual(self.compositing(plan) + self.compositing(self.plan("xfwm", xfwm_off=True)), [], "only the script switches it")
+        self.assertIn("linuxricer-start.sh", next(a.content for a in plan.files if a.path == self.AUTO))
+        self.assertIn("Exec=picom --config", next(a.content for a in self.plan("picom", desktop="i3").files if a.path == self.AUTO))
+
+    def test_xfwm_takes_over_again_when_picom_ends_or_fails(self):
+        script = next(a.content for a in self.plan("picom", xfwm_off=True).files if a.path.name == "linuxricer-start.sh")
+        for running, fails in ((False, False), (False, True), (True, False)):
+            with self.subTest(running=running, fails=fails), tempfile.TemporaryDirectory(prefix="lr-picom-") as d:
+                log = Path(d) / "log"
+                for name, body in (("xfconf-query", 'echo "$@" | sed "s/.* //" >> %s'), ("picom", "echo picom >> %s; exit " + str(int(fails))),
+                                   ("pkill", "true %s; exit " + str(int(not running))), ("sleep", "true %s")):
+                    (Path(d) / name).write_text("#!/bin/sh\n" + body % log + "\n")
+                    (Path(d) / name).chmod(0o755)
+                subprocess.run(["sh", "-c", script], env={"PATH": f"{d}:/usr/bin:/bin"}, check=True, timeout=20)
+                self.assertEqual(log.read_text().split(), ["false"] if running else ["false", "picom", "false", "true"])
+
+
 class TestAssistants(unittest.TestCase):
-    """Claude, OpenCode and Hermes: files that can hold keys, so only one line of them may change."""
+    """Claude, ChatGPT, OpenCode and Hermes: files that can hold keys, so only one line of them may change."""
 
     def ctx(self, mid, rice=None, **options):
         from linuxricer.modules.base import Context
@@ -1916,7 +1999,7 @@ class TestAssistants(unittest.TestCase):
         self.assertIn("// mine", kept)
         for bad in ("[1]", "{broken", "not json"):
             self.assertIsNone(set_key(bad, "theme", "l"), "left alone")
-        self.assertIsNone(set_key('{ // a comment that would get lost\n "theme": {"b": 2}}', "theme", "l"))
+        self.assertIn("// kept", set_key('{ // kept\n "theme": {"b": 2}}', "theme", "l"))
         got = json.loads(_pick_in_cli_json('{"tabs": {"mode": "off"}, "theme": {"name": "nord", "mode": "dark"}}'))
         self.assertEqual(got, {"tabs": {"mode": "off"}, "theme": {"name": "linuxricer", "mode": "dark"}})
         self.assertEqual(json.loads(_pick_in_cli_json('{"mouse": true}')), {"mouse": True, "theme": {"name": "linuxricer"}})
@@ -1933,6 +2016,132 @@ class TestAssistants(unittest.TestCase):
         theme = json.loads(plan.files[0].content)
         self.assertEqual([theme["id"], theme["theme"]["background"]], ["linuxricer", "none"])
         self.assertEqual({len(theme[m]["palette"]) for m in ("light", "dark")}, {11})
+
+    def apply(self, *actions):
+        from linuxricer.core import history
+        from linuxricer.core.actions import Plan
+        from linuxricer.core.executor import Executor
+        res = Executor().apply([Plan("x", list(actions))], "x")
+        return res, history.get(res.txn_id) if res.txn_id else None
+
+    def test_chatgpt_gets_its_own_kind_of_theme(self):
+        from linuxricer.core.state import shipped_rices
+        from linuxricer.modules.ai import CODE_THEMES, _chatgpt
+        named = {}
+        for d in shipped_rices():
+            r = Rice()
+            r.load_dict(d, trusted=True)
+            got = _chatgpt(self.ctx("chatgpt", r))
+            with self.subTest(d["name"]):
+                mode = r.palette.variant
+                big = mode.capitalize()
+                self.assertEqual(list(got), ["appearanceTheme", f"appearance{big}CodeThemeId", f"appearance{big}ChromeTheme"])
+                t = got[f"appearance{big}ChromeTheme"]
+                # the app drops a theme with one key too few, and takes a contrast above its own as a wish for high contrast
+                self.assertEqual(sorted(t), ["accent", "contrast", "fonts", "ink", "opaqueWindows", "semanticColors", "surface"])
+                self.assertEqual([got["appearanceTheme"], t["contrast"]], [mode, {"dark": 60, "light": 45}[mode]])
+                for v in (t["accent"], t["ink"], t["surface"], *t["semanticColors"].values()):
+                    self.assertRegex(v, "^#[0-9a-f]{6}$")
+                self.assertGreaterEqual(color.contrast(t["ink"], t["surface"]), 6.9)
+                code = got[f"appearance{big}CodeThemeId"]
+                self.assertTrue(code == "codex" or mode in CODE_THEMES[code].split())
+                named[r.palette.name] = code
+        self.assertEqual([named[n] for n in ("Nord", "Catppuccin Mocha", "CyberNetrunner")], ["nord", "catppuccin", "codex"])
+
+    def test_chatgpt_keeps_the_rest_of_its_settings(self):
+        import tomllib
+        from linuxricer.core import appsettings as S, history
+        from linuxricer.core.actions import AppSetting
+        old = ('model = "x" # mine\n\n[desktop]\nappearanceTheme = "system"\nfollowUpQueueMode = "steer"\n\n[desktop.appearanceDarkChromeTheme]\naccent = "#111111"\n'
+               '# a note\n\n[desktop.appearanceDarkChromeTheme.fonts]\nui = "Old"\n\n[mcp_servers.a]\nargs = [\n  "[desktop]",\n]\n\n[mcp_servers.a.env]\nTOKEN = "secret"\n')
+        S.CHATGPT.parent.mkdir(parents=True, exist_ok=True)
+        S.CHATGPT.write_text(old)
+        S.CHATGPT.chmod(0o600)
+        self.addCleanup(S.CHATGPT.unlink, missing_ok=True)
+        want = {"appearanceTheme": "dark", "appearanceDarkChromeTheme": {"accent": "#ff0000", "fonts": {"ui": "A \"B\""}, "opaqueWindows": True}}
+        res, txn = self.apply(AppSetting("chatgpt", want))
+        self.assertEqual([res.warnings, res.changed, S.read("chatgpt", want)], [[], 1, want])
+        new = S.CHATGPT.read_text()
+        self.assertEqual({**tomllib.loads(new), "desktop": 0}, {**tomllib.loads(old), "desktop": 0})
+        self.assertEqual(tomllib.loads(new)["desktop"]["followUpQueueMode"], "steer")
+        for kept in ('model = "x" # mine', "# a note", 'args = [\n  "[desktop]",\n]'):
+            self.assertIn(kept, new)
+        self.assertEqual(S.CHATGPT.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn("secret", "".join(p.read_text() for p in txn.dir.rglob("*") if p.is_file()), "no copy of a file with keys in it")
+        self.assertEqual(self.apply(AppSetting("chatgpt", want))[1], None, "nothing to do the second time")
+        # you trust another folder meanwhile: undo leaves that alone
+        S.CHATGPT.write_text(new + '\n[projects."/x"]\ntrust_level = "trusted"\n')
+        self.assertEqual(history.restore(txn), [])
+        back = tomllib.loads(S.CHATGPT.read_text())
+        self.assertEqual(back.pop("projects"), {"/x": {"trust_level": "trusted"}})
+        self.assertEqual(back, tomllib.loads(old))
+
+    def test_chatgpt_settings_of_every_shape(self):
+        import tomllib
+        from linuxricer.core.appsettings import toml_edit
+        want = {"a": "dark", "b": {"c": 1, "d": {"e": "f"}}, "gone": None}
+        for old in (None, "", "x = 1", "[desktop]", "[desktop]\na = 1\ngone = 3\n", "[desktop.b]\nc = 2\n[y]\nz = 1\n", "[y]\n[desktop]\nb = { c = 3 }\n\n# end\n[z]\n",
+                    "[ desktop . \"b\" . d ]\ne = 1\n[desktop]\n\"a\" = 1\nk = [\n  1,\n]\n", "[desktop]\r\na = 1\r\nq = 2\r\n"):
+            with self.subTest(old):
+                new = toml_edit(old, "desktop", want)
+                doc, was = tomllib.loads(new), tomllib.loads(old or "")
+                self.assertEqual({**doc.pop("desktop")}, {**{k: v for k, v in was.pop("desktop", {}).items() if k not in want}, "a": "dark", "b": want["b"]})
+                self.assertEqual(doc, was)
+                self.assertEqual(toml_edit(new, "desktop", want), new, "it doesn't grow")
+        for bad in ("desktop = 1", "[[desktop]]\n", "desktop.a = 1", "desktop = { a = 1 }", "broken ["):
+            with self.subTest(bad), self.assertRaises(ValueError):
+                toml_edit(bad, "desktop", want)
+
+    def test_opencode_desktop_is_chosen_in_its_database(self):
+        import sqlite3
+        from linuxricer.core import appsettings as S, history
+        from linuxricer.core.actions import AppSetting
+        self.assertFalse([a for a in M.get("opencode").plan(self.ctx("opencode")).actions if isinstance(a, AppSetting)], "never started: nothing to write to")
+        S.OPENCODE.parent.mkdir(parents=True, exist_ok=True)
+        db = sqlite3.connect(S.OPENCODE, isolation_level=None)
+        self.addCleanup(lambda: [db.close(), *(p.unlink() for p in S.OPENCODE.parent.glob("opencode.sqlite*"))])
+        db.execute("PRAGMA journal_mode = WAL")
+        db.execute("CREATE TABLE state (name TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (name, key)) WITHOUT ROWID")
+        db.execute("INSERT INTO state VALUES ('opencode.global.dat', 'chats', 'secret', 1)")
+        acts = []
+        for told in (False, True):
+            with mock.patch("linuxricer.modules.ai._mode_is_told", return_value=told):
+                acts += [a for a in M.get("opencode").plan(self.ctx("opencode")).actions if isinstance(a, AppSetting)]
+        bare, act = acts
+        self.assertEqual([bare.values, act.values], [{"theme": "linuxricer", "appearance": "dark"}, {"theme": "linuxricer"}])
+
+        def row():
+            got = db.execute("SELECT value FROM state WHERE key = 'rune.settings'").fetchone()
+            return got and json.loads(got[0])
+        for was in (None, {"appearance": "system", "theme": "nord", "x": [1, None]}, {"x": 1}):
+            with self.subTest(was):
+                db.execute("DELETE FROM state WHERE key = 'rune.settings'")
+                if was is not None:
+                    db.execute("INSERT INTO state VALUES ('opencode.global.dat', 'rune.settings', ?, 1)", (json.dumps(was),))
+                res, txn = self.apply(act)
+                self.assertEqual([res.warnings, row()], [[], {**(was or {}), "theme": "linuxricer"}])
+                self.assertNotIn("secret", "".join(p.read_text() for p in txn.dir.rglob("*") if p.is_file()))
+                self.assertIsNone(self.apply(act)[1], "it is chosen already")
+                self.assertEqual([history.restore(txn), row()], [[], was or {}])
+        db.execute("PRAGMA locking_mode = EXCLUSIVE")  # as OpenCode does while it is open
+        db.execute("BEGIN EXCLUSIVE")
+        db.execute("COMMIT")
+        res, txn = self.apply(act)
+        self.assertIn("close OpenCode and apply again", " ".join(res.warnings))
+        self.assertEqual([row(), txn], [{"x": 1}, None])
+        self.assertEqual(db.execute("SELECT value FROM state WHERE key = 'chats'").fetchone(), ("secret",))
+
+    def test_a_snapshot_has_the_old_colours_of_chatgpt(self):
+        from linuxricer.core import appsettings as S
+        from linuxricer.engine import snapshot
+        S.CHATGPT.parent.mkdir(parents=True, exist_ok=True)
+        S.CHATGPT.write_text('[desktop]\nappearanceTheme = "light"\n')
+        self.addCleanup(S.CHATGPT.unlink, missing_ok=True)
+        env, rice = E.get(), Rice()
+        txn = snapshot.take(env, rice, force=True)
+        S.write("chatgpt", {"appearanceTheme": "dark", "appearanceDarkChromeTheme": {"accent": "#ffffff"}})
+        snapshot.rollback(env, rice, txn)
+        self.assertEqual(S.read("chatgpt", ["appearanceTheme", "appearanceDarkChromeTheme"]), {"appearanceTheme": "light", "appearanceDarkChromeTheme": None})
 
     def test_hermes_changes_its_own_settings(self):
         from linuxricer.modules import ai

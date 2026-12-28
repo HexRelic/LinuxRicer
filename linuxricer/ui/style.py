@@ -148,6 +148,48 @@ def rules(settings, ui_font: str = "") -> str:
 
 
 RULES = """
+/* ---------- a wall around this window ----------
+   The gtk.css of a rice, or your own, is read by every GTK program, this one too. Whatever it says about a kind of widget is said
+   here again, and this file has the last word. So the window looks the same with every rice, and its words can be read.
+   Their selectors say as little as possible: every rule below them wins. */
+* { color: inherit; text-shadow: none; }
+button { background: none; border: none; border-image: none; border-radius: 9px; box-shadow: none; outline: 0 solid transparent; margin: 0; padding: 5px 10px;
+  min-height: 24px; min-width: 16px; font-weight: 700; transition: background 150ms ease-out; }
+entry, spinbutton { background: @c_ctl; border: none; border-image: none; border-radius: 9px; box-shadow: none; outline: 0 solid transparent; margin: 0; padding: 0 9px; min-height: 34px; }
+dropdown { background: none; border: none; border-image: none; box-shadow: none; margin: 0; padding: 0; min-height: 0; }
+switch, switch > slider, check, radio { border: none; border-image: none; box-shadow: none; outline: 0 solid transparent; margin: 0; }
+trough, highlight, progress, scale slider { border: none; border-image: none; box-shadow: none; outline: 0 solid transparent; }
+progressbar trough { background: @c_ctl2; border-radius: 99px; }
+progressbar progress { background: @c_accent; border-radius: 99px; }
+scrollbar > range > trough > slider { background: alpha(@c_ink, 0.25); background-clip: padding-box; border: 8px solid transparent; border-image: none; border-radius: 99px;
+  box-shadow: none; margin: -8px; min-width: 8px; min-height: 8px; }
+scrollbar > range > trough > slider:hover, scrollbar > range > trough > slider:active { background-color: alpha(@c_ink, 0.45); }
+scrollbar.overlay-indicator:not(.hovering) > range > trough > slider { min-width: 3px; min-height: 3px; }
+scrollbar.vertical > range > trough > slider, scrollbar.overlay-indicator.vertical > range > trough > slider { min-height: 40px; }
+scrollbar.horizontal > range > trough > slider, scrollbar.overlay-indicator.horizontal > range > trough > slider { min-width: 40px; }
+list, listview, flowbox, flowboxchild, row { background: none; border: none; border-image: none; box-shadow: none; }
+row { border-radius: 9px; font-weight: 400; }
+row:hover { background: @c_ctl; }
+row:selected { background: @c_ctl2; }
+popover listview > row { margin: 0 6px; padding: 9px 12px; min-height: 0; }
+popover > contents { background: @c_panel; color: @c_ink; border: none; border-image: none; outline: 0 solid transparent; box-shadow: 0 2px 14px 3px alpha(black, 0.12), 0 0 0 1px alpha(black, 0.16); border-radius: 15px; padding: 6px; }
+popover > arrow { background: @c_panel; border: none; }
+popover separator { background: @c_line; border-radius: 0; min-height: 1px; }
+modelbutton { background: none; border: none; border-image: none; border-radius: 9px; box-shadow: none; outline: 0 solid transparent; margin: 0; padding: 0 12px;
+  min-height: 32px; min-width: 40px; font-weight: 400; }
+modelbutton:hover, modelbutton:selected { background: @c_ctl; }
+tooltip { background: #1b1b1f; color: white; border: none; border-image: none; border-radius: 9px; box-shadow: none; outline: 0 solid transparent; padding: 6px 10px;
+  font-weight: 400; font-style: normal; }
+headerbar { background: none; border: none; border-image: none; box-shadow: none; padding: 0; min-height: 46px; }
+headerbar .title { font-family: inherit; font-size: 1em; font-weight: 700; }
+windowcontrols > button { padding: 0 3px; margin: 0; min-width: 24px; min-height: 24px; }
+windowcontrols > button > image { background: alpha(@c_ink, 0.1); border: none; border-image: none; border-radius: 99px; box-shadow: none; padding: 4px; margin: 0; min-width: 16px; min-height: 16px; animation: none; }
+windowcontrols > button:hover > image { background: alpha(@c_ink, 0.2); }
+textview, textview > text { background: none; border: none; }
+selection { background-color: alpha(@c_accent, 0.4); color: inherit; }
+link { color: @c_link; }
+toast { border: none; border-image: none; outline: 0 solid transparent; box-shadow: 0 2px 8px alpha(black, 0.3); font-weight: 400; padding: 6px; margin: 12px; }
+
 window.lr { background: @c_wall; color: @c_ink; }
 .lr-title, .lr-h1, .lr-h2, .lr-nav button, .lr-sign { font-family: @HEAD@; font-weight: 600; letter-spacing: -0.01em; }
 .lr-title { font-size: 1.3em; margin-top: 4px; }
@@ -232,7 +274,7 @@ scale.lr-mix > trough > slider { min-width: 16px; min-height: 16px; margin: 0; b
 .lr-tabs button:checked { background: @c_ctl; color: @c_ink; }
 .lr-row { padding: @ROW@ 0; }
 .lr-list button, .lr-slots button { font-weight: 400; background: none; box-shadow: none; padding: @Y@ 12px; border-radius: @ROUND@; min-height: 22px; }
-.lr-slots button { padding: 4px 8px 4px 4px; }
+.lr-slots button { padding: 4px 6px 4px 4px; }
 .lr-list button:hover, .lr-slots button:hover { background: @c_ctl; }
 .lr-list button:checked, .lr-slots button:checked { background: @c_ctl; font-weight: 700; }
 .lr-list button.tall { border-radius: 14px; }
@@ -304,7 +346,13 @@ popover.lr-pop > contents { border-radius: 20px; background: @c_panel; }
 .lr-hits, .lr-hits row { background: none; }
 .lr-hits row:selected, .lr-hits row:hover { background: @c_ctl; color: @c_ink; }
 window.lr toast { background: @c_ink; color: @c_wall; border-radius: @ROUND@; }
-window.lr toast button { color: @c_wall; }
+window.lr toast button { color: @c_wall; background: alpha(@c_wall, 0.12); border-radius: @ROUND@; padding: 4px 16px; }
+window.lr toast button:hover { background: alpha(@c_wall, 0.22); }
+window.lr toast button.circular { background: none; padding: 5px; min-width: 24px; }
+window.lr dialog.alert button { background: @c_ctl2; border-radius: @ROUND@; padding: 9px 14px; }
+window.lr dialog.alert button.suggested-action { background: @c_accent; color: @c_on; }
+window.lr dialog.alert button.destructive-action { background: @destructive_bg_color; color: @destructive_fg_color; }
+window.lr dialog.alert button:hover { filter: brightness(1.12); }
 window.lr dialog sheet, window.lr floating-sheet > sheet { border-radius: @BIG@; background: @c_panel; color: @c_ink; }
 window.lr button:focus-visible, window.lr dropdown > button:focus-visible, window.lr scale:focus-visible, window.lr switch:focus-visible { outline: 2px solid @c_accent; outline-offset: 2px; }
 window.lr scrollbar { background: none; border: none; }

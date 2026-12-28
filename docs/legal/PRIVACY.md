@@ -13,7 +13,7 @@ Short version: the app sends nothing about you anywhere, and the author receives
 - 🧒 [Children](#children)
 - 🔄 [Changes to this policy](#changes-to-this-policy)
 
-Last updated: 26 December 2026, for LinuxRicer 1.11.2.
+Last updated: 28 December 2026, for LinuxRicer 1.12.2.
 
 ## In short
 

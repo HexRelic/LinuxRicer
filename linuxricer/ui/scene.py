@@ -10,6 +10,7 @@ import time
 from typing import Any
 
 from ..core import color as C
+from ..core.desktop import xfce_bar_icons
 from ..core.state import DRAWN
 from ..modules.cli import sharp
 from . import bowl
@@ -362,13 +363,20 @@ class Kit:
     def taskbar(self, tag: str | None = None) -> Box:
         """A panel of Xfce with a menu, the open windows and a clock, as high as it will be."""
         opt = self.k.opt
-        high, r = opt("xfce_panel", "size") * self.u, opt("xfce_panel", "radius") * self.u
-        icon, text = self.panel_icon() * self.u / self.em, min(1.2, high / self.e(2.6))
+        high, r = opt("xfce_panel", "bar_size") * self.u, opt("xfce_panel", "radius") * self.u
+        icon, text = xfce_bar_icons(opt("xfce_panel", "bar_size")) * self.u / self.em, max(0.85, min(1.2, high / self.e(2.6)))
         apps = [row(self.i(n, "fg", icon * 0.75), self.t(s, "fg", 1.05 * text, "ui"), gap=self.e(0.5), pad=(0, self.e(0.8)), h=high - self.e(0.5), r=r,
                     bg=self.c("sf") if not i else None) for i, (n, s) in enumerate((("browser", "Firefox"), ("terminal", "~/rice")))]
         px = self.em * 1.1 * text
-        return row(Box(self.i("launcher", "on ac", icon * 0.75), w=high, h=high - self.e(0.5), just="center", bg=self.c("ac"), r=r), *apps, Gap(grow=1),
-                   self.i("bell", "fg", icon * 0.75), Live("clock", px * 3.6, px * 1.5, px=px, font=self.k.font["ui"], c=self.c("fg"), weight=600), gap=self.e(0.6),
+        menu = Box(self.i("launcher", "on ac", icon * 0.75), w=high, h=high - self.e(0.5), just="center", bg=self.c("ac"), r=r)
+        show: list[Node] = []
+        if opt("xfce_panel", "buttons"):
+            from .drawn import emblem
+            pics, side = [emblem(self.k.flavor, what, self.k.p) for what in ("menu", "show")], min(high - self.e(0.3), icon * self.em)
+            if all(pics):
+                menu, show = Box(Pic(pics[0], side, side), w=high, h=high, just="center", align="center"), [Pic(pics[1], side, side)]
+        return row(menu, *apps, Gap(grow=1),
+                   self.i("bell", "fg", icon * 0.75), Live("clock", px * 3.6, px * 1.5, px=px, font=self.k.font["ui"], c=self.c("fg"), weight=600), *show, gap=self.e(0.6),
                    pad=(0, self.e(0.6)), h=high, bg=(self.c("bg2"), opt("xfce_panel", "opacity")), tag=tag)
 
     def panel_icon(self) -> int:

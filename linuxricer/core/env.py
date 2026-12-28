@@ -110,6 +110,35 @@ def session() -> Environment:
     return env
 
 
+OF_THE_SESSION = ("XDG_CURRENT_DESKTOP", "SWAYSOCK", "I3SOCK", "HYPRLAND_INSTANCE_SIGNATURE",  # these say which desktop it is
+                  "XDG_SESSION_DESKTOP", "DESKTOP_SESSION", "XDG_SESSION_TYPE", "DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY")
+
+
+def join_session(proc: Path = Path("/proc")) -> bool:
+    """For a systemd service. Not every desktop tells systemd about itself (GNOME does), and then a service
+    doesn't know which one it runs on. Your other programs do: take it from them. False: no desktop is running."""
+    def screen(has) -> bool:
+        return any(has.get(v) for v in OF_THE_SESSION[:4]) and bool(has.get("DISPLAY") or has.get("WAYLAND_DISPLAY"))
+    if screen(os.environ):
+        return True
+    seen: dict[str, list[dict[str, str]]] = {}
+    for d in proc.iterdir():
+        try:
+            if not d.name.isdigit() or d.stat().st_uid != os.getuid():
+                continue
+            both = (x.partition("=") for x in (d / "environ").read_bytes().decode("utf-8", "replace").split("\0"))
+            has = {k: v for k, _eq, v in both if k in OF_THE_SESSION and v}
+        except OSError:
+            continue  # it has just ended
+        if screen(has):
+            seen.setdefault(has.get("XDG_CURRENT_DESKTOP", ""), []).append(has)
+    if not seen:
+        return False
+    # what most of them say: a tmux from an earlier login can still be there
+    os.environ.update(max(max(seen.values(), key=len), key=len))
+    return True
+
+
 def detect() -> Environment:
     env, osr = session(), _os_release()
     env.distro_id = osr.get("ID", "linux")

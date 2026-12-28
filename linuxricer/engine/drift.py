@@ -77,6 +77,8 @@ def manifest_ident(s: dict) -> str:
     """The record key of a manifest's settings entry."""
     if s.get("kind") == "gsettings":
         return f"gsettings {s['schema']}:{s.get('path') or ''} {s['key']}"
+    if s.get("kind") == "app":
+        return f"app {s['app']}"
     return f"dconf {s['key']}" if s.get("kind") == "dconf" else f"xfconf {s.get('channel')} {s.get('prop')}"
 
 
@@ -94,7 +96,9 @@ def live_settings(entries: list[dict]) -> list[object]:
 
 
 def is_same(live: object, wanted: object) -> bool:
-    return live == wanted if isinstance(live, list) or isinstance(wanted, list) else dsettings.same(live, wanted)  # type: ignore[arg-type]
+    if isinstance(live, list) or isinstance(wanted, list):  # xfconf
+        return actions.xfconf_same(live, wanted)  # type: ignore[arg-type]
+    return dsettings.same(live, wanted)  # type: ignore[arg-type]
 
 
 class Record:
@@ -235,8 +239,19 @@ class Record:
             self.save()
         return out
 
-    def repair_plans(self, drifts: list[Drift], env: Environment, settings=None) -> list[actions.Plan]:
-        """Plans that set only the given things, as they were applied, and reload the programs concerned."""
+    def _never_made(self, a: actions.FileWrite) -> bool:
+        return real(a.path) not in self.d["files"] and not os.path.lexists(a.path)
+
+    def adopt(self, drifts: list[Drift], plans: list[actions.Plan]) -> list[str]:
+        """The files these repairs make for the first time are watched from now on, like the one they belong to."""
+        made = {mid: by for d in drifts if d.kind == "files" for mid, by in self.d["files"].get(d.key, {}).get("by", {}).items()}
+        fresh = {real(a.path): p.module_id for p in plans if p.module_id in made for a in p.files if self._never_made(a)}
+        self.d["files"].update({path: {"sha": "", "by": {mid: made[mid]}} for path, mid in fresh.items()})
+        return list(fresh)
+
+    def repair_plans(self, drifts: list[Drift], env: Environment, settings=None, never_made: bool = False) -> list[actions.Plan]:
+        """Plans that set only the given things, as they were applied, and reload the programs concerned.
+        With ``never_made`` also the files that go with them and that the version which applied them didn't know."""
         out: dict[str, actions.Plan] = {}
         cache: dict = {}
         for d in drifts:
@@ -246,10 +261,9 @@ class Record:
                     out.setdefault("settings", actions.Plan("Settings")).add(_action(e))
                 continue
             for p in self._plans(d.key, env, settings, cache) if d.key in self.d["files"] else []:
-                acts = [a for a in p.files if real(a.path) == d.key]
                 new = p.module_id not in out
                 plan = out.setdefault(p.module_id, actions.Plan(p.title, module_id=p.module_id, parts=p.parts))
-                plan.actions[:0] = acts
+                plan.actions[:0] = [a for a in p.files if real(a.path) == d.key or never_made and self._never_made(a) and a not in plan.actions]
                 if new:
                     plan.add(*(a for a in p.actions if isinstance(a, actions.Command) and a.rerun_on_restore and not a.critical))
         return planner.one_owner(list(out.values()))

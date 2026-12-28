@@ -186,9 +186,10 @@ APP_ICON = (OUT.parent.parent.parent / "docs" / "assets" / "logo.svg").read_text
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+    symbols = OUT / "hicolor" / "scalable" / "actions"  # GTK 4.14 to 4.18 only colours symbols that lie in an icon theme
+    symbols.mkdir(parents=True, exist_ok=True)
     for name, paths in ICONS.items():
-        (OUT / f"lr-{name}-symbolic.svg").write_text(svg(paths), encoding="utf-8")
+        (symbols / f"lr-{name}-symbolic.svg").write_text(svg(paths), encoding="utf-8")
     apps = OUT / "hicolor" / "scalable" / "apps"
     apps.mkdir(parents=True, exist_ok=True)
     (apps / "io.github.hexrelic.LinuxRicer.svg").write_text(APP_ICON, encoding="utf-8")

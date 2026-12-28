@@ -14,7 +14,7 @@ LinuxRicer changes the config files of other programs, so please read the part a
 - 🏛️ [Applicable law and courts](#applicable-law-and-courts)
 - 📮 [Contact](#contact)
 
-Last updated: 26 December 2026, for LinuxRicer 1.11.2.
+Last updated: 28 December 2026, for LinuxRicer 1.12.2.
 
 ## The license comes first
 

@@ -171,9 +171,26 @@ class TestLock(unittest.TestCase):
         rice().save()
         daynight.save({**daynight.DEFAULT_STATE, "enabled": True, "light_at": "00:00", "dark_at": "00:00",
                        "light": by_name("Catppuccin Latte").to_dict(), "dark": by_name("Nord").to_dict()})
-        with mock.patch.object(daynight, "apply_mode", side_effect=lock.Busy("busy")):
-            self.assertEqual(daynight.run_scheduled(), 0)
-        self.assertEqual(daynight.load()["last"], "", "the next run tries again")
+        for there in (True, False):
+            with mock.patch.object(daynight, "apply_mode", side_effect=lock.Busy("busy")) as switch, mock.patch.object(daynight.E, "join_session", return_value=there):
+                self.assertEqual(daynight.run_scheduled(), 0)
+            self.assertEqual(switch.called, there, "without a desktop there is nothing to switch, and nothing to remember")
+            self.assertEqual(daynight.load()["last"], "", "the next run tries again")
+
+    def test_the_timer_finds_the_desktop_it_runs_on(self):
+        proc = Path(tempfile.mkdtemp(prefix="lr-proc-"))
+        now = "XDG_CURRENT_DESKTOP=XFCE\0DISPLAY=:0\0SECRET=x\0"
+        for pid, text in (("10", "XDG_CURRENT_DESKTOP=GNOME\0WAYLAND_DISPLAY=wayland-0\0XDG_SESSION_TYPE=wayland\0"),  # a tmux of yesterday
+                          ("11", now), ("12", now + "XDG_SESSION_TYPE=x11\0XAUTHORITY=/x\0"), ("13", "HOME=/x\0"), ("self", now)):
+            (proc / pid).mkdir()
+            (proc / pid / "environ").write_text(text)
+        with mock.patch.dict(os.environ, {"DISPLAY": ":0"}, clear=True):
+            self.assertTrue(E.join_session(proc))
+            self.assertEqual(dict(os.environ), {"XDG_CURRENT_DESKTOP": "XFCE", "DISPLAY": ":0", "XDG_SESSION_TYPE": "x11", "XAUTHORITY": "/x"})
+            self.assertEqual(E.session().desktop, "xfce")
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertFalse(E.join_session(proc / "13"))
+        self.assertIn("KillMode=process\n", daynight.units()[daynight.UNIT_DIR / daynight.SERVICE], "or Conky and the snow end with the service")
 
 
 class TestTicks(unittest.TestCase):

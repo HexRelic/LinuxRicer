@@ -178,7 +178,8 @@ def next_change(st: dict[str, Any]) -> str:
 # ------------------------------------------------------------- systemd
 def units() -> dict[Path, str]:
     """The timer and its service. The service gets no network and can't gain
-    privileges: switching palettes needs neither."""
+    privileges: switching palettes needs neither. KillMode: what it starts again
+    (Conky, the snow, a wallpaper program) goes on after it."""
     pkg_parent = Path(__file__).resolve().parent.parent.parent
     return {
         UNIT_DIR / SERVICE: f"""[Unit]
@@ -187,10 +188,11 @@ Description=LinuxRicer automatic light/dark switch
 [Service]
 Type=oneshot
 Environment="PYTHONPATH={pkg_parent}"
-ExecStart="{sys.executable}" -m linuxricer --daynight
+ExecStart="{sys.executable}" -P -m linuxricer --daynight
 Nice=10
 TimeoutStartSec=10min
 UMask=0077
+KillMode=process
 NoNewPrivileges=yes
 RestrictAddressFamilies=AF_UNIX
 LockPersonality=yes
@@ -283,7 +285,7 @@ def run_scheduled() -> int:
     if not st.get("enabled"):
         return 0
     mode = wanted_mode(st)
-    if mode == st.get("last"):
+    if mode == st.get("last") or not E.join_session():
         return 0
     engine = Engine()
     engine.recover(interactive=False)

@@ -50,6 +50,8 @@ def how_to_install(win, m) -> Adw.Dialog:
     if cmd:
         body.append(W.h3("From your system's store"))
         body.append(command(win, cmd, run(lambda: packages.run_install(env, pkgs))))
+    elif pkgs and env.pkg_manager:
+        body.append(W.lead(f"The store of {env.distro_name or 'your system'} doesn't have it."))
     if m.flatpak_install and env.has_flatpak:
         body.append(W.h3("From Flathub"))
         body.append(command(win, packages.flatpak_display(m.flatpak_install, scope), run(lambda: packages.run_flatpak(m.flatpak_install, scope))))

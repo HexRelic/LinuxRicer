@@ -91,6 +91,17 @@ def controls(root) -> list[str]:
                    if w.get_mapped() and (isinstance(w, CONTROLS) or w.get_focusable() and getattr(w, "lr_name", ""))} - {""})
 
 
+def tall(root) -> list[str]:
+    """Buttons with words that are higher than one line of them needs: what is beside them has pulled them up."""
+    found = []
+    for w in inside(root, False):
+        if isinstance(w, Gtk.Button) and w.get_mapped() and w.get_height() and any(isinstance(k, Gtk.Label) for k in inside(w)):
+            needs = w.measure(Gtk.Orientation.VERTICAL, w.get_width())[1]
+            if w.get_height() > needs + 1:
+                found.append(f"{words(w)[:40]} is {w.get_height()} high and needs {needs}")
+    return found
+
+
 def press(root, name: str) -> None:
     """Click the button of this name."""
     for w in inside(root):

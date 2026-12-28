@@ -26,10 +26,10 @@ You see every change before it happens, and every change can be undone.
 - **One palette for everything.** 36 built-in palettes plus one for each bundled Obsidian theme, an editor for every colour role and all 16 ANSI colours, contrast checks, and a palette from your wallpaper.
 - **Snow and fireworks.** The Christmas rice can let it snow over your windows, the New Year rice lights fireworks and counts down at midnight. On GNOME, Xfce, KDE Plasma, Cinnamon, Hyprland and Sway; off until you switch it on.
 - **The login screen too.** GDM, LightDM, SDDM and others can wear your rice, without replacing a file of your system.
-- **86 targets.** GTK and libadwaita, GNOME Shell, Xfce, Hyprland, i3 and Sway (with SwayFX corners), COSMIC, KDE colours, Waybar, Rofi, ten terminals, Zsh, Oh My Zsh, Starship, Fish, tmux, Vim and Neovim, VS Code, Obsidian, Joplin, Firefox and Chromium browsers, Thunderbird, LibreOffice, Claude, OpenCode and Hermes, every other Flatpak app, and more. The [user guide](docs/USER-GUIDE.md#supported-targets) has the full list.
+- **87 targets.** GTK and libadwaita, GNOME Shell, Xfce, Hyprland, i3 and Sway (with SwayFX corners), COSMIC, KDE colours, Waybar, Rofi, ten terminals, Zsh, Oh My Zsh, Starship, Fish, tmux, Vim and Neovim, VS Code, Obsidian, Joplin, Firefox and Chromium browsers, Thunderbird, LibreOffice, Claude, OpenCode and Hermes, every other Flatpak app, and more. The [user guide](docs/USER-GUIDE.md#supported-targets) has the full list.
 - **Official ports.** Catppuccin, Nord, Dracula, Gruvbox, Tokyo Night, Rosé Pine and Starfield palettes use those themes' own files for tmux, Vim, kitty, Alacritty, btop and others.
 - **Rices.** 114 of them, sorted by colour: 24 presets and 90 made from Obsidian themes. Save your own, take only parts of another, share one as a single `.lrpack` file.
-- **Generated themes.** A full GTK 2/3/4 theme with Xfwm4 decorations, folder icons in your accent, a cursor theme, 45 wallpaper styles, and opt-in GRUB and Plymouth themes.
+- **Generated themes.** A full GTK 2/3/4 theme with window frames for Xfce and MATE and a panel for Cinnamon, folder icons in your accent, a cursor theme, 45 wallpaper styles, and opt-in GRUB and Plymouth themes.
 - **26 drawn looks, each by day and by night.** An Italian pocket comic, an anime dusk, a shadow theatre, a train yard, a Christmas village, an opera house in a lake, a castle, a volcano, a koi pond, a Greek vase, a film noir, a library, an emergency room, a glass tunnel under a reef, a valley full of balloons, and eleven more. Each draws its own windows, menus, dock, folders, prompts and wallpaper, and the icons of all your apps.
 - **Day and night.** One button turns any rice around, light or dark. Or let it happen on a schedule, or at sunset.
 - **A safety net.** A snapshot of your setup every time the app opens, a pinned *Original setup*, and undo for every apply. An apply that is cut short is taken back at the next start.
@@ -41,6 +41,8 @@ You see every change before it happens, and every change can be undone.
 |---|---|---|
 | <img src="docs/assets/screenshot-apps.png" alt="The Apps page: a drawing of every app" width="280"> | <img src="docs/assets/screenshot-rices.png" alt="The Rices page" width="280"> | <img src="docs/assets/screenshot-compare.png" alt="The line that compares the desktop now with the new one" width="280"> |
 
+Want to see it on your desktop? The [screenshots](docs/screenshots/README.md) show four rices on Xfce, GNOME, KDE Plasma, Cinnamon, MATE, i3 and Sway.
+
 ## Install
 
 You need Python 3.11+, GTK 4.14+, libadwaita 1.5+, PyGObject, pycairo and librsvg. That covers Debian 13, Ubuntu 24.04+, Linux Mint 22+, Fedora 40+ and Arch. Packages are on the releases page. To get updates with the rest of your system, add HexRelic's signed apt or pacman repository instead, as described in the [user guide](docs/USER-GUIDE.md#package-repositories).
@@ -48,13 +50,13 @@ You need Python 3.11+, GTK 4.14+, libadwaita 1.5+, PyGObject, pycairo and librsv
 Debian, Ubuntu and Mint:
 
 ```bash
-sudo apt install ./linuxricer_1.11.2_all.deb
+sudo apt install ./linuxricer_1.12.2_all.deb
 ```
 
 Arch:
 
 ```bash
-sudo pacman -U linuxricer-1.11.2-1-any.pkg.tar.zst
+sudo pacman -U linuxricer-1.12.2-1-any.pkg.tar.zst
 ```
 
 Any distribution, just for your user (into `~/.local`, no root):
@@ -80,6 +82,7 @@ LinuxRicer starts from the GTK theme you already use, and changes nothing until 
 ## Documentation
 
 - [User guide](docs/USER-GUIDE.md): every page and feature, where files live, troubleshooting
+- [Screenshots](docs/screenshots/README.md): Xfce, GNOME, KDE Plasma, Cinnamon, MATE, i3 and Sway, with four rices each
 - [Architecture](ARCHITECTURE.md): how plans, the executor, snapshots and imports work
 - [Security](SECURITY.md): the security model and how to report a problem
 - [Contributing](CONTRIBUTING.md): running from source, tests, adding a target, packaging
@@ -104,7 +107,8 @@ I have tested LinuxRicer on these systems so far:
 | Debian 13 | Xfce 4 | Xfwm4 | LightDM |
 | Ubuntu 26.04 | GNOME 50 | | |
 
-- The other desktops are covered by the automatic tests only. If a target writes something wrong on yours, please open an issue with the file it wrote.
+- KDE Plasma 6.3, Cinnamon 6.4, MATE 1.26, i3, Sway and Hyprland 0.57 have been run with real programs in containers, not on a computer in daily use. [docs/screenshots](docs/screenshots/README.md) shows what came out.
+- COSMIC and the login screens other than LightDM are covered by the automatic tests only. If a target writes something wrong on yours, please open an issue with the file it wrote.
 - Rounded corners on Sway need SwayFX; plain Sway can't round windows.
 - Undo covers what LinuxRicer changed. Changes made by the programs themselves after a reload (for example a plugin install) aren't tracked.
 - Only GRUB is supported as a boot loader theme.

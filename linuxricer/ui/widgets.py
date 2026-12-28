@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 import difflib
+import math
 from pathlib import Path
 from typing import Any, Callable, Iterable, Sequence
 
@@ -13,7 +14,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("PangoCairo", "1.0")
 gi.require_version("PangoFc", "1.0")
-from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango, PangoCairo, PangoFc  # noqa: E402,F401 - PangoFc: fonts_changed()
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gsk, Gtk, Pango, PangoCairo, PangoFc  # noqa: E402,F401 - PangoFc: fonts_changed()
 
 from ..core import color as C  # noqa: E402
 from ..core.log import log  # noqa: E402
@@ -99,7 +100,7 @@ def later(fn: Callable[[], Any]) -> None:
 
 # ------------------------------------------------------------------ buttons
 def button(text: str, on_click: Callable[[], Any] | None = None, glyph: str = "", *classes: str, tip: str = "") -> Gtk.Button:
-    b = Gtk.Button(css_classes=["lr-btn", *classes])
+    b = Gtk.Button(css_classes=["lr-btn", *classes], valign=Gtk.Align.CENTER)  # what is beside it can be higher: it stays as it is
     fill_button(b, text, glyph)
     if tip:
         b.set_tooltip_text(tip)
@@ -213,6 +214,29 @@ class Flow(Holder):
                 k.size_allocate(r, -1)
                 x += w + self.gap
             y += tall + self.row_gap
+
+
+class Fit(Holder):
+    """A few words that have to stay on one line: in a wide font they get smaller until they fit, down to 70%."""
+
+    def __init__(self, child: Gtk.Label, **kw) -> None:
+        super().__init__(hexpand=True, **kw)
+        self.words = child
+        child.set_ellipsize(Pango.EllipsizeMode.END)
+        child.insert_before(self, None)
+
+    def do_get_request_mode(self):
+        return Gtk.SizeRequestMode.CONSTANT_SIZE
+
+    def do_measure(self, way, _for):
+        natural = self.words.measure(way, -1)[1]
+        return round(natural * 0.7) if way == HORIZONTAL else natural, natural, -1, -1
+
+    def do_size_allocate(self, width, height, _base):
+        natural = self.words.measure(HORIZONTAL, -1)[1]
+        size = max(0.7, min(1.0, width / max(1, natural)))
+        smaller = Gsk.Transform().translate(P.point(0, height * (1 - size) / 2)).scale(size, size) if size < 1 else None
+        self.words.allocate(math.ceil(width / size), height, -1, smaller)
 
 
 # ----------------------------------------------------------------- controls

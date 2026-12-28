@@ -301,24 +301,84 @@ def ini_sections(text: str | None) -> list[str]:
 
 
 # ----------------------------------------------------------------- JSON(C)
-_JSON_SCALAR = r'("(?:[^"\\]|\\.)*"|true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)'
+def _json_string(text: str, i: int) -> int:
+    """The end of the string that starts at ``i``."""
+    m = re.compile(r'"(?:[^"\\]|\\.)*"', re.S).match(text, i)
+    if not m:
+        raise ValueError("not a JSON object")
+    return m.end()
+
+
+def _json_gap(text: str, i: int) -> int:
+    """Past the white space and comments at ``i``."""
+    return re.compile(r"(?:\s+|//[^\n]*|/\*.*?\*/)*", re.S).match(text, i).end()  # type: ignore[union-attr]
+
+
+def _json_value(text: str, i: int) -> int:
+    """The end of the value that starts at ``i``."""
+    depth = 0
+    while i < len(text):
+        c = text[i]
+        if c == '"':
+            i = _json_string(text, i)
+        elif c in "{[":
+            depth, i = depth + 1, i + 1
+        elif c in "}]":
+            depth, i = depth - 1, i + 1
+        elif depth:
+            i = max(i + 1, _json_gap(text, i))
+            continue
+        else:
+            i = re.compile(r"[^\s,:{}\[\]\"/]+|").match(text, i).end()  # type: ignore[union-attr]
+        if not depth:
+            return i
+    raise ValueError("not a JSON object")
+
+
+def _json_members(text: str) -> list[tuple[str, int, int, int]]:
+    """(key, where it starts, where its value starts and ends) for everything at the top of an object with comments."""
+    i = _json_gap(text, 0)
+    if text[i:i + 1] != "{":
+        raise ValueError("not a JSON object")
+    out, i = [], _json_gap(text, i + 1)
+    while text[i:i + 1] != "}":
+        end = _json_string(text, i)
+        colon = _json_gap(text, end)
+        if text[colon:colon + 1] != ":":
+            raise ValueError("not a JSON object")
+        start = _json_gap(text, colon + 1)
+        stop = _json_value(text, start)
+        if stop == start:
+            raise ValueError("not a JSON object")
+        out.append((json.loads(text[i:end]), i, start, stop))
+        i = _json_gap(text, stop)
+        if text[i:i + 1] == ",":
+            i = _json_gap(text, i + 1)
+        elif text[i:i + 1] not in ("}", '"'):  # a comma that is missing is forgiven, as VS Code does
+            raise ValueError("not a JSON object")
+    return out
 
 
 def jsonc_set_top(text: str | None, key: str, value: object) -> str:
-    """Set a top-level scalar in a JSON-with-comments object (VS Code style),
-    leaving formatting and comments intact."""
-    val = json.dumps(value)
+    """Set one key at the top of a JSON file with comments (VS Code style), leaving
+    formatting and comments intact. A key that is there more than once is there once afterwards."""
+    val = json.dumps(value, ensure_ascii=False)
     text = text if text and text.strip() else "{\n}\n"
-    rx = re.compile(r'("' + re.escape(key) + r'"\s*:\s*)' + _JSON_SCALAR)
-    if rx.search(text):
-        return rx.sub(lambda m: m.group(1) + val, text, count=1)
-    brace = text.find("{")
-    if brace == -1:
-        raise ValueError("not a JSON object")
-    rest = text[brace + 1:]
-    stripped = re.sub(r"//[^\n]*|/\*.*?\*/", "", rest, flags=re.S).strip()
-    comma = "" if stripped.startswith("}") else ","
-    return text[:brace + 1] + f'\n    "{key}": {val}{comma}' + rest
+    members = _json_members(text)
+    mine = [m for m in members if m[0] == key]
+    if mine:
+        _key, _at, start, stop = mine[-1]  # the last one counts for every reader
+        if load_jsonc(f"[{text[start:stop]}]") != [value]:
+            text = text[:start] + val + text[stop:]
+        for _key, at, _start, stop in reversed(mine[:-1]):
+            comma = _json_gap(text, stop)
+            stop = comma + 1 if text[comma:comma + 1] == "," else stop
+            line, rest = text.rfind("\n", 0, at) + 1, re.compile(r"[ \t]*\n?").match(text, stop).end()  # type: ignore[union-attr]
+            alone = not text[line:at].strip() and text[rest - 1:rest] == "\n"
+            text = text[:line] + text[rest:] if alone else text[:at] + text[stop:].lstrip(" \t")
+        return text
+    brace = _json_gap(text, 0)
+    return text[:brace + 1] + f'\n    {json.dumps(key)}: {val}{"," if members else ""}' + text[brace + 1:]
 
 
 def strip_jsonc(text: str) -> str:

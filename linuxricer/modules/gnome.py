@@ -5,13 +5,16 @@ from __future__ import annotations
 from ..core import color as C
 from ..core import env as E
 from ..core import gnome_ext, refresh, runner
-from ..core.actions import FileWrite, GSet, Plan
+from ..core.actions import Command, FileWrite, GSet, Plan
 from ..core.desktop import font_str, gv
 from ..core.paths import DATA
 from ..core.state import DRAWN
 from .base import Context, Detection, Module, Option, by_flavor
 from .drawn import LOOKS, css as drawn_css, look_option, tones
 from .gtk import OPENBAR, OPENBAR_SCHEMA
+
+
+USER_THEMES = "user-theme@gnome-shell-extensions.gcampax.github.com"
 
 
 def ext_set(uuids: list[str], schema: str, key: str, value: str) -> list[GSet]:
@@ -45,12 +48,13 @@ def _shell_base(dark: bool) -> str:
 
 
 def menus_css(c: dict[str, str], r: int, opacity: float) -> str:
-    """Menus, quick settings, dash, dialogs and fields: also for the login screen (modules/login.py)."""
+    """Menus, quick settings, dash, dialogs and fields: also for the login screen (modules/login.py). Ubuntu's own sheet says
+    !important in many places (the bar, a menu's row under the pointer, a dialog's first button), so those are said the same way."""
     return f""".popup-menu-content, .candidate-popup-content {{
   background-color: {c['bg_alt']}; color: {c['fg']}; border: 1px solid {c['border']}; border-radius: {r + 6}px; }}
 .popup-menu-item {{ border-radius: {r}px; }}
-.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item.selected {{ background-color: {C.rgba(c['accent'], 0.16)}; color: {c['fg']}; }}
-.popup-menu-item:active, .popup-menu-item:checked {{ background-color: {C.rgba(c['accent'], 0.26)}; }}
+.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected, .popup-menu-item.selected {{ background-color: {C.rgba(c['accent'], 0.16)} !important; color: {c['fg']}; }}
+.popup-menu-item:active, .popup-menu-item:checked {{ background-color: {C.rgba(c['accent'], 0.26)} !important; }}
 .popup-separator-menu-item .popup-separator-menu-item-separator {{ background-color: {c['border']}; }}
 .quick-settings {{ background-color: {c['bg_alt']}; border: 1px solid {c['border']}; border-radius: {r + 12}px; }}
 .quick-toggle {{ background-color: {c['surface']}; color: {c['fg']}; border-radius: {r + 8}px; }}
@@ -60,14 +64,14 @@ def menus_css(c: dict[str, str], r: int, opacity: float) -> str:
 .quick-toggle-has-menu .quick-toggle-menu-button:checked {{ background-color: {C.mix(c['accent'], c['accent_fg'], 0.12)}; color: {c['accent_fg']}; }}
 .quick-toggle-menu {{ background-color: {c['surface']}; border-radius: {r + 6}px; }}
 .slider {{ -barlevel-active-background-color: {c['accent']}; -barlevel-background-color: {c['surface_hi']}; color: {c['fg']}; }}
-#dash .dash-background {{ background-color: {C.rgba(c['bg_alt'], opacity)}; border-radius: {r + 8}px; }}
+#dash .dash-background, {drawn_css.DOCK} {{ background: {C.rgba(c['bg_alt'], opacity)} !important; border-radius: {r + 8}px; }}
 .dash-item-container .overview-tile:hover .overview-icon, .app-well-app:hover .overview-icon {{ background-color: {C.rgba(c['accent'], 0.16)}; border-radius: {r + 4}px; }}
 .search-entry {{ background-color: {c['surface']}; color: {c['fg']}; border-radius: {r + 8}px; }}
 .search-entry:focus {{ border-color: {c['accent']}; }}
 .modal-dialog {{ background-color: {c['bg_alt']}; color: {c['fg']}; border: 1px solid {c['border']}; border-radius: {r + 10}px; }}
 .modal-dialog-button-box .modal-dialog-button {{ border-radius: {r}px; }}
 .modal-dialog-button-box .modal-dialog-button.default {{ background-color: {c['accent']}; color: {c['accent_fg']}; }}
-.button.default, .button:checked {{ background-color: {c['accent']}; color: {c['accent_fg']}; }}
+.button.default, .button.default:hover, .button:checked {{ background-color: {c['accent']} !important; color: {c['accent_fg']}; }}
 .message-list .message, .calendar, .events-button, .world-clocks-button, .weather-button {{ background-color: {c['surface']}; border-radius: {r + 6}px; }}
 {drawn_css.calendar(c['fg'], c['muted'], c['surface'], C.mix(c['surface'], c['accent'], 0.22), c['accent'], c['accent_fg'])}.osd-window {{ background-color: {c['bg_alt']}; color: {c['fg']}; border-radius: {r + 10}px; }}
 .switcher-list, .workspace-switcher {{ background-color: {c['bg_alt']}; border-radius: {r + 10}px; }}
@@ -98,8 +102,7 @@ class ShellTheme(Module):
 
     def detect(self, env) -> Detection:
         d = super().detect(env)
-        if d.installed and not _ext_present(["user-theme@gnome-shell-extensions.gcampax.github.com"],
-                                            "org.gnome.shell.extensions.user-theme"):
+        if d.installed and not _ext_present([USER_THEMES], "org.gnome.shell.extensions.user-theme"):
             d.detail = "User Themes extension not found"
         return d
 
@@ -108,7 +111,8 @@ class ShellTheme(Module):
         r = o["radius"]
         op = o["opacity"] if o["panel"] == "translucent" else 1.0
         panel = "" if o["panel"] == "keep" else f"""
-#panel {{ background-color: {C.rgba(c['bg_alt'], op)}; }}
+#panel, #panel:overview {{ background-color: {C.rgba(c['bg_alt'], op)} !important; }}
+#panel .system-status-icon {{ color: {c['fg']} !important; }}
 #panel .panel-button {{ color: {c['fg']}; border-radius: {r}px; }}
 #panel .panel-button:hover, #panel .panel-button:focus {{ background-color: {C.rgba(c['accent'], 0.16)}; }}
 #panel .panel-button:active, #panel .panel-button:checked {{ background-color: {C.rgba(c['accent'], 0.28)}; }}
@@ -138,10 +142,13 @@ class ShellTheme(Module):
         if o["look"] in DRAWN:
             plan.add(*(FileWrite(sheet.with_name(name), data) for name, data in drawn_css.shell_files(o["look"], c, ctx.dark).items()))
         if o["apply"]:
-            acts = ext_set(["user-theme@gnome-shell-extensions.gcampax.github.com"],
-                           "org.gnome.shell.extensions.user-theme", "name", gv("LinuxRicer"))
+            acts = ext_set([USER_THEMES], "org.gnome.shell.extensions.user-theme", "name", gv("LinuxRicer"))
+            theme = gnome_ext.find(USER_THEMES)
             if acts:
                 plan.add(*acts)
+                if theme and not theme.enabled:  # it is there, and GNOME's own bar would stay black
+                    plan.add(Command(["gnome-extensions", "enable", USER_THEMES], "Switch on the User Themes extension", rerun_on_restore=False,
+                                     undo=["gnome-extensions", "disable", USER_THEMES]))
             else:
                 plan.notes.append("Install and enable the 'User Themes' extension, then apply again.")
             if ctx.reload:

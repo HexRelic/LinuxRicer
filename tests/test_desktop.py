@@ -21,7 +21,7 @@ from linuxricer import modules as M  # noqa: E402
 from linuxricer.core import color as C  # noqa: E402
 from linuxricer.core import desktop as D  # noqa: E402
 from linuxricer.core import env as E  # noqa: E402
-from linuxricer.core import gnome_ext, refresh  # noqa: E402
+from linuxricer.core import executor, gnome_ext, history, refresh  # noqa: E402
 from linuxricer.core.actions import Command, FileWrite  # noqa: E402
 from linuxricer.core.paths import DATA  # noqa: E402
 from linuxricer.core.state import DRAWN, Rice, shipped_rices  # noqa: E402
@@ -263,6 +263,98 @@ class TestAppIcons(unittest.TestCase):
         for got, there in ((on, True), (off, False)):
             self.assertEqual("[apps]" in got["index.theme"].content, there)
         self.assertIn("application-zip.svg", on, "icon themes have one for every format, and those would win")
+
+
+class TestLaunchersWithPictures(unittest.TestCase):
+    """AppImages and programs installed without a password: their launcher names a picture file."""
+    SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="10" fill="#2266cc"/><circle cx="32" cy="32" r="14" fill="#fff"/></svg>'
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="lr-own-"))
+        self.menu = DATA / "applications"
+        self.menu.mkdir(parents=True, exist_ok=True)
+        self.addCleanup(shutil.rmtree, self.dir)
+        self.addCleanup(shutil.rmtree, self.menu)
+        self.addCleanup(shutil.rmtree, system.HICOLOR, True)
+        (self.dir / "My logo.svg").write_text(self.SVG)
+
+    def launcher(self, name: str, icon: str, more: str = "") -> Path:
+        f = self.menu / f"{name}.desktop"
+        f.write_text(f"[Desktop Entry]\nType=Application\nName={name}\nExec=/opt/x %U\nIcon={icon}\n{more}\n[Desktop Action new]\nName=New\nIcon=/opt/other.png\nExec=/opt/x -n\n")
+        return f
+
+    def build(self, name: str, **opts):
+        r = rice(name)
+        r.module_opts("drawn_icons").update(opts)
+        with mock.patch.object(D, "appearance_actions", lambda *_a: []), mock.patch.object(D, "current", lambda _e: {"icon_theme": "Papirus"}):
+            return M.get("drawn_icons").build(r, E.Environment())
+
+    def test_it_gets_a_name_and_the_rice_draws_it(self):
+        f = self.launcher("Joplin", f"{self.dir}/My\\slogo.svg")
+        before = f.read_text()
+        done = executor.Executor().apply([self.build("Christmas Night")], "icons")
+        after = f.read_text()
+        self.assertEqual(after, before.replace(f"{self.dir}/My\\slogo.svg", "linuxricer-app-Joplin", 1), "nothing else in the launcher changes")
+        self.assertEqual((system.HICOLOR / "scalable/apps/linuxricer-app-Joplin.svg").read_text(), self.SVG, "for the rices that draw no icons")
+        own = DATA / "icons/LinuxRicer-Christmas/apps/linuxricer-app-Joplin.png"
+        first = own.read_bytes()
+        self.assertEqual(first[:4], b"\x89PNG")
+        # the next rice finds it by its name, and leaves the launcher alone
+        acts = {a.path: a for a in self.build("Tasogare").actions if isinstance(a, FileWrite)}
+        self.assertIn(DATA / "icons/LinuxRicer-Anime/apps/linuxricer-app-Joplin.png", acts)
+        self.assertNotIn(f, acts)
+        history.restore(next(t for t in history.list_transactions() if t.id == done.txn_id))
+        self.assertEqual(f.read_text(), before)
+        self.assertFalse(own.exists() or (system.HICOLOR / "scalable/apps/linuxricer-app-Joplin.svg").exists())
+
+    def test_the_others_stay_as_they_are(self):
+        (self.dir / "empty.svg").write_text("<svg")
+        kept = [self.launcher("gone", "/opt/nowhere.png"), self.launcher("named", "round"), self.launcher("bad", f"{self.dir}/empty.svg"),
+                self.launcher("hidden", f"{self.dir}/My\\slogo.svg", "NoDisplay=true\n")]
+        for name, opts in (("Christmas Night", {}), ("Christmas Night", {"apps": False}), ("Nordic Calm", {})):
+            if opts or name == "Nordic Calm":
+                kept.append(self.launcher("Joplin", f"{self.dir}/My\\slogo.svg"))
+            said = {a.path for a in self.build(name, **opts).actions if isinstance(a, FileWrite)}
+            self.assertFalse(said & set(kept), (name, opts))
+
+    def test_windows_line_ends_and_spaces(self):
+        edit = apps.renamed("new")
+        self.assertEqual(edit("[Desktop Entry]\r\nIcon = /a b.png \r\nName=x\r\n"), "[Desktop Entry]\r\nIcon = new \r\nName=x\r\n")
+        self.assertIsNone(edit("[Desktop Action a]\nIcon=/a.png\n"))
+        self.assertIsNone(edit(None))
+
+    def test_an_old_list_of_icons_is_made_again(self):
+        self.launcher("Joplin", f"{self.dir}/My\\slogo.svg")
+        system.HICOLOR.mkdir(parents=True)
+        with mock.patch.object(system.runner, "which", lambda n: n if n == "gtk-update-icon-cache" else None):
+            def lists():
+                return [a for a in self.build("Christmas Night").actions if isinstance(a, Command) and a.argv[0] == "gtk-update-icon-cache"]
+            self.assertEqual(lists(), [])
+            (system.HICOLOR / "icon-theme.cache").write_bytes(b"")
+            self.assertEqual(len(lists()), 1)
+
+    def test_the_window_of_kitty(self):
+        import cairo
+        home = self.dir / "kitty"
+        home.mkdir()
+        p = rice("Christmas Night").palette
+        (self.dir / "icons/hicolor/scalable/apps").mkdir(parents=True)
+        (self.dir / "icons/hicolor/scalable/apps/kitty.svg").write_text(self.SVG)
+        with mock.patch.object(apps, "_data_dirs", lambda: [self.dir]):
+            self.assertEqual(apps.kitty_window(home, None), {}, "nothing of ours there, nothing to give back")
+            drawn = apps.files("christmas", p, names=["kitty"])["apps/kitty.png"]
+            got = apps.kitty_window(home, drawn)
+            self.assertEqual(set(got), {"kitty.app.png", "kitty.app-128.png"})
+            sizes = {}
+            for n, data in got.items():
+                (home / n).write_bytes(data)
+                sizes[n] = cairo.ImageSurface.create_from_png(str(home / n)).get_width()
+            self.assertEqual(sizes, {"kitty.app.png": 192, "kitty.app-128.png": 128}, "X11 takes no more than 128")
+            back = apps.kitty_window(home, None)
+            self.assertEqual(set(back), set(got))
+            self.assertNotEqual(back["kitty.app.png"], got["kitty.app.png"], "its own logo")
+            (home / "kitty.app.png").write_bytes(self.SVG.encode())
+            self.assertEqual((apps.kitty_window(home, drawn), apps.kitty_window(home, None)), ({}, {}), "a picture of your own stays")
 
 
 class TestFrames(unittest.TestCase):

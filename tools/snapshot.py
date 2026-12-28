@@ -94,9 +94,13 @@ def docs(app, win, out: Path, rice: str):
     appicons.SLOTS = {k: tuple(n for n in v if n.startswith("org.gnome.")) for k, v in appicons.SLOTS.items()}
     appicons.SLOTS |= {"browser": ("org.gnome.Loupe",), "music": ("org.gnome.Calculator",)}
     yield "", 3.0  # first the look of this computer is read
-    app.choose(app.library.find("Solarpunk Canopy").data)
+    for k in ("gtk_theme", "icon_theme", "cursor_theme", "shell_theme"):
+        app.rice.desktop[k] = ""  # a rice leaves the theme of a computer alone; here every window wears the rice
+    app.engine.targets.set({M.get("sky"): True})  # let it snow
+    app.choose(app.library.find("Christmas Night").data)
     app.engine.looks.set(app.library.find("Rosé Dawn").data)
     yield "screenshot-look", 5.0
+    app.engine.targets.set({M.get("sky"): False})
     app.engine.looks.set(app.library.find("Sea Aquarium").data)
     app.choose(app.library.find("Arcane Rift Day").data)
     yield "", 4.0

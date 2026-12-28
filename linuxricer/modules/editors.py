@@ -5,11 +5,12 @@ from __future__ import annotations
 import json
 import os
 import re
+import unicodedata
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 from ..core import color as C
-from ..core import fsutil, ports, runner
+from ..core import fsutil, ports, refresh, runner
 from ..core.actions import FileWrite, GSet, Plan
 from ..core import env as E
 from ..core.desktop import font_str, gv
@@ -499,6 +500,14 @@ def _sourceview(ctx: Context) -> str:
     return "\n".join(out) + "\n"
 
 
+def _for_gedit(xml: str, dark: bool) -> str:
+    """gedit has a GtkSourceView of its own by now. It wants to know what kind of scheme it is, and refuses one with a version or an author."""
+    xml = re.sub(r"\s*<author>.*?</author>", "", xml, flags=re.S)
+    head = re.search(r"<style-scheme\b[^>]*>", xml)[0]
+    new = re.sub(r"\s(?:version|kind|parent-scheme)=(?:\"[^\"]*\"|'[^']*')", "", head)
+    return xml.replace(head, new[:-1] + f' kind="{"dark" if dark else "light"}">', 1)
+
+
 class SourceView(Module):
     id = "sourceview"
     name = "Mousepad / gedit / Text Editor"
@@ -522,7 +531,7 @@ class SourceView(Module):
         # falls back to plain black/white text), so the older versions get a file without it.
         xml4 = re.sub(r"\s*<metadata>.*?</metadata>", "", xml, flags=re.S)
         xml4 = re.sub(r'(<style-scheme\b[^>]*?)\s+kind="[^"]*"', r"\1", xml4, count=1)
-        for d, text in (("gtksourceview-3.0", xml4), ("gtksourceview-4", xml4), ("gtksourceview-5", xml)):
+        for d, text in (("gtksourceview-3.0", xml4), ("gtksourceview-4", xml4), ("gtksourceview-5", xml), ("libgedit-gtksourceview-300", _for_gedit(xml4, ctx.dark))):
             plan.add(FileWrite(DATA / d / "styles/linuxricer.xml", text))
         for app in ("org.xfce.mousepad", "org.gnome.TextEditor", "org.gnome.gedit"):
             if app in ctx.env.flatpaks:
@@ -530,14 +539,16 @@ class SourceView(Module):
                          FileWrite(HOME / f".var/app/{app}/data/gtksourceview-4/styles/linuxricer.xml", xml4))
         font = gv(font_str(ctx.fonts["mono"], ctx.fonts["mono_size"]))
         for schema, key, fkey, sysfont in (
-                ("org.xfce.mousepad.preferences.view", "color-scheme", "font-name", "use-default-font"),
+                ("org.xfce.mousepad.preferences.view", "color-scheme", "font-name", "use-default-monospace-font"),
                 ("org.gnome.TextEditor", "style-scheme", "custom-font", "use-system-font"),
                 ("org.gnome.gedit.preferences.editor", "scheme", "editor-font", "use-default-font"),
+                ("org.gnome.gedit.preferences.editor", "style-scheme-for-dark-theme-variant", "editor-font", "use-default-font"),  # newer versions
+                ("org.gnome.gedit.preferences.editor", "style-scheme-for-light-theme-variant", "", ""),
                 ("org.mate.pluma", "color-scheme", "editor-font", "use-default-font"),
                 ("org.x.editor.preferences.editor", "scheme", "editor-font", "use-default-font")):
             if E.has_key(schema, key):
                 plan.add(GSet(schema, key, gv("linuxricer")))
-                if ctx.o["set_font"] and E.has_key(schema, fkey):
+                if ctx.o["set_font"] and fkey and E.has_key(schema, fkey):
                     plan.add(GSet(schema, fkey, font))
                     if E.has_key(schema, sysfont):
                         plan.add(GSet(schema, sysfont, "false"))
@@ -643,8 +654,9 @@ def _obsidian_picked(css: str, palettes: list[Palette]) -> str:
     return "\n".join(out) + "\n"
 
 
-def obsidian_vaults() -> list[Path]:
-    out: list[Path] = []
+def _known_vaults() -> list[tuple[Path, bool]]:
+    """Every vault Obsidian knows on this computer, and whether it lies in your home folder."""
+    out: list[tuple[Path, bool]] = []
     for cfg in (CONFIG / "obsidian/obsidian.json", HOME / ".var/app/md.obsidian.Obsidian/config/obsidian/obsidian.json",
                 HOME / "snap/obsidian/current/.config/obsidian/obsidian.json"):
         text = fsutil.read_text(cfg)
@@ -656,11 +668,31 @@ def obsidian_vaults() -> list[Path]:
             continue
         for v in (data.get("vaults") or {}).values():
             p = Path(str(v.get("path", "")))
-            if str(p).startswith("/run/user/") or not paths_inside_home(p):
-                continue
-            if p.is_dir() and (p / ".obsidian").is_dir() and p not in out:
-                out.append(p)
+            if p.is_dir() and (p / ".obsidian").is_dir() and all(p != q for q, _in in out):
+                out.append((p, paths_inside_home(p)))
     return out
+
+
+def obsidian_vaults() -> list[Path]:
+    return [p for p, inside in _known_vaults() if inside]
+
+
+OWN_THEME = "LinuxRicer (based on Wildstyle)"  # the author in the manifest: how a theme made here is told from yours
+
+
+def _own_theme_name(ctx: Context, vault: Path) -> str:
+    """The recoloured theme is called what the rice is called. Obsidian lists a theme only when its folder has the name
+    in its manifest, and the folder of a theme that somebody else made is never taken."""
+    from ..core import obsidian_themes as OT
+    name = re.sub(r'[\x00-\x1f/\\:*?"<>|#^\[\]]+', " ", unicodedata.normalize("NFC", ctx.rice.name))
+    name = " ".join(name.replace("..", ".").split()).strip(". ")[:60].strip(". ") or "LinuxRicer"
+    if re.match(r"(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)", name, re.I):
+        name = f"{name} rice" if "." not in name else "LinuxRicer"
+    there = vault / ".obsidian/themes" / name
+    made_here = f'"author": {json.dumps(OWN_THEME)}' in (fsutil.read_text(there / "manifest.json") or "")
+    if name in OT.index() or name == "CyberNetrunner" or (there / "theme.css").exists() and not made_here:
+        name += " (LinuxRicer)"
+    return name
 
 
 def _obsidian_choices() -> list[tuple[str, str]]:
@@ -699,7 +731,10 @@ class Obsidian(Module):
         choice = ctx.o["theme"]
         plan = Plan("Obsidian")
         vaults = obsidian_vaults()
-        if not vaults:
+        away = [str(p) for p, inside in _known_vaults() if not inside]
+        if away:
+            plan.notes.append(f"Obsidian: left alone, because LinuxRicer only writes in your home folder: {', '.join(away)}")
+        elif not vaults:
             plan.notes.append("No Obsidian vaults found. Open a vault in Obsidian first.")
         files: dict[str, str] = {}
         palettes = [ctx.p]
@@ -712,20 +747,23 @@ class Obsidian(Module):
             d = ports.path(ctx.p, "obsidian").parent
             theme_name = json.loads((d / "manifest.json").read_text(encoding="utf-8"))["name"]
             files = {n: (d / n).read_text(encoding="utf-8") for n in ("theme.css", "manifest.json")}
+        own = False
         if not files:
             files, theme_name = OT.theme_files("Wildstyle"), "Wildstyle"  # must match manifest.json "name"
-            if ctx.p.name not in WILDSTYLE_PALETTES:
-                theme_name = "LinuxRicer"
-                files = {"theme.css": wildstyle_obsidian_css(ctx), "LICENSE": files["LICENSE"],
-                         "manifest.json": json.dumps({"name": "LinuxRicer", "version": "2.0.0", "minAppVersion": "1.0.0",
-                                                      "author": "LinuxRicer (based on Wildstyle)"}, indent=2) + "\n"}
+            own = ctx.p.name not in WILDSTYLE_PALETTES
+            if own:
+                files = {"theme.css": wildstyle_obsidian_css(ctx), "LICENSE": files["LICENSE"]}
         files["theme.css"] += _obsidian_picked(files["theme.css"], palettes)
         for v in vaults:
+            if own:
+                theme_name = _own_theme_name(ctx, v)
+                files["manifest.json"] = json.dumps({"name": theme_name, "version": "2.0.0", "minAppVersion": "1.0.0",
+                                                     "author": OWN_THEME}, indent=2, ensure_ascii=False) + "\n"
             tdir = v / ".obsidian/themes" / theme_name
             for n, text in files.items():
                 plan.add(FileWrite(tdir / n, text))
             if ctx.o["activate"]:
-                def edit(old):
+                def edit(old, theme_name=theme_name):
                     try:
                         data = json.loads(old) if old and old.strip() else {}
                     except ValueError:
@@ -735,8 +773,10 @@ class Obsidian(Module):
                     data["enabledCssSnippets"] = [x for x in data.get("enabledCssSnippets", [])
                                                   if x != "linuxricer-wildstyle"]
                     data["theme"] = "obsidian" if ctx.dark else "moonstone"
-                    return json.dumps(data, indent=2)
+                    return json.dumps(data, indent=2, ensure_ascii=False)  # the way Obsidian writes it
                 plan.add(FileWrite(v / ".obsidian/appearance.json", edit))
+        if vaults:
+            plan.add(refresh.command("obsidian", args=[str(v) for v in vaults]))
         return plan
 
 

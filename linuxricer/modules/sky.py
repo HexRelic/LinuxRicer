@@ -16,6 +16,7 @@ from ..core import color as C
 from ..core import env as E
 from ..core import fsutil, runner, sky
 from ..core.actions import Command, DconfWrite, FileWrite, Plan, dconf_read
+from ..core.desktop import hypr_main
 from ..core.paths import CONFIG, DATA, DATA_ROOT
 from .base import Context, Detection, Module, Option
 from .x11 import _desktop_entry
@@ -159,13 +160,15 @@ class Sky(Module):
             if on or path.exists():
                 plan.add(FileWrite(path, entry if on else entry.replace("Hidden=false", "Hidden=true").replace("enabled=true", "enabled=false")))
         elif desktop in ("hyprland", "sway", "i3"):
-            conf, start = {"hyprland": (CONFIG / "hypr/hyprland.conf", "exec-once = "), "sway": (CONFIG / "sway/config", "exec "),
-                           "i3": (CONFIG / "i3/config", "exec --no-startup-id ")}[desktop]
+            hypr, lua = hypr_main()
+            conf, start = {"hyprland": (hypr, "exec-once = "), "sway": (CONFIG / "sway/config", "exec "), "i3": (CONFIG / "i3/config", "exec --no-startup-id ")}[desktop]
+            line, mark = f"{start}{' '.join(argv)}", fsutil.HASH
+            if desktop == "hyprland" and lua:
+                line, mark = f'hl.on("hyprland.start", function() hl.exec_cmd({json.dumps(" ".join(argv))}) end)', fsutil.DASH
             if conf.exists():  # a new file would replace the one of the system
-                line = f"{start}{' '.join(argv)}"
-                plan.add(FileWrite(conf, lambda old: fsutil.upsert_block(old, "sky", line if on else "# nothing at the moment")))
+                plan.add(FileWrite(conf, lambda old: fsutil.upsert_block(old, "sky", line if on else f"{mark[0]} nothing at the moment", mark)))
             elif on:
-                plan.notes.append(f"It starts now. For every login, add this to your config: {start}{' '.join(argv)}")
+                plan.notes.append(f"It starts now. For every login, add this to your config: {line}")
         elif on:
             plan.notes.append(f"It starts now. For every login, let your window manager start: {' '.join(argv)}")
 

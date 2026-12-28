@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
+import re
 from pathlib import Path
 
 from ..core import color as C
 from ..core import fsutil, runner
 from ..core.actions import Command, FileWrite, Plan
-from ..core.desktop import font_name, font_str
+from ..core.desktop import font_name, font_str, hypr_default, hypr_main, program_version
 from ..core.paths import CONFIG
 from ..core.state import DRAWN
 from .base import Context, Module, Option, signal
@@ -16,6 +18,44 @@ from .drawn import CHOICES, by_look, by_trait, css as drawn_css, look_option, sc
 
 def _hx(h: str, a: float = 1.0) -> str:
     return C.bare(h) + f"{int(round(a * 255)):02x}"
+
+
+def hypr_lua(conf: str) -> str:
+    """Our own hyprland settings, written in the old way, in Lua. It knows what Hyprland.plan() uses, and no more."""
+    def value(v: str) -> str:
+        colours = re.findall(r"rgba?\(\w+\)", v)
+        if len(colours) > 1:
+            return f"{{ colors = {{ {', '.join(map(json.dumps, colours))} }}, angle = {v.rsplit(' ', 1)[1].removesuffix('deg')} }}"
+        return v if v in ("true", "false") or re.fullmatch(r"-?[\d.]+", v) else json.dumps(v)
+    tree: dict = {}
+    more, at = [], [tree]
+    for line in (ln.strip() for ln in conf.splitlines()):
+        key, _eq, val = (x.strip() for x in line.partition("="))
+        if line.startswith("#"):
+            more.append("--" + line[1:])
+        elif line.endswith("{"):
+            at.append(at[-1].setdefault(line[:-1].strip(), {}))
+        elif line == "}":
+            at.pop()
+        elif key == "bezier":
+            name, *p = (x.strip() for x in val.split(","))
+            more.append(f'hl.curve("{name}", {{ type = "bezier", points = {{ {{{p[0]}, {p[1]}}}, {{{p[2]}, {p[3]}}} }} }})')
+        elif key == "animation":
+            leaf, on, *p = (x.strip() for x in val.split(","))
+            more.append(f'hl.animation({{ leaf = "{leaf}", enabled = {"true" if on == "1" else "false"}'
+                        + "".join(f", {k} = {value(v)}" for k, v in zip(("speed", "bezier", "style"), p)) + " })")
+        elif key == "env":
+            more.append(f"hl.env({', '.join(json.dumps(x.strip()) for x in val.split(','))})")
+        elif key and not key.startswith("$"):
+            *outer, last = key.split(".")
+            spot = at[-1]
+            for o in outer:
+                spot = spot.setdefault(o, {})
+            spot[last] = value(val)
+
+    def table(d: dict, pad: str) -> str:
+        return "{\n" + "".join(f"{pad}    {k} = {table(v, pad + '    ') if isinstance(v, dict) else v},\n" for k, v in d.items()) + pad + "}"
+    return "\n".join([more[0], f"hl.config({table(tree, '')})", *more[1:]]) + "\n"
 
 
 class Hyprland(Module):
@@ -73,7 +113,7 @@ class Hyprland(Module):
             "fade": "    animation = windows, 1, 4, default, popin 100%\n    animation = layers, 1, 4, default, fade\n"
                     "    animation = fade, 1, 4, default\n    animation = workspaces, 1, 4, default, fade",
         }
-        conf = [f"# LinuxRicer Hyprland look ({ctx.p.name}). Sourced from hyprland.conf.",
+        conf = [f"# LinuxRicer Hyprland look ({ctx.p.name}). Read by your Hyprland configuration.",
                 f"$lr_accent = rgb({C.bare(c['accent'])})", f"$lr_bg = rgb({C.bare(c['bg'])})", "",
                 "general {", f"    gaps_in = {o['gaps_in']}", f"    gaps_out = {o['gaps_out']}",
                 f"    border_size = {o['border']}", f"    col.active_border = {active}",
@@ -96,10 +136,21 @@ class Hyprland(Module):
         if o["cursor_env"] and d.get("cursor_theme"):
             conf += ["", f"env = XCURSOR_THEME,{d['cursor_theme']}", f"env = XCURSOR_SIZE,{d.get('cursor_size', 24)}",
                      f"env = HYPRCURSOR_THEME,{d['cursor_theme']}", f"env = HYPRCURSOR_SIZE,{d.get('cursor_size', 24)}"]
-        plan = Plan("Hyprland").add(
-            FileWrite(CONFIG / "hypr/linuxricer.conf", "\n".join(conf) + "\n"),
-            FileWrite(CONFIG / "hypr/hyprland.conf", lambda old: fsutil.upsert_block(
-                old, "theme", "source = ~/.config/hypr/linuxricer.conf")))
+        plan, text = Plan("Hyprland"), "\n".join(conf) + "\n"
+        main, lua = hypr_main()
+        start = hypr_default(main)
+        if lua:
+            plan.add(FileWrite(main.with_name("linuxricer.lua"), hypr_lua(text)))
+        else:
+            plan.add(FileWrite(main.with_name("linuxricer.conf"), text))
+            if program_version("Hyprland") >= (0, 57):
+                plan.notes.append("This Hyprland no longer reads hyprland.conf, only hyprland.lua. Start Hyprland once, so that it makes that file, then apply again.")
+        if main.exists() or start:
+            plan.add(FileWrite(main, lambda old: fsutil.upsert_block(
+                old if old and old.strip() else start, "theme", 'require("linuxricer")' if lua else "source = ~/.config/hypr/linuxricer.conf",
+                fsutil.DASH if lua else fsutil.HASH, last=lua)))
+        else:
+            plan.notes.append("Hyprland has no configuration yet. Start it once, then apply again.")
         if ctx.reload:
             plan.add(Command(["hyprctl", "reload"], "Reload Hyprland", optional=True))
         return plan
@@ -199,6 +250,13 @@ def _waybar_style(ctx: Context) -> str:
     o, f = ctx.o, ctx.fonts
     r = o["radius"]
     op = o["opacity"]
+    ground, ink = drawn_css.waybar_ground(o["style"], ctx.c, ctx.dark) if o["style"] in DRAWN else (ctx.c["bg_alt" if o["style"] == "solid" else "bg"], ctx.c["fg"])
+
+    def on(role: str) -> str:
+        """This colour as words on the bar. The bars of the drawn looks can have any colour: red words on a red one, for example."""
+        good = C.ensure_contrast(ctx.c[role], ground)
+        return f"@lr_{role}" if good == ctx.c[role] else good
+    clock = "@lr_accent" if C.contrast(ctx.c["accent"], ground) >= 4.5 else ink if ink != ctx.c["fg"] else "@lr_fg"
     base = f"""/* LinuxRicer waybar style ({ctx.p.name}) - {o['style']} */
 @import "linuxricer-colors.css";
 
@@ -212,21 +270,21 @@ def _waybar_style(ctx: Context) -> str:
 }}
 tooltip {{ background: @lr_bg_alt; border: 1px solid @lr_border; border-radius: {r}px; }}
 tooltip label {{ color: @lr_fg; }}
-#workspaces button {{ color: @lr_muted; padding: 0 9px; margin: 3px 2px; border-radius: {max(0, r - 2)}px; background: transparent; }}
+#workspaces button {{ color: {on('muted')}; padding: 0 9px; margin: 3px 2px; border-radius: {max(0, r - 2)}px; background: transparent; }}
 #workspaces button:hover {{ background: alpha(@lr_accent, 0.15); color: @lr_fg; box-shadow: none; }}
 #workspaces button.active, #workspaces button.focused {{ color: @lr_accent_fg; background: @lr_accent; }}
 #workspaces button.urgent {{ color: @lr_bg; background: @lr_red; }}
 #clock, #battery, #cpu, #memory, #temperature, #backlight, #network, #pulseaudio, #wireplumber, #bluetooth,
-#tray, #idle_inhibitor, #custom-power, #mpris, #language, #window, #disk {{ padding: 0 11px; color: @lr_fg; }}
-#clock {{ color: @lr_accent; font-weight: bold; }}
-#battery.charging {{ color: @lr_green; }}
-#battery.warning:not(.charging) {{ color: @lr_yellow; }}
-#battery.critical:not(.charging) {{ color: @lr_red; }}
-#network.disconnected, #pulseaudio.muted, #wireplumber.muted {{ color: @lr_muted; }}
-#custom-power {{ color: @lr_red; }}
+#tray, #idle_inhibitor, #custom-power, #mpris, #language, #window, #disk {{ padding: 0 11px; color: {ink if ink != ctx.c['fg'] else '@lr_fg'}; }}
+#clock {{ color: {clock}; font-weight: bold; }}
+#battery.charging {{ color: {on('green')}; }}
+#battery.warning:not(.charging) {{ color: {on('yellow')}; }}
+#battery.critical:not(.charging) {{ color: {on('red')}; }}
+#network.disconnected, #pulseaudio.muted, #wireplumber.muted {{ color: {on('muted')}; }}
+#custom-power {{ color: {on('red')}; }}
 """
     if o["style"] in DRAWN:
-        return base + drawn_css.waybar(o["style"], ctx.c, ctx.dark, f["title"], o["font_size"])
+        return base + drawn_css.waybar(o["style"], ctx.c, ctx.dark, f["title"], o["font_size"], f["ui"])
     if o["style"] == "graffiti":
         return base + f"""
 window#waybar {{ background: transparent; color: @lr_fg; }}
@@ -238,7 +296,7 @@ window#waybar {{ background: transparent; color: @lr_fg; }}
 #workspaces button.active, #workspaces button.focused {{ color: @lr_ink; background: @lr_accent;
     box-shadow: inset 0 -3px @lr_accent2; }}
 #clock {{ font-family: "Anton", "Bebas Neue", "Oswald", "Impact", sans-serif; font-size: {o['font_size'] + 3}px;
-    letter-spacing: 0.06em; color: @lr_accent; }}
+    letter-spacing: 0.06em; }}
 """
     if o["style"] == "pills":
         return base + f"""
@@ -316,22 +374,27 @@ class Wofi(Module):
     def plan(self, ctx: Context) -> Plan:
         c, r, f = ctx.c, ctx.o["radius"], ctx.fonts
         css = f"""/* LinuxRicer wofi ({ctx.p.name}) */
-window {{ margin: 0; border: {ctx.style.get('border', 2)}px solid {c['border']}; border-radius: {r + 4}px;
-         background-color: {C.rgba(c['bg'], ctx.style.get('opacity', 0.95))}; font-family: "{f['ui']}"; font-size: 14px; }}
+window {{ margin: 0; background-color: transparent; font-family: "{f['ui']}"; font-size: 14px; }}
+#outer-box {{ margin: 0; padding: 4px 8px; border: {ctx.style.get('border', 2)}px solid {c['border']}; border-radius: {r + 4}px;
+         background-color: {C.rgba(c['bg'], ctx.style.get('opacity', 0.95))}; }}
 #input {{ margin: 10px; padding: 10px 14px; border: none; border-radius: {r}px; background-color: {c['surface']}; color: {c['fg']}; }}
-#inner-box, #outer-box {{ margin: 4px 8px; background: transparent; }}
+#inner-box {{ margin: 4px 8px; background: transparent; }}
 #scroll {{ margin-bottom: 8px; }}
 #entry {{ padding: 8px 10px; border-radius: {r}px; }}
 #entry:selected {{ background-color: {c['sel_tint']}; box-shadow: inset 3px 0 {c['accent']}; }}
 #text {{ color: {c['fg']}; margin-left: 8px; }}
+/* a program with more than one action lies in a box that can open, and stood further to the right */
+#entry expander, #entry expander title, #entry expander arrow {{ min-width: 0; min-height: 0; margin: 0; padding: 0; border: none; -gtk-icon-source: none; }}
 #text:selected {{ color: {C.ensure_contrast(c['accent'], c['sel_tint'], 4.5)}; }}
 """
         if ctx.o["look"] in DRAWN:
             css += drawn_css.wofi(ctx.o["look"], c, ctx.dark)
         size = ctx.style.get("launcher_icons", 32)
-        return Plan("Wofi").add(FileWrite(CONFIG / "wofi/style.css", css),
-                                FileWrite(CONFIG / "wofi/config", lambda old: fsutil.replace_assignment(
-                                    old or "", r"^\s*image_size\s*=.*$", f"image_size={size}")))
+
+        def config(old: str | None) -> str:
+            t = fsutil.replace_assignment(old or "", r"^\s*image_size\s*=.*$", f"image_size={size}")
+            return t if re.search(r"^\s*allow_images\s*=", t, re.M) else fsutil.replace_assignment(t, r"^\s*allow_images\s*=.*$", "allow_images=true")  # it shows no icons by itself
+        return Plan("Wofi").add(FileWrite(CONFIG / "wofi/style.css", css), FileWrite(CONFIG / "wofi/config", config))
 
 
 class Fuzzel(Module):

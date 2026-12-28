@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
+from pathlib import Path
+
 from ..core import color as C
 from ..core import fsutil, runner
-from ..core.actions import Command, FileWrite, Plan
+from ..core.actions import Action, Command, FileWrite, Plan
 from ..core.paths import CONFIG, DATA, EXPORT_DIR
 from .base import Context, Module, Option
 
@@ -124,19 +128,71 @@ def kde_scheme(c: dict[str, str]) -> dict[str, dict[str, str]]:
             "Colors:Selection": group("accent", "accent_active", *["accent_fg"] * 5), "WM": {k: ",".join(map(str, C.to_rgb(c[r]))) for k, r in wm.items()}}
 
 
+def _plasma_too() -> bool:
+    """Whether one of the desktops to log in to is Plasma."""
+    return any(any(Path(d).glob("plasma*.desktop")) for d in ("/usr/share/wayland-sessions", "/usr/share/xsessions"))
+
+
+def kde_colours(c: dict[str, str]) -> Callable[[str | None], str]:
+    """The same groups put into kdeglobals: the programs of KDE read them there on every desktop.
+    Outside Plasma they also want the scheme by name, or they are light or dark as KDE made them. In Plasma that name would
+    win over what you choose in its settings, so it is left out where Plasma is one of your desktops."""
+    named = {} if _plasma_too() else {"UiSettings": {"ColorScheme": "LinuxRicer"}}
+
+    def edit(text: str | None) -> str:
+        for group, keys in {"General": {"ColorScheme": "LinuxRicer"}, **named, **kde_scheme(c)}.items():
+            for k, v in keys.items():
+                text = fsutil.ini_set(text, group, k, v, spaced=False)
+        return text or ""
+    return edit
+
+
+def kde_scheme_file(c: dict[str, str]) -> FileWrite:
+    text = "[General]\nColorScheme=LinuxRicer\nName=LinuxRicer\n" + "".join(
+        f"\n[{group}]\n" + "".join(f"{k}={v}\n" for k, v in keys.items()) for group, keys in kde_scheme(c).items())
+    return FileWrite(DATA / "color-schemes/LinuxRicer.colors", text)
+
+
+def kate_theme(c: dict[str, str], name: str) -> str:
+    """The editor of Kate, KWrite and KDevelop has colours of its own, and leaves those of Plasma alone."""
+    def style(role: str, *looks: str) -> dict[str, object]:
+        return {"text-color": c[role], "selected-text-color": c["sel_fg"]} | dict.fromkeys(looks, True)
+    roles = {"Normal": "fg", "Keyword": "magenta", "Function": "blue", "Variable": "fg", "ControlFlow": "magenta", "Operator": "cyan", "BuiltIn": "cyan", "Extension": "accent2",
+             "Preprocessor": "accent2", "Attribute": "yellow", "Char": "accent", "SpecialChar": "accent", "String": "green", "VerbatimString": "green", "SpecialString": "green", "Import": "accent2",
+             "DataType": "yellow", "DecVal": "orange", "BaseN": "orange", "Float": "orange", "Constant": "orange", "Information": "cyan", "Warning": "yellow", "Alert": "red", "Error": "red",
+             "Annotation": "accent2", "CommentVar": "accent2", "RegionMarker": "blue", "Others": "green"}
+    text = {k: style(v) for k, v in roles.items()} | {"Comment": style("muted", "italic"), "Documentation": style("muted", "italic")}
+    editor = {"background-color": "bg", "selection": "selection", "current-line": "surface", "search-highlight": "sel_tint", "replace-highlight": "sel_tint", "bracket-matching": "surface_hi", "tab-marker": "border",
+              "spell-checking": "red", "indentation-line": "border", "icon-border": "bg_alt", "code-folding": "surface", "line-numbers": "subtle", "current-line-number": "fg", "word-wrap-marker": "border",
+              "modified-lines": "yellow", "saved-lines": "green", "separator": "border", "mark-bookmark": "accent", "mark-breakpoint-active": "red", "mark-breakpoint-reached": "yellow", "mark-breakpoint-disabled": "muted",
+              "mark-execution": "surface_hi", "mark-warning": "yellow", "mark-error": "red", "template-background": "surface", "template-placeholder": "surface_hi", "template-focused-placeholder": "selection",
+              "template-read-only-placeholder": "bg_alt"}
+    return json.dumps({"metadata": {"name": "LinuxRicer", "revision": 1, "copyright": [name], "license": "SPDX-License-Identifier: GPL-3.0-or-later"},
+                       "text-styles": text, "editor-colors": {k: c[v] for k, v in editor.items()}}, indent=4, ensure_ascii=False) + "\n"
+
+
+def kate_actions(ctx: Context) -> list[Action]:
+    editors = [name for name in ("kate", "kwrite") if runner.which(name)]
+
+    def edit(old: str | None) -> str:
+        old = fsutil.ini_set(old, "KTextEditor Renderer", "Auto Color Theme Selection", "false", spaced=False)
+        return fsutil.ini_set(old, "KTextEditor Renderer", "Color Theme", "LinuxRicer", spaced=False)
+    theme = [FileWrite(DATA / "org.kde.syntax-highlighting/themes/LinuxRicer.theme", kate_theme(ctx.c, ctx.p.name))] if editors else []
+    return [*theme, *(FileWrite(CONFIG / f"{name}rc", edit, "The colours of the editor") for name in editors)]
+
+
 class KdeColors(Module):
     id = "kde"
     name = "KDE Plasma colours"
     category = "desktop"
     icon = "lr-palette-symbolic"
-    description = "A Plasma colour scheme generated from your palette, applied with plasma-apply-colorscheme."
+    description = "A Plasma colour scheme generated from your palette, applied with plasma-apply-colorscheme, and the same colours for the editor of Kate and KWrite."
     binaries = ["plasmashell"]
     desktops = {"kde"}
 
     def plan(self, ctx: Context) -> Plan:
-        text = "[General]\nColorScheme=LinuxRicer\nName=LinuxRicer\n" + "".join(
-            f"\n[{group}]\n" + "".join(f"{k}={v}\n" for k, v in keys.items()) for group, keys in kde_scheme(ctx.c).items())
-        plan = Plan("KDE colours").add(FileWrite(DATA / "color-schemes/LinuxRicer.colors", text))
+        plan = Plan("KDE colours").add(kde_scheme_file(ctx.c))
+        plan.add(*kate_actions(ctx))
         if runner.which("plasma-apply-colorscheme"):
             old = fsutil.ini_get(fsutil.read_text(CONFIG / "kdeglobals"), "General", "ColorScheme") or "BreezeLight"
             plan.add(Command(["plasma-apply-colorscheme", "LinuxRicer"], "Apply Plasma colour scheme",

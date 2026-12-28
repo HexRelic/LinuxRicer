@@ -2,5 +2,5 @@
 
 APP_ID = "io.github.hexrelic.LinuxRicer"
 APP_NAME = "LinuxRicer"
-VERSION = "1.11.2"
+VERSION = "1.12.2"
 HOMEPAGE = "https://github.com/HexRelic/LinuxRicer"

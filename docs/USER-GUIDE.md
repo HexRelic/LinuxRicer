@@ -128,7 +128,7 @@ On first run your rice starts as *My current setup*, built from your active GTK 
 
 Recovery works at three levels.
 
-**Startup snapshots.** Each time the app opens, before you can change anything, it records the current content of every config file any target might write, and the current value of every gsettings, dconf and xfconf key any target might set. The very first snapshot is pinned as **Original setup**. Later ones are kept only when something changed; how many is set in Settings. *Go back to the original* in History, or *Go back to the original setup…* in the menu, puts everything back. A rollback snapshots the present first, so you can undo it too.
+**Startup snapshots.** Each time the app opens, before you can change anything, it records the current content of every config file any target might write, and the current value of every gsettings, dconf and xfconf key and every single setting of ChatGPT or OpenCode Desktop that a target might set. The very first snapshot is pinned as **Original setup**. Later ones are kept only when something changed; how many is set in Settings. *Go back to the original* in History, or *Go back to the original setup…* in the menu, puts everything back. A rollback snapshots the present first, so you can undo it too.
 
 **Per-apply transactions.** Every apply backs up the previous file contents and setting values. Files and settings that already have the right content are left alone, so applying a rice twice says *Already up to date* the second time. Undo restores files byte for byte, removes files that were created, and resets settings. Changes made through a command (a wallpaper tool, Spicetify, a Plasma colour scheme) are undone with that command; where that isn't possible, the review says what undo leaves behind. If you edited a file after applying, your version is kept in the backup's `conflicts/` folder instead of being overwritten.
 
@@ -164,7 +164,7 @@ Without the window: `linuxricer --check` lists the differences, `linuxricer --re
 - **Palette**: ten roles (background, alt background, surface, border, text, muted, accent, second accent, cursor, selection) plus 16 ANSI colours. *Can you read it?* checks the WCAG contrast of five pairs and can fix them. *Take colours from* makes a palette from your wallpaper or any picture, and *Work out the rest* fills in the quieter roles from background, text and accent.
 - **Built-in palettes**: Fumetti, Saturday Morning, Tasogare, Shadow Theatre and New Year with their other halves, Wildstyle Night Yard and Chrome Wall, Starfield Void and Bone, CyberNetrunner and its day, Catppuccin Mocha, Macchiato, Frappé and Latte, Tokyo Night and Tokyo Night Day, Nord, Gruvbox Dark and Light, Dracula, Rosé Pine and Rosé Pine Dawn, Everforest, Kanagawa, One Dark, Solarized Dark and Light, Adwaita Dark and Light, Graphite. Plus one per bundled Obsidian theme.
 - **Style** (*Look → Windows*): corners, gaps, border, room inside, opacity, blur, shadows and symbols in bars and prompts, shared by every target unless a target overrides them.
-- **Icon sizes** (*Look → Themes → Sizes*): dock, panel, launcher and desktop icons and the file-manager icon view, for Dash to Dock and Ubuntu Dock, Plank, Xfce panels, Rofi and Wofi, Xfce and GNOME desktop icons, Thunar, Files and Nemo.
+- **Icon sizes** (*Look → Themes → Sizes*): dock, panel, launcher and desktop icons and the file-manager icon view, for Dash to Dock and Ubuntu Dock, Plank, Xfce panels, Rofi and Wofi, Xfce and GNOME desktop icons, Thunar, Files and Nemo. On Xfce the size is the dock's; a bar across the top of the screen gets smaller icons and stays thin (*Apps → Xfce panel → Top bar size*).
 - **Character** (*Look → Windows*): *clean*, *soft*, *HUD*, *retro*, *graffiti*, or one of the 26 [drawn ones](#the-drawn-rices). Layout options follow it. *graffiti*, for example, switches tmux to sticker segments, Rofi to the paste-up launcher, Starship to stickers and the GTK theme to Wildstyle. You can still change any option per target.
 - **Which apps get the rice** is your choice for this computer: the switch under each app, or the ticks in *What will change*. Loading or importing a rice doesn't change it.
 - **Presets**: Fumetti, Saturday Morning, Tasogare, Shadow Theatre, New Year, Wildstyle, CyberNetrunner and Starfield, each by day and by night, then Mocha Pastel, Tokyo Neon, Nordic Calm, Gruvbox Retro, Rosé Dawn, Dracula Night, Everforest Grove and Graphite Mono, plus the 90 [Obsidian theme rices](#obsidian-themes-as-whole-desktop-rices). Loading one never switches to fonts you don't have (you're told which were kept), keeps your GTK, icon and cursor themes, and paints its wallpaper.
@@ -229,7 +229,7 @@ The boot targets need *Settings → Safety → Allow changes outside my own fold
 
 ## Official theme ports
 
-Some palettes are the colours of a theme family with hand-made ports for many apps. When your palette is one of them (background and text match exactly), targets install the official file instead of generating one. Where its colour for selected text or the chosen row can hardly be seen on its own background, LinuxRicer puts a stronger one of the same hue after it:
+Some palettes are the colours of a theme family with hand-made ports for many apps. Starfield and CyberNetrunner are LinuxRicer's own; the look of CyberNetrunner is inspired by [CyberArch-Shell](https://github.com/ARCANGEL0/CyberArch-Shell) by ARCANGEL0. When your palette is one of them (background and text match exactly), targets install the official file instead of generating one. Where its colour for selected text or the chosen row can hardly be seen on its own background, LinuxRicer puts a stronger one of the same hue after it:
 
 | Family | Apps with an official port |
 |---|---|
@@ -257,7 +257,9 @@ In a [drawn rice](#the-drawn-rices) the switch starts off for the targets that t
 - picks a matching character and wallpaper, and the theme's fonts, or free ones that look like them;
 - sets the Obsidian target to install the original theme into every vault. Only a few lines at its end are LinuxRicer's: a colour for selected text that can be seen.
 
-Any other palette gets the Wildstyle Obsidian theme with only its colour tokens rewritten. The Wildstyle rices get [Wildstyle for Obsidian](https://github.com/HexRelic/obsidian-wildstyle) 1.0.1 as it was published.
+Any other palette gets the Wildstyle Obsidian theme with only its colour tokens rewritten, as a theme with the name of the rice: `Tasogare` lands in `.obsidian/themes/Tasogare`. A theme of somebody else with the same name is never overwritten; LinuxRicer's then gets its name behind it. An open Obsidian shows the new theme after a few seconds. Vaults outside your home folder are left alone, and the review names them.
+
+The Wildstyle rices get [Wildstyle for Obsidian](https://github.com/HexRelic/obsidian-wildstyle) 1.0.1 as it was published.
 
 Four of the themes are community themes (AnuPpuccin, Catppuccin, Obsidian Nord, Primary). They are their authors' own files, only without the fonts embedded in them, and keep their licences. Wildstyle is published on its own too, under the MIT licence. The rest were made for LinuxRicer.
 
@@ -321,7 +323,10 @@ The *Light* or *Dark* button at the bottom of the window takes you from one half
 | Where | What follows the character |
 |---|---|
 | GTK 4 and libadwaita, GTK 3 | frames, title bars, buttons, menus, lists, switches, tabs. The option *Drawn look* of each target sets it apart from the rest |
-| Xfwm4 | borders and title bar buttons, with the LinuxRicer GTK theme |
+| Xfwm4, MATE | borders and title bar buttons, with the LinuxRicer GTK theme |
+| Cinnamon | panel, menus and window frames, with the LinuxRicer GTK theme. The panel's style is Cinnamon's own, read on your computer and painted in the colours of the rice |
+| Xfce panel | the menu button and *Show Desktop* have a drawing of their own in each look: a snowman and a snow globe, a spray can and a painted wall. *Apps → Xfce panel → Menu and desktop buttons of the rice* switches them off |
+| KDE Plasma | the menu button, folders, files and apps, the editor of Kate and KWrite, fonts. Window frames stay Plasma's own, in the colours of the rice |
 | GNOME Shell | top bar, dock, menus, quick settings, calendar, notifications and app grid. The frame around the top bar needs Open Bar with a floating bar |
 | Firefox, Obsidian | tabs, address bar and menus; sidebar, tabs and menus |
 | Shells | Starship, Oh My Zsh, Oh My Posh, Bash-it, Zsh and Bash prompts |
@@ -333,7 +338,7 @@ The *Light* or *Dark* button at the bottom of the window takes you from one half
 - **The overview** of GNOME has the colours of the look as well. With Open Bar, LinuxRicer switches on *Apply in overview* for it, or the date would be white on a light bar.
 - **Language.** The Fumetti prompt says *Intanto, in* on an Italian system and *Meanwhile, in* on any other.
 - **The year** in the New Year wallpaper is the next one from 1 December on. Apply the rice again when the time comes. The days in the tmux bars count by themselves.
-- **App icons.** A new app gets its icon the next time you apply. A few launchers name a picture file instead of an icon (Joplin's own installer does that): no icon theme can change those. The icons are made on your computer from the logos that are installed there; LinuxRicer ships none of them and sends none anywhere.
+- **App icons.** A new app gets its icon the next time you apply. Some launchers name a picture file instead of an icon (AppImages often do), and no icon theme can change those. If such a launcher is in your own `~/.local/share/applications`, LinuxRicer gives its picture a name, so the rice can draw it; undo puts the launcher back as it was. Launchers of the system stay as they are. Kitty shows its own logo on its window in X11, so it gets a picture in `~/.config/kitty` (`kitty.app.png`), unless you have put one there yourself. The icons are made on your computer from the logos that are installed there; LinuxRicer ships none of them and sends none anywhere.
 - A frame around a window needs a program that draws its own title bar. Others get the border of your window manager.
 
 ## Snow and fireworks
@@ -401,16 +406,16 @@ Switch on *The login screen too* on the Rices page or under *Look, Wallpaper*. L
 
 | Category | Targets |
 |---|---|
-| Desktop | GTK and libadwaita colours, generated GTK theme (HUD, Wildstyle, Starfield), GNOME Shell theme, Xfwm4, Hyprland, Hyprlock, i3 and Sway (+ SwayFX corners, shadows, blur), Picom, COSMIC, KDE Plasma colours, snow and fireworks |
+| Desktop | GTK and libadwaita colours, generated GTK theme (HUD, Wildstyle, Starfield), GNOME Shell theme, Xfwm4, Hyprland, Hyprlock, i3 and Sway (+ SwayFX corners, shadows, blur), Picom, COSMIC, KDE Plasma colours (+ the editor of Kate and KWrite), Cinnamon's panel and menus and MATE's window frames (with the GTK theme), snow and fireworks |
 | Login screens | GDM, LightDM (GTK and Slick greeter), SDDM, Plasma Login Manager, ReGreet |
 | Appearance | GTK, icon, cursor and shell themes, fonts and rendering, light or dark preference, GNOME accent, title-bar buttons, wallpaper for GNOME, Xfce, Cinnamon, MATE, KDE, COSMIC, Hyprland (swww, hyprpaper), Sway and feh or nitrogen |
-| Bars and launchers | Waybar, Xfce panel (+ Whisker Menu), Plank, Dash to Dock and Ubuntu Dock, Open Bar, Polybar, Rofi, Wofi, Fuzzel, Ulauncher, Conky, Dunst, Mako |
-| Terminals | Kitty, Alacritty, Ptyxis, GNOME Terminal, Xfce Terminal, Foot, Ghostty, WezTerm, Konsole, Tilix |
+| Bars and launchers | Waybar, Xfce panel (+ Whisker Menu, Docklike, Show Desktop), Plank, Dash to Dock and Ubuntu Dock, Open Bar, Polybar, Rofi, Wofi, Fuzzel, Ulauncher, Conky, Dunst, Mako |
+| Terminals | Kitty, Alacritty, Ptyxis, GNOME Terminal and MATE Terminal, Xfce Terminal, Foot, Ghostty, WezTerm, Konsole, Tilix |
 | Shell and prompt | Zsh (+ syntax highlighting, autosuggestions), Oh My Zsh, Starship, Oh My Posh, Bash, Bash-it, Fish |
 | Terminal apps | tmux, Zellij, Fastfetch, Neofetch, btop, bashtop and bpytop, Yazi, TUIOS, herdr, bat, eza (+ ls, tree, fd), lazygit, fzf, cava, fcmgr |
 | Editors and notes | Neovim, Vim (+ airline, lightline), micro, VS Code and VSCodium (native and Flatpak), Mousepad, gedit, GNOME Text Editor, Pluma and xed, Obsidian, Joplin (native and Flatpak), mdpad, Zed |
-| AI assistants | Claude Code, Claude Desktop (Code tab), OpenCode and OpenCode Desktop, Hermes and Hermes Desktop |
-| Browsers and apps | Firefox, LibreWolf, Zen, Floorp and Waterfox (native, Snap, Flatpak), Chrome, Brave, Chromium, Vivaldi and Edge, Thunderbird and Betterbird, LibreOffice, Vesktop and Vencord, Spicetify, Qt (qt5ct, qt6ct), [all other Flatpak apps](#flatpak-apps) |
+| AI assistants | Claude Code, Claude Desktop (Code tab), ChatGPT, OpenCode and OpenCode Desktop, Hermes and Hermes Desktop |
+| Browsers and apps | Firefox, LibreWolf, Zen, Floorp and Waterfox (native, Snap, Flatpak), Chrome, Brave, Chromium, Vivaldi and Edge, Thunderbird and Betterbird, LibreOffice, Vesktop and Vencord, Spicetify, Qt (qt5ct, qt6ct) and KDE programs such as Dolphin and Kate outside Plasma, [all other Flatpak apps](#flatpak-apps) |
 | System | Flatpak theme access (read-only overrides), GNOME extension manager |
 
 Detection covers native packages, Flatpak and Snap. Apps you don't have are listed by name beside the page, and those for other desktops under *For other desktops*. You can set them up before you install them. Nothing is downloaded to draw them.
@@ -427,7 +432,7 @@ Detection covers native packages, Flatpak and Snap. Apps you don't have are list
 
 *All other Flatpak apps* is for every app that has no target of its own. A Flatpak app runs in a box: your desktop tells it the names of your themes, but it can't read them, so it stays grey. The target lets all of them read your theme folders, `~/.config/gtk-4.0` and, for KDE apps, `~/.config/kdeglobals`. They can't write there, and nothing else is opened: `~/.config/gtk-3.0` stays closed, because file managers keep your bookmarks in it. Restart an app to see the rice in it.
 
-- **GTK 3 apps** wear the generated GTK theme. Switch *LinuxRicer GTK theme* on for that.
+- **GTK 3 apps** wear the generated GTK theme. On GNOME and KDE, switch *LinuxRicer GTK theme* on for that. On Xfce, Cinnamon, MATE and window managers it is on as long as you don't switch it off, because Thunar and the settings there are GTK 3 programs, and Adwaita ignores the colours of a rice.
 - **Newer GNOME apps** (libadwaita) take the colours of the rice and keep their own shapes.
 - **KDE and Qt apps** take the colours from `~/.config/kdeglobals`. An app that brings its own style, or lets you pick one in its settings, may ignore them.
 - **A theme that was forced on all of them** is taken back. `GTK_THEME` in a global override keeps every app on that one theme, whatever rice you apply, and newer GNOME apps lose their spacing with it. If an old app stays grey without it, switch on *Force the theme with GTK_THEME* in the options.
@@ -449,15 +454,16 @@ LibreOffice keeps all its settings in one file, `registrymodifications.xcu`. Lin
 |---|---|---|
 | Claude Code | a theme in `~/.claude/themes/linuxricer.json`, and `"theme": "custom:linuxricer"` in `~/.claude/settings.json` | The first time, start it again. After that it follows each new rice while it runs |
 | Claude Desktop, Code tab | a small mod in `~/.claude/skills/linuxricer-look/` | Switch the target on, apply, and start a new session in the Code tab |
+| ChatGPT | colours, fonts and light or dark in the `[desktop]` part of `~/.codex/config.toml`, as its own *Appearance* settings do | Start it again |
 | OpenCode | a theme in `~/.config/opencode/themes/linuxricer.json`, selected in `cli.json` or `tui.json` | Start it again |
-| OpenCode Desktop, 2.6.7 or later | nothing more: it reads the same file | Choose *LinuxRicer* once in its Settings, *Appearance* |
+| OpenCode Desktop, 2.6.7 or later | the same file, and the name of the theme in the app's own settings | Close it before you apply for the first time: it locks its settings while it is open. After that, start it again |
 | Hermes and Hermes Desktop | a skin in `~/.hermes/skins/linuxricer.yaml`, selected with `hermes skin use` | Nothing. If you chose a theme in Hermes Desktop itself, choose *Linuxricer* there once |
 
 **Claude Desktop is off until you switch it on.** The app has no theme file. Its Code tab can get colours from a [mod](https://code.claude.com/docs/en/plugins/mods/interface), and a mod is code: Claude Code runs it with your permissions when a session starts. The one LinuxRicer writes sets the colours and does nothing else, and you can read it under *What will change*. It needs Claude Code 2.1.324 or later in the app. The chat has no way to take a theme.
 
 If the colours stay after an undo, search the settings of Claude Desktop for "code appearance" and choose *Remove colors*.
 
-**Your keys.** The settings files of these programs can hold keys to online services. LinuxRicer changes only the line that selects the theme and sends nothing anywhere. If it can't change that line safely, it leaves the file alone. As with every file it changes, a copy goes into the backups, which only you can read. Of Hermes' `config.yaml` it uses only the name of the skin in use, and never makes a copy.
+**Your keys.** The settings files of these programs can hold keys to online services. LinuxRicer changes only the line that selects the theme and sends nothing anywhere. If it can't change that line safely, it leaves the file alone. As with every file it changes, a copy goes into the backups, which only you can read. Of Hermes' `config.yaml` it uses only the name of the skin in use, and never makes a copy. ChatGPT and OpenCode Desktop keep their theme next to keys or conversations, so there the backup has only the old theme, not the file.
 
 ## Customising LinuxRicer itself
 
@@ -501,6 +507,10 @@ To run from a source checkout, use `./bin/linuxricer`.
 ## Troubleshooting
 
 **Sway windows have square corners.** Plain Sway can't round windows. Install SwayFX (on Arch it's the AUR package `swayfx`), log in to it, and apply the i3/Sway target again. LinuxRicer adds corner radius, shadows and blur when it sees SwayFX.
+
+**i3 and Sway without Waybar or Polybar.** Their own bar gets the colours and the font of the rice too. The option *Colours and font of their own bar* of the target switches that off.
+
+**Dunst and your own settings.** Dunst reads the look of a rice only if you have a `~/.config/dunst/dunstrc`. If you have none, you get a copy of the one of your system. One that is there stays as it is.
 
 **Waybar shows "?" instead of icons.** No installed font has the icon glyphs. Reinstall the LinuxRicer package, or install a Nerd Font or Font Awesome (`sudo pacman -S ttf-nerd-fonts-symbols`, or `sudo apt install fonts-font-awesome`). Waybar's panel warns you when none is found.
 

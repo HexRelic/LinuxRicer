@@ -9,7 +9,7 @@ from gi.repository import GdkPixbuf
 
 from linuxricer import modules as M
 from linuxricer.core import env as E
-from linuxricer.core import flatpak, gnome_ext, history, paths, state
+from linuxricer.core import flatpak, gnome_ext, history, packages, paths, state
 from linuxricer.engine.drift import Drift
 from linuxricer.modules import login
 from linuxricer.ui import dialogs, screens
@@ -31,6 +31,7 @@ def detect(*a, **k):
 
 
 E.detect = detect
+packages.store = lambda _m: frozenset()  # not the one of the computer this runs on
 login.manager = lambda: "gdm"
 gnome_ext.list_extensions = lambda: [gnome_ext.Extension("dock@example", "Example dock", "", Path("/"), True, True, True)]
 flatpak.themes_exposed = lambda *_a: False
@@ -48,7 +49,7 @@ GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 32, 20).savev(str(paths
 (paths.CONFIG / "tmux/tmux.conf").write_text("set -g mouse on\n")
 
 places: dict = {}
-D.out["places"], D.out["options"], D.out["keys"], D.out["blank"] = places, {}, {}, []
+D.out["places"], D.out["options"], D.out["keys"], D.out["blank"], D.out["tall"] = places, {}, {}, [], []
 D.out["drawings"] = sorted(set(APPS) ^ set(screens.SCREENS))
 
 
@@ -61,6 +62,7 @@ def steps(app):
 
     def note(place: str, root) -> None:
         places[place] = sorted({*places.get(place, []), *D.controls(root)})
+        D.out["tall"] += [f"{place}: {t}" for t in D.tall(root)]
 
     def open_folds():
         """Folds can hold folds."""

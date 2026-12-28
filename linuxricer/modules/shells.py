@@ -369,11 +369,11 @@ def _starship(ctx: Context) -> str:
         "bg", "bg_alt", "surface", "fg", "muted", "accent", "accent2", "accent_fg", "red", "green", "yellow",
         "blue", "magenta", "cyan", "orange", "ink")]
     preset = o["preset"]
-    git_sym = " " if nerd else ""
-    dir_sym = " " if nerd else ""
+    git_sym = "\ue0a0 " if nerd else ""  # as escapes: written out, these signs were lost once without a word
+    dir_sym = "\uf07c " if nerd else ""
     if preset == "powerline" and nerd:
-        fmt = ('format = """\n[](accent)$username[](bg:accent2 fg:accent)$directory[](fg:accent2 bg:surface)'
-               '$git_branch$git_status[](fg:surface)$fill$cmd_duration$time\n$character"""')
+        fmt = ('format = """\n[\ue0b6](accent)$username[\ue0b0](bg:accent2 fg:accent)$directory[\ue0b0](fg:accent2 bg:surface)'
+               '$git_branch$git_status[\ue0b0](fg:surface)$fill$cmd_duration$time\n$character"""')
         mods = f"""
 [username]
 show_always = true
@@ -439,7 +439,7 @@ time_format = "%H:%M"
 format = "[ $time ](bold bg:yellow fg:ink)"
 """
     elif preset == "pills" and nerd:
-        fmt = ('format = """\n[](surface)[$directory](bg:surface)[](surface) $git_branch$git_status$fill$cmd_duration'
+        fmt = ('format = """\n[\ue0b6](surface)[$directory](bg:surface)[\ue0b4](surface) $git_branch$git_status$fill$cmd_duration'
                '\n$character"""')
         mods = f"""
 [directory]
@@ -450,7 +450,7 @@ truncation_length = 3
 [git_branch]
 symbol = "{git_sym}"
 style = "fg:accent2"
-format = "[](surface)[$symbol$branch]($style bg:surface)[](surface)"
+format = "[\ue0b6](surface)[$symbol$branch]($style bg:surface)[\ue0b4](surface)"
 
 [git_status]
 style = "fg:yellow"

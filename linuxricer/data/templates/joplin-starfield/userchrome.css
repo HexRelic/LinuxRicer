@@ -281,9 +281,15 @@ body,
   outline: none !important;
 }
 
-.cm-scroller,
-.cm-content {
+.cm-scroller {
   background-color: var(--sf-panel) !important;
+}
+
+/* The editor paints what you select behind the text, between .cm-scroller and
+   .cm-content. A colour on the text would cover it, and so would one on the
+   line with the cursor: that line has an edge above and below instead. */
+.cm-content {
+  background-color: transparent !important;
 }
 
 .cm-gutters {
@@ -293,7 +299,8 @@ body,
 }
 
 .cm-activeLine {
-  background-color: var(--sf-well) !important;
+  background-color: transparent !important;
+  box-shadow: inset 0 1px var(--sf-well), inset 0 -1px var(--sf-well) !important;
 }
 
 .cm-activeLineGutter {

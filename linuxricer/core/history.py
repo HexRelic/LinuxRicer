@@ -15,7 +15,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import actions, dsettings, fsutil, paths, privileged, runner
+from . import actions, appsettings, dsettings, fsutil, paths, privileged, runner
 from .actions import sha, xfconf_set_argv
 from .log import log
 
@@ -203,6 +203,12 @@ def write_settings(entries: list[dict]) -> list[str]:
             results = [dsettings.Change(None, False, str(e))] * len(batch)
         warnings += [f"could not restore {s['key']}: {r.error[:160]}" for s, r in zip(batch, results) if r.error]
     for s in entries:
+        if s.get("kind") == "app":
+            try:
+                if appsettings.read(s["app"], s["old"]) != s["old"]:
+                    appsettings.write(s["app"], s["old"])
+            except Exception as e:  # noqa: BLE001
+                warnings.append(f"could not restore the colours of {appsettings.NAMES.get(s.get('app', ''), 'a program')}: {str(e)[:160]}")
         if s.get("kind") != "xfconf":
             continue
         old = s.get("old")
@@ -250,6 +256,9 @@ def run_commands(entries: list[dict]) -> list[str]:
     warnings = []
     for c in entries:
         argv = c["argv"]
+        if argv == ["xfce4-panel", "-r"]:  # from 1.11 and before: every now and then it left you without a panel
+            from .refresh import command
+            argv = command("panel").argv
         if privileged.is_privileged(argv):  # those are for restore_system()
             warnings.append(f"refused: {' '.join(argv)}")
             continue
@@ -264,15 +273,16 @@ def restore(txn: Transaction) -> list[str]:
     warnings: list[str] = []
     tdir = txn.dir
     guard = actions.settings_isolated()
-    if guard and (txn.settings or txn.system or txn.commands):
+    apps = [s for s in txn.settings if s.get("kind") == "app"]  # they are in the home folder, like files
+    if guard and (len(txn.settings) > len(apps) or txn.system or txn.commands):
         warnings.append(f"Settings were not restored: {guard}")
     root = [c for c in txn.commands if privileged.is_privileged(c["argv"])]
     mine = [c for c in txn.commands if c not in root]
     if not guard:
         warnings += run_commands([c for c in reversed(mine) if c.get("when") == "undo"])
     warnings += _restore_files(txn.files, tdir)
+    warnings += write_settings(list(reversed(apps if guard else txn.settings)))
     if not guard:
-        warnings += write_settings(list(reversed(txn.settings)))
         if txn.system or root:
             warnings += restore_system(txn.system, tdir, [c["argv"] for c in reversed(root) if c.get("when") == "undo"],
                                        [c["argv"] for c in root if c.get("when") != "undo"])

@@ -4,20 +4,26 @@ changes are previewable and restorable."""
 
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 import re
+from functools import partial
 from pathlib import Path
 
 from . import color as C
 from . import env as E
-from . import fsutil, runner
+from . import fsutil, refresh, runner
 from .actions import Action, Command, DconfWrite, FileWrite, GSet, Xfconf, gsettings_get, xfconf_get
 from .paths import CONFIG, HOME
 from .state import Rice
 
 GNOME_IFACE = "org.gnome.desktop.interface"
 WM_SESSIONS = {"hyprland", "sway", "i3", "niri", "bspwm", "openbox", "qtile", "awesome", "unknown", "river"}
+GTK3_DESKTOPS = (WM_SESSIONS - {"unknown"}) | {"xfce", "mate", "cinnamon", "budgie", "lxde"}  # their file manager and settings are GTK 3 programs
+
+QT_TOOLS = ("qt5ct", "qt6ct")
+KDE_PROGRAMS = ("dolphin", "kate", "kwrite", "okular", "gwenview", "ark", "kdenlive", "konsole", "elisa", "kcalc", "filelight", "partitionmanager", "kget", "ktorrent", "kdeconnect-app")
 
 GNOME_ACCENTS = {
     "blue": "#3584e4", "teal": "#2190a4", "green": "#3a944a", "yellow": "#c88800", "orange": "#ed5b00",
@@ -144,6 +150,36 @@ THUNAR_ZOOM = {"small": "THUNAR_ZOOM_LEVEL_75_PERCENT", "medium": "THUNAR_ZOOM_L
                "large": "THUNAR_ZOOM_LEVEL_150_PERCENT", "huge": "THUNAR_ZOOM_LEVEL_200_PERCENT"}
 
 
+def xfce_panels() -> dict[str, bool]:
+    """Xfce's panels, and which of them are a bar for the menu and the clock instead of a dock: as wide as the screen, and at its top or with another panel as the dock."""
+    res = runner.run(["xfconf-query", "-c", "xfce4-panel", "-l", "-v"], quiet=True)
+    has = dict(re.findall(r"(?m)^/panels/panel-(\d+/[\w-]+)\s+(\S+)", res.out if res.ok else ""))
+    ids = sorted({k.partition("/")[0] for k in has}, key=int) or ["1"]
+
+    def wide(i: str) -> bool:
+        return int(re.match(r"\d*", has.get(f"{i}/length", ""))[0] or 0) >= 90 and has.get(f"{i}/mode", "0") == "0"  # 100.000000, or 100,000000 in some languages
+
+    def at_the_top(i: str) -> bool:
+        at = {k: int(v) for k, v in re.findall(r"\b([py])=(\d+)", has.get(f"{i}/position", ""))}
+        return at.get("p") in (2, 6, 9, 11) or (at.get("p") == 0 and at.get("y", 99) < 40)  # the edges it can stick to; 0: put there by hand
+    return {i: wide(i) and (at_the_top(i) or not all(map(wide, ids))) for i in ids}
+
+
+def xfce_plugins() -> dict[str, str]:
+    """What is in Xfce's panels: {number: kind}."""
+    res = runner.run(["xfconf-query", "-c", "xfce4-panel", "-p", "/plugins", "-l", "-v"], quiet=True)
+    return dict(re.findall(r"(?m)^/plugins/plugin-(\d+)\s+(\S+)\s*$", res.out if res.ok else ""))
+
+
+def xfce_bar_size(icons: int) -> int:
+    """How high Xfce's top bar is where the dock's icons are this big."""
+    return max(24, min(64, icons * 5 // 8 + 10))
+
+
+def xfce_bar_icons(high: int) -> int:
+    return max(16, high - 10)
+
+
 def icon_size_actions(env: E.Environment, rice: Rice) -> list[Action]:
     """Icon sizes everywhere the desktop exposes one: dock, panels, desktop icons and
     file-manager icon views. Launchers (Rofi, Wofi) take theirs from their own targets."""
@@ -170,11 +206,43 @@ def icon_size_actions(env: E.Environment, rice: Rice) -> list[Action]:
     if env.desktop == "xfce" or env.is_de("xfce"):
         acts.append(Xfconf("xfce4-desktop", "/desktop-icons/icon-size", [("uint", str(desk))]))
         acts.append(Xfconf("thunar", "/last-icon-view-zoom-level", [("string", THUNAR_ZOOM.get(files, THUNAR_ZOOM["medium"]))]))
-        res = runner.run(["xfconf-query", "-c", "xfce4-panel", "-l"], quiet=True)
-        panels = sorted({p.split("/")[2] for p in res.out.split() if p.startswith("/panels/panel-")}) if res.ok else []
-        for pid in panels or ["panel-1"]:
-            acts.append(Xfconf("xfce4-panel", f"/panels/{pid}/icon-size", [("uint", str(panel))]))
+        for pid, bar in xfce_panels().items():
+            acts.append(Xfconf("xfce4-panel", f"/panels/panel-{pid}/icon-size", [("uint", str(xfce_bar_icons(xfce_bar_size(panel)) if bar else panel))]))
     return acts
+
+
+def qfont(family: str, size: float, qt5: bool = False) -> str:
+    """A font the way Qt writes it down. Qt 5 refuses the longer line of Qt 6, and counts weights to 99."""
+    return f"{family},{int(size)},-1,5," + ("50,0,0,0,0,0" if qt5 else "400,0,0,0,0,0,0,0,0,0,0,1")
+
+
+def qt_tools() -> list[str]:
+    return [tool for tool in QT_TOOLS if runner.which(tool) or (CONFIG / tool).exists()]
+
+
+def kde_programs() -> list[str]:
+    return [name for name in KDE_PROGRAMS if runner.which(name)]
+
+
+def _qt_actions(rice: Rice, parts: set[str]) -> list[Action]:
+    """Outside Plasma, Qt programs take icons and fonts from qt5ct and qt6ct, where those are; the programs of KDE take their icons from kdeglobals."""
+    f, icons = rice.fonts, rice.desktop.get("icon_theme") if "icons" in parts else None
+    acts: list[Action] = []
+    for tool in qt_tools():
+        keys = [("Appearance", "icon_theme", icons)] if icons else []
+        if "fonts" in parts:
+            keys += [("Fonts", k, f'"{qfont(f[role], f[role + "_size"], tool == "qt5ct")}"') for k, role in (("general", "ui"), ("fixed", "mono"))]
+        if keys:
+            acts.append(FileWrite(CONFIG / tool / f"{tool}.conf", partial(_ini_edit, keys), "Icons and fonts of Qt programs"))
+    if icons and (acts or kde_programs()):
+        acts.append(FileWrite(CONFIG / "kdeglobals", partial(_ini_edit, [("Icons", "Theme", icons)]), "Icons of KDE programs"))
+    return acts
+
+
+def _ini_edit(keys: list[tuple[str, str, str]], old: str | None) -> str:
+    for group, key, value in keys:
+        old = fsutil.ini_set(old, group, key, value, spaced=False)
+    return old or ""
 
 
 def appearance_actions(env: E.Environment, rice: Rice, parts: set[str]) -> list[Action]:
@@ -289,18 +357,17 @@ def appearance_actions(env: E.Environment, rice: Rice, parts: set[str]) -> list[
         # the same edits kwriteconfig makes, as a file change: it shows in the review and undo restores it
         keys = [("Icons", "Theme", icons)] if "icons" in parts and icons else []
         if "fonts" in parts:
-            qfont = lambda fam, sz: f"{fam},{int(sz)},-1,5,400,0,0,0,0,0,0,0,0,0,0,1"  # noqa: E731
-            keys += [("General", "font", qfont(f["ui"], f["ui_size"])), ("General", "fixed", qfont(f["mono"], f["mono_size"]))]
+            keys += [("General", k, qfont(f["ui"], f["ui_size"])) for k in ("font", "menuFont", "toolBarFont")]
+            keys += [("General", "smallestReadableFont", qfont(f["ui"], max(8, f["ui_size"] - 2))), ("General", "fixed", qfont(f["mono"], f["mono_size"])),
+                     ("WM", "activeFont", qfont(f["title"] if f.get("title") else f["ui"], f.get("title_size") or f["ui_size"]))]
         if keys:
-            def edit(old: str | None) -> str:
-                for group, key, value in keys:
-                    old = fsutil.ini_set(old, group, key, value, spaced=False)
-                return old or ""
-            acts.append(FileWrite(CONFIG / "kdeglobals", edit, "Plasma icon theme and fonts"))
+            acts += [FileWrite(CONFIG / "kdeglobals", partial(_ini_edit, keys), "Plasma icon theme and fonts"), refresh.command("plasma", CONFIG / "kdeglobals")]
         if "cursor" in parts and cursor and runner.which("plasma-apply-cursortheme"):
             old = fsutil.ini_get(fsutil.read_text(CONFIG / "kcminputrc"), "Mouse", "cursorTheme") or "breeze_cursors"
             acts.append(Command(["plasma-apply-cursortheme", cursor], "Apply Plasma cursor theme",
                                 rerun_on_restore=old == cursor, undo=None if old == cursor else ["plasma-apply-cursortheme", old]))
+    else:
+        acts += _qt_actions(rice, parts)
 
     # --- COSMIC
     if de == "cosmic":
@@ -328,9 +395,32 @@ def appearance_actions(env: E.Environment, rice: Rice, parts: set[str]) -> list[
 
 
 # --------------------------------------------------------------- wallpaper
+class _Monitor(ctypes.Structure):
+    _fields_ = [("name", ctypes.c_ulong), *((k, ctypes.c_int) for k in ("primary", "automatic", "noutput", "x", "y", "width", "height", "mwidth", "mheight")), ("outputs", ctypes.c_void_p)]
+
+
+def _x11_monitors() -> list[str]:
+    """What X11 calls the monitors: HDMI-1, where the kernel says HDMI-A-1. Xfce keeps a wallpaper for each of these names."""
+    try:
+        x, rr = ctypes.CDLL("libX11.so.6"), ctypes.CDLL("libXrandr.so.2")
+        x.XOpenDisplay.restype, x.XDefaultRootWindow.restype, x.XGetAtomName.restype = ctypes.c_void_p, ctypes.c_ulong, ctypes.c_void_p
+        rr.XRRGetMonitors.restype = ctypes.POINTER(_Monitor)
+        d = ctypes.c_void_p(x.XOpenDisplay(None))
+        if not d:
+            return []
+        try:
+            n = ctypes.c_int()
+            found = rr.XRRGetMonitors(d, ctypes.c_ulong(x.XDefaultRootWindow(d)), 1, ctypes.byref(n))
+            return [ctypes.string_at(s).decode("utf-8", "replace") for i in range(n.value) if (s := x.XGetAtomName(d, ctypes.c_ulong(found[i].name)))]
+        finally:
+            x.XCloseDisplay(d)
+    except (OSError, AttributeError):
+        return []
+
+
 def _monitor_names() -> list[str]:
     """Connected outputs by connector name (eDP-1, HDMI-A-1, Virtual-1...), from GDK when the
-    app is running, else from the kernel's DRM status files. Read-only."""
+    app is running, else from X11 or the kernel's DRM status files. Read-only."""
     names: list[str] = []
     try:
         import gi
@@ -345,6 +435,8 @@ def _monitor_names() -> list[str]:
                     names.append(c)
     except (ImportError, ValueError):
         pass
+    if not names and os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY"):
+        names = _x11_monitors()
     if not names:
         drm = Path("/sys/class/drm")
         for st in sorted(drm.glob("card*-*/status")) if drm.is_dir() else []:
@@ -387,7 +479,7 @@ def _shown_wallpaper(tool: str) -> str:
     if tool in ("awww", "swww"):
         found = re.search(r"image: (/.+)", runner.run([tool, "query"], timeout=5, quiet=True).out)
     elif tool == "hyprpaper":
-        found = re.search(r"= ?(/.+)", runner.run(["hyprctl", "hyprpaper", "listactive"], timeout=5, quiet=True).out)
+        found = re.search(r"[=:] ?(/.+)", runner.run(["hyprctl", "hyprpaper", "listactive"], timeout=5, quiet=True).out)
     elif tool == "feh":
         found = re.search(r"'(/[^']+)'", fsutil.read_text(HOME / ".fehbg") or "")
     elif tool == "nitrogen":
@@ -413,6 +505,70 @@ def _show(tool: str, make, path: str, label: str, optional: bool = False) -> Com
                    keeps="" if old else "the new wallpaper on screen")
 
 
+def composited() -> bool:
+    """Is something drawing see-through windows on this X11 screen? Without it their empty parts are black."""
+    try:
+        x = ctypes.CDLL("libX11.so.6")
+        x.XOpenDisplay.restype, x.XInternAtom.restype, x.XGetSelectionOwner.restype = ctypes.c_void_p, ctypes.c_ulong, ctypes.c_ulong
+        d = x.XOpenDisplay(None)
+        if not d:
+            return True  # not X11
+        try:
+            name = f"_NET_WM_CM_S{x.XDefaultScreen(ctypes.c_void_p(d))}".encode()
+            return bool(x.XGetSelectionOwner(ctypes.c_void_p(d), ctypes.c_ulong(x.XInternAtom(ctypes.c_void_p(d), name, 0))))
+        finally:
+            x.XCloseDisplay(ctypes.c_void_p(d))
+    except (OSError, AttributeError):
+        return True
+
+
+HYPR = CONFIG / "hypr"
+HYPR_SHIPPED = Path("/usr/share/hypr")
+
+
+def program_version(name: str) -> tuple[int, int]:
+    """(0, 0): it doesn't say."""
+    m = re.search(r"\bv?(\d+)\.(\d+)", runner.run([name, "--version"], timeout=5, quiet=True).out) if runner.which(name) else None
+    return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+
+
+def hypr_main() -> tuple[Path, bool]:
+    """The main file Hyprland reads, and whether it is Lua. From 0.55 on a hyprland.lua hides hyprland.conf, and from
+    0.57 on only that one is read. A new hyprland.lua is never put in front of a hyprland.conf of yours."""
+    lua, conf = HYPR / "hyprland.lua", HYPR / "hyprland.conf"
+    yours = (fsutil.read_text(conf) or "").strip()
+    for block in ("theme", "sky"):
+        yours = fsutil.remove_block(yours, block).strip()
+    return (lua, True) if lua.exists() or (not yours and (HYPR_SHIPPED / lua.name).is_file()) else (conf, False)
+
+
+def hypr_default(main: Path) -> str:
+    """What Hyprland itself starts with: a file with nothing but our line would leave you without a single shortcut."""
+    return next((t for n in (main.name, f"{main.name}.example") if (t := fsutil.read_text(HYPR_SHIPPED / n))), "")
+
+
+def _hyprpaper(path: str) -> list[Action]:
+    new = program_version("hyprpaper") >= (0, 8) or program_version("hyprpaper") == (0, 0)  # another way to write everything
+    hp = HYPR / "hyprpaper.conf"
+    text = fsutil.read_text(hp)
+    acts: list[Action] = []
+    if text is None or "preload" in text or "wallpaper" in text or not text.strip():
+        body = f"wallpaper {{\n    monitor =\n    path = {path}\n    fit_mode = cover\n}}\nsplash = false" if new else \
+            f"preload = {path}\nwallpaper = , {path}\nsplash = false"
+        acts.append(FileWrite(hp, lambda old: fsutil.upsert_block(old, "wallpaper", body)))
+    if not runner.which("hyprpaper"):
+        return acts
+    if not (runner.process_running("hyprpaper") and runner.which("hyprctl")):
+        return acts + [Command(runner.staying(["hyprpaper"]), "Start hyprpaper", optional=True, rerun_on_restore=False, keeps="hyprpaper running")]
+    if not new:
+        acts.append(Command(["hyprctl", "hyprpaper", "preload", path], "Load wallpaper into hyprpaper",
+                            optional=True, rerun_on_restore=False, keeps="the picture loaded in hyprpaper"))
+    for mon in ("", *(_monitor_names() if new else ())):  # one without a name doesn't reach a screen that was named before
+        acts.append(_show("hyprpaper", lambda p, mon=mon: ["hyprctl", "hyprpaper", "wallpaper", f"{mon},{p}"], path,
+                          f"Set wallpaper with hyprpaper{' on ' + mon if mon else ''}", optional=True))
+    return acts
+
+
 def _wayland_wallpaper(de: str, path: str) -> list[Action]:
     """Hyprland and other wlroots compositors: awww (formerly swww), then swww, then hyprpaper,
     then swaybg. A daemon that is installed but not running is started (detached)."""
@@ -420,33 +576,19 @@ def _wayland_wallpaper(de: str, path: str) -> list[Action]:
     for cli, daemon in (("awww", "awww-daemon"), ("swww", "swww-daemon")):
         if runner.which(cli) and runner.which(daemon):
             if not runner.process_running(daemon):
-                acts.append(Command(["setsid", "-f", daemon], f"Start {daemon}", optional=True, rerun_on_restore=False,
+                acts.append(Command(runner.staying([daemon]), f"Start {daemon}", optional=True, rerun_on_restore=False,
                                     keeps="the wallpaper daemon running"))
                 acts.append(Command(["sleep", "0.6"], "Wait for the wallpaper daemon", optional=True, rerun_on_restore=False,
                                     keeps="nothing behind"))
             acts.append(_show(cli, lambda p: [cli, "img", p, "--transition-type", "grow"], path, f"Set wallpaper with {cli}"))
             return acts
     if runner.which("hyprpaper") or de == "hyprland":
-        hp = CONFIG / "hypr/hyprpaper.conf"
-        text = fsutil.read_text(hp)
-        if text is None or "preload" in text or "wallpaper" in text or not text.strip():
-            acts.append(FileWrite(hp, lambda old: fsutil.upsert_block(
-                old, "wallpaper", f"preload = {path}\nwallpaper = , {path}\nsplash = false")))
+        acts += _hyprpaper(path)
         if runner.which("hyprpaper"):
-            if runner.process_running("hyprpaper") and runner.which("hyprctl"):
-                acts.append(Command(["hyprctl", "hyprpaper", "preload", path], "Load wallpaper into hyprpaper",
-                                    optional=True, rerun_on_restore=False, keeps="the picture loaded in hyprpaper"))
-                acts.append(_show("hyprpaper", lambda p: ["hyprctl", "hyprpaper", "wallpaper", f",{p}"], path,
-                                  "Set wallpaper with hyprpaper", optional=True))
-                acts.append(_show("hyprpaper", lambda p: ["hyprctl", "hyprpaper", "reload", f",{p}"], path,
-                                  "Set wallpaper (newer hyprpaper)", optional=True))
-            else:
-                acts.append(Command(["setsid", "-f", "hyprpaper"], "Start hyprpaper", optional=True, rerun_on_restore=False,
-                                    keeps="hyprpaper running"))
             return acts
     if runner.which("swaybg"):
         stop = ["pkill", "-u", str(os.getuid()), "-x", "swaybg"]
-        start = _show("swaybg", lambda p: ["setsid", "-f", "swaybg", "-m", "fill", "-i", p], path, "Set wallpaper with swaybg")
+        start = _show("swaybg", lambda p: runner.staying(["swaybg", "-m", "fill", "-i", p]), path, "Set wallpaper with swaybg")
         if runner.process_running("swaybg"):
             acts.append(Command(stop, "Stop old swaybg", optional=True, rerun_on_restore=False, keeps="nothing behind"))
         acts.append(start)

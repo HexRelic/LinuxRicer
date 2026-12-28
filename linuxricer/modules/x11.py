@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import shlex
 
 from ..core import ports
 from ..core import color as C
@@ -12,7 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from ..core.actions import Command, FileWrite, Plan, Xfconf
-from ..core.desktop import font_name, font_str
+from ..core.desktop import composited, font_name, font_str, program_version
 from ..core.paths import CONFIG
 from ..core.state import DRAWN
 from .base import official_option, signal, Context, Module, Option
@@ -27,6 +29,18 @@ def _desktop_entry(name: str, exec_argv: list[str], comment: str) -> str:
 
 
 # -------------------------------------------------------------------- Rofi
+def _one_string_a_line(rasi: str) -> str:
+    """Rofi reads a string up to the last quote of its line: with two of them there, the title showed the name of its font."""
+    return re.sub(r'(?<=";) +(?=[^\n]*")', "\n    ", rasi)
+
+
+def _corners(ctx: Context) -> str:
+    """Without a compositor what is outside the round corners would be black: there Rofi paints what was on the screen."""
+    if ctx.env.session != "x11" or "picom" in ctx.also or composited():
+        return ""
+    return 'window { transparency: "screenshot"; }\n'
+
+
 def _rasi(ctx: Context) -> str:
     c, o = ctx.c, ctx.o
     a = lambda k, al: C.hex_alpha(c[k], al)  # noqa: E731
@@ -163,7 +177,7 @@ class Rofi(Module):
     apply_note = "Open rofi (e.g. rofi -show drun) to see the theme."
 
     def plan(self, ctx: Context) -> Plan:
-        rasi = (ctx.o["official"] and ports.text(ctx.p, "rofi")) or _rasi(ctx)
+        rasi = (ctx.o["official"] and ports.text(ctx.p, "rofi")) or _one_string_a_line(_rasi(ctx) + _corners(ctx))
         return Plan("Rofi").add(
             FileWrite(CONFIG / "rofi/linuxricer.rasi", rasi),
             FileWrite(CONFIG / "rofi/config.rasi", lambda old: fsutil.upsert_block(
@@ -221,6 +235,19 @@ class Ulauncher(Module):
 
 
 # ------------------------------------------------------------------- Picom
+XFWM_COMPOSITING = "xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s"
+PICOM_FOR_XFWM = """#!/bin/sh
+# Picom instead of Xfwm4's compositor (written by LinuxRicer). If Picom can't start, or when it ends,
+# Xfwm4's comes back: without any compositor, transparent windows are black.
+{set} false
+pkill -USR1 -u "$(id -u)" -x picom && exit 0    # it runs already: read the settings again
+sleep 1    # Xfwm4 lets go of the screen
+picom --config {cfg}
+{set} false
+{set} true
+"""
+
+
 class Picom(Module):
     id = "picom"
     rice_default = False
@@ -238,9 +265,10 @@ class Picom(Module):
                Option("inactive", "Inactive window opacity", "float", 1.0, min=0.5, max=1.0, step=0.01, digits=2),
                Option("backend", "Backend", "choice", "glx", choices=[("glx", "GLX (blur capable)"), ("xrender", "XRender (safe)")]),
                Option("autostart", "Start at login", "bool", True),
-               Option("xfwm_off", "Turn off Xfwm4's compositor (Xfce)", "bool", True),
+               Option("xfwm_off", "Use Picom instead of Xfwm4's compositor (Xfce)", "bool", False,
+                      subtitle="Only one of them can run. Off: Xfwm4 goes on drawing transparency and shadows, and Picom doesn't start"),
                official_option()]
-    apply_note = "Log out and back in, or start picom manually."
+    apply_note = "Starts when you next log in. On Xfce only if it may replace Xfwm4's compositor, and then right away."
 
     def plan(self, ctx: Context) -> Plan:
         o = ctx.o
@@ -271,15 +299,53 @@ detect-client-opacity = true;
             conf = official
         cfg = CONFIG / "picom/picom.conf"
         plan = Plan("Picom").add(FileWrite(cfg, conf))
+        auto = CONFIG / "autostart/linuxricer-picom.desktop"
+        start = ["picom", "--config", str(cfg)]
+        if ctx.env.desktop == "xfce":
+            return self._xfce(plan, ctx, cfg, auto)
         if o["autostart"]:
-            plan.add(FileWrite(CONFIG / "autostart/linuxricer-picom.desktop",
-                               _desktop_entry("Picom (LinuxRicer)", ["picom", "--config", str(cfg)], "Compositor")))
-        if o["xfwm_off"] and ctx.env.desktop == "xfce":
-            plan.add(Xfconf("xfwm4", "/general/use_compositing", [("bool", "false")]))
+            plan.add(FileWrite(auto, _desktop_entry("Picom (LinuxRicer)", start, "Compositor")))
+        return plan
+
+    @staticmethod
+    def _xfce(plan: Plan, ctx: Context, cfg: Path, auto: Path) -> Plan:
+        """Xfwm4 has a compositor of its own and only one can run. It is never turned off here:
+        the script does that, right before it starts Picom, and turns it on again when Picom ends."""
+        o, script = ctx.o, CONFIG / "picom/linuxricer-start.sh"
+        # [p]: so that it doesn't find the shell it is written in
+        ours = shlex.quote("[p]icom --config " + re.escape(str(cfg)))
+        stop = ["sh", "-c", f"pkill -u {os.getuid()} -f {ours} && sleep 1 && {XFWM_COMPOSITING} false && {XFWM_COMPOSITING} true"]
+        if o["xfwm_off"]:
+            plan.add(FileWrite(script, PICOM_FOR_XFWM.format(set=XFWM_COMPOSITING, cfg=shlex.quote(str(cfg)))))
+            if o["autostart"]:
+                had = auto.exists()
+                plan.add(FileWrite(auto, _desktop_entry("Picom (LinuxRicer)", ["sh", str(script)], "Compositor")),
+                         Command(runner.staying(["sh", str(script)]), "Start Picom", optional=True, rerun_on_restore=had, undo=None if had else stop))
+            return plan
+        if auto.exists():  # from an earlier apply: Picom gives the screen back
+            entry = _desktop_entry("Picom (LinuxRicer)", ["picom", "--config", str(cfg)], "Compositor")
+            plan.add(FileWrite(auto, entry.replace("Hidden=false", "Hidden=true").replace("enabled=true", "enabled=false")),
+                     Command(stop, "Give transparency back to Xfwm4", optional=True, rerun_on_restore=False, keeps="Xfwm4's compositor"))
+        if "xfwm" not in ctx.also:  # that target has a switch for it
+            plan.add(Xfconf("xfwm4", "/general/use_compositing", [("bool", "true")]))
         return plan
 
 
 # ------------------------------------------------------------------- Conky
+def _see_through(conf: str) -> str:
+    """A widget without a background of its own, for the Conky that is installed. The names changed with 1.27, and that one
+    finds out by itself whether see-through windows are drawn. An older one is black behind the text if they aren't: without
+    `argb_visual` it copies your wallpaper instead."""
+    if program_version("conky") >= (1, 27):
+        conf = re.sub(r"own_window_(?:transparent|argb_visual|colour|argb_value) = [^,]*, *", "", conf)
+        conf = conf.replace("own_window = true,", "own_window = true, own_window_color = '#00000000',", 1)
+        return re.sub(r"out_to_(x|wayland) = true,", lambda m: f"output_backend = '{'x11' if m[1] == 'x' else 'wayland'}',", conf)
+    if not composited():
+        conf = re.sub(r"own_window_(?:transparent|colour|argb_value) = [^,]*, *", "", conf)
+        conf = conf.replace("own_window_argb_visual = true,", "own_window_argb_visual = false, own_window_transparent = true,")
+    return conf
+
+
 class Conky(Module):
     id = "conky"
     rice_default = False
@@ -303,11 +369,12 @@ class Conky(Module):
         h = C.bare
         wayland = ctx.env.is_wayland
         out = "out_to_wayland = true," if wayland and ctx.env.desktop not in ("gnome",) else "out_to_x = true,"
+        kind = "override" if ctx.env.desktop == "i3" and not wayland else "normal"  # i3 would put it on top of your windows
         cfg = f"""-- LinuxRicer conky ({ctx.p.name}) - layout {o['layout']}
 conky.config = {{
   alignment = '{o['position']}', gap_x = 36, gap_y = 48,
   minimum_width = 280, maximum_width = 320,
-  own_window = true, own_window_type = 'normal', own_window_class = 'LinuxRicerConky',
+  own_window = true, own_window_type = '{kind}', own_window_class = 'LinuxRicerConky',
   own_window_transparent = true, own_window_argb_visual = true, own_window_argb_value = 0,
   own_window_hints = 'undecorated,below,sticky,skip_taskbar,skip_pager',
   {out}
@@ -345,9 +412,9 @@ ${{color4}}Uptime${{color}} ${{alignr}}${{uptime_short}}"""
         conf = cfg + "conky.text = [[\n" + text + "\n]];\n"
         official = o["official"] and ports.text(ctx.p, "conky")
         if official:
-            conf = official.replace("conky.config = {", "conky.config = {\n  " + out, 1)
+            conf = official.replace("conky.config = {", "conky.config = {\n  " + out, 1).replace("own_window_type = 'normal'", f"own_window_type = '{kind}'")
         path = CONFIG / "conky/linuxricer.conf"
-        plan = Plan("Conky").add(FileWrite(path, conf))
+        plan = Plan("Conky").add(FileWrite(path, _see_through(conf)))
         if wayland and ctx.env.desktop == "gnome":
             plan.notes.append("GNOME on Wayland cannot show Conky widgets properly; use an X11 session or a GNOME extension.")
         if o["autostart"]:
@@ -358,7 +425,7 @@ ${{color4}}Uptime${{color}} ${{alignr}}${{uptime_short}}"""
             stop = ["pkill", "-u", str(os.getuid()), "-f", f"conky -c {path}"]
             had = path.exists()  # undo: back to your previous widget, or none
             plan.add(Command(stop, "Stop old widget", optional=True),
-                     Command(["conky", "-c", str(path), "--daemonize"], "Start widget", optional=True, rerun_on_restore=had,
+                     Command(runner.staying(["conky", "-c", str(path)]), "Start widget", optional=True, rerun_on_restore=had,
                              undo=None if had else stop))
         return plan
 
@@ -383,20 +450,38 @@ class Polybar(Module):
         main = CONFIG / "polybar/config.ini"
         if not main.exists() and (CONFIG / "polybar/config").exists():
             main = CONFIG / "polybar/config"
-        return Plan("Polybar").add(
-            FileWrite(CONFIG / "polybar/linuxricer-colors.ini", ini),
-            FileWrite(main, lambda old: fsutil.upsert_block(
-                old, "colors", "include-file = ~/.config/polybar/linuxricer-colors.ini", fsutil.SEMI, position="start")),
-            Command(["polybar-msg", "cmd", "restart"], "Restart Polybar", optional=True))
+        plan = Plan("Polybar").add(FileWrite(CONFIG / "polybar/linuxricer-colors.ini", ini))
+        # Yours hides the one of the system, so a new one starts as a copy of that: with our line alone there would be no bar
+        start = next((t for p in ("/etc/polybar/config.ini", "/etc/xdg/polybar/config.ini") if (t := fsutil.read_text(Path(p)))), "")
+        if start or fsutil.remove_block(fsutil.read_text(main) or "", "colors", fsutil.SEMI).strip():
+            plan.add(FileWrite(main, lambda old: fsutil.upsert_block(
+                old if fsutil.remove_block(old or "", "colors", fsutil.SEMI).strip() else start, "colors",
+                "include-file = ~/.config/polybar/linuxricer-colors.ini", fsutil.SEMI, position="start")))
+        else:
+            plan.notes.append("Polybar has no configuration yet. Make one, then apply again.")
+        return plan.add(Command(["polybar-msg", "cmd", "restart"], "Restart Polybar", optional=True))
 
 
 # -------------------------------------------------------------------- Dunst
+# Before 1.12 it can't read its settings again; it ends, and the next notification starts it
+DUNST_AGAIN = 'dunstctl reload 2>/dev/null || pkill -u "$(id -u)" -x dunst'
+
+
+def _own_dunstrc(old: str | None) -> str | None:
+    """Dunst reads the drop-ins next to the first dunstrc it finds. If you have none, that is the system's, and ours are never read:
+    you get a copy of that one."""
+    if old is not None:
+        return None
+    system = next((t for p in ("/etc/xdg/dunst/dunstrc", "/etc/dunst/dunstrc") if (t := fsutil.read_text(Path(p)))), None)
+    return system or "# LinuxRicer: your own Dunst settings go here. The colours of your rice are in dunstrc.d, next to this file.\n"
+
+
 class Dunst(Module):
     id = "dunst"
     name = "Dunst notifications"
     category = "bars"
     icon = "lr-bell-symbolic"
-    description = "Notification popups via a drop-in file (your dunstrc is untouched)."
+    description = "Notification popups via a drop-in file (your dunstrc stays as it is)."
     binaries = ["dunst"]
     packages = {"debian": ["dunst"], "arch": ["dunst"], "fedora": ["dunst"]}
     options = [Option("radius", "Corner radius", "int", "@style.radius", min=0, max=24),
@@ -440,8 +525,8 @@ class Dunst(Module):
     foreground = "{c['fg']}"
     frame_color = "{c['red']}"
 """
-        return Plan("Dunst").add(FileWrite(CONFIG / "dunst/dunstrc.d/90-linuxricer.conf", conf),
-                                 Command(["dunstctl", "reload"], "Reload dunst", optional=True))
+        return Plan("Dunst").add(FileWrite(CONFIG / "dunst/dunstrc", _own_dunstrc), FileWrite(CONFIG / "dunst/dunstrc.d/90-linuxricer.conf", conf),
+                                 Command(["sh", "-c", DUNST_AGAIN], "Reload dunst", optional=True))
 
 
 # --------------------------------------------------------------- i3 / Sway
@@ -457,6 +542,7 @@ class I3Sway(Module):
     options = [Option("gap_inner", "Inner gaps", "int", "@style.gap", min=0, max=40),
                Option("gap_outer", "Outer gaps", "int", "@style.gap", min=0, max=40),
                Option("border", "Border width", "int", "@style.border", min=0, max=8),
+               Option("bar", "Colours and font of their own bar", "bool", True, subtitle="The one that comes with i3 and Sway. Waybar and Polybar have their own targets"),
                Option("rounding", "Corner radius (SwayFX)", "int", "@style.radius", min=0, max=30, group="SwayFX",
                       subtitle="Plain Sway and i3 cannot round windows; SwayFX (a drop-in Sway build) can"),
                Option("shadows", "Shadows (SwayFX)", "bool", "@style.shadows", group="SwayFX"),
@@ -477,6 +563,19 @@ client.unfocused        {c['border']} {c['bg']} {c['muted']} {c['border']} {c['b
 client.urgent           {c['red']} {c['bg_alt']} {c['fg']} {c['red']} {c['red']}
 client.background       {c['bg']}
 """
+        def pair(ground: str) -> str:
+            return f"{ground} {ground} {C.best_fg(ground)}"
+        bar = f"""    font pango:{font_str(f['ui'], f['ui_size'])}
+    colors {{
+        background {c['bg']}
+        statusline {c['fg']}
+        separator {c['border']}
+        focused_workspace {pair(c['accent'])}
+        active_workspace {c['border']} {c['surface']} {c['fg']}
+        inactive_workspace {c['bg']} {c['bg']} {c['muted']}
+        urgent_workspace {pair(c['red'])}
+        binding_mode {pair(c['yellow'])}
+    }}""" if o["bar"] else ""
         plan = Plan("i3 / Sway")
         for wm, cfgdir, msg in (("i3", CONFIG / "i3", "i3-msg"), ("sway", CONFIG / "sway", "swaymsg")):
             if not (runner.which(wm) or cfgdir.exists()):
@@ -492,15 +591,34 @@ client.background       {c['bg']}
             # A missing config would make the WM start with ours alone (no keybindings): start from the
             # distribution default instead. The include goes last so it wins over earlier gaps/borders.
             plan.add(FileWrite(cfgdir / "linuxricer.conf", text),
-                     FileWrite(main, lambda old, d=cfgdir, w=wm: fsutil.upsert_block(
+                     FileWrite(main, lambda old, d=cfgdir, w=wm: _in_bars(fsutil.upsert_block(
                          old if old and old.strip() else _default_config(w), "theme", f"include {d}/linuxricer.conf",
-                         last=True)))
+                         last=True), bar)))
             if ctx.reload:
                 # a reload keeps the gaps of existing workspaces, so set them live as well
                 plan.add(Command([msg, "reload"], f"Reload {wm}", optional=True),
                          Command([msg, f"gaps inner all set {o['gap_inner']}"], f"{wm}: inner gaps", optional=True),
                          Command([msg, f"gaps outer all set {o['gap_outer']}"], f"{wm}: outer gaps", optional=True))
         return plan
+
+
+def _in_bars(text: str, body: str) -> str:
+    """Their bar can only be coloured inside of its own block. Ours goes to the end of that, where it wins."""
+    out: list[str] = []
+    depth, inside, other = 0, False, False
+    for line in fsutil.remove_block(text, "bar").splitlines(keepends=True):
+        code = "" if line.lstrip().startswith("#") else line
+        if not depth and re.match(r"\s*bar(\s+[\w-]+)?\s*\{\s*$", code):
+            inside, other = True, False
+        other = other or inside and re.match(r"\s*swaybar_command\s", code) is not None  # Waybar, for example
+        depth += code.count("{") - code.count("}")
+        if inside and depth <= 0:
+            if body and not other:
+                start, end = fsutil.markers("bar", fsutil.HASH)
+                out.append(f"    {start}\n{body}\n    {end}\n")
+            inside = False
+        out.append(line)
+    return "".join(out)
 
 
 @lru_cache(maxsize=1)

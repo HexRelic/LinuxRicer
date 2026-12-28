@@ -176,12 +176,12 @@ class TestWindow(unittest.TestCase):
         out = self.drive("_ui_drag.py")
         if "skip" in out:
             self.skipTest(out["skip"])
-        for name, by in (("line", 240), ("sun", 80)):
+        for name, by, rest in zip(("line", "sun"), (240, 80), out["at rest"]):
             with self.subTest(name):
                 back = sum(max(0, one - two) for one, two in zip(out[name], out[name][1:]))
                 self.assertLessEqual(back, 8, "it doesn't jump back and forth")  # on a busy computer an old event of the pointer can come after a newer one
                 self.assertLessEqual(max(abs(at - 4 * (i + 1)) for i, at in enumerate(out[name])), 24, "close to the pointer, also on a busy computer")
-                self.assertAlmostEqual(out[name][-1], by, delta=2)
+                self.assertAlmostEqual(rest, by, delta=2)
         self.assertGreater(out["strips"][0], 5)
         self.assertLess(out["strips"][1], 0.002, "no seams between the strips")
         self.assertEqual([out["meanwhile"], len(out["saved"])], [[], 1], "written once, when it is let go")
@@ -204,8 +204,25 @@ class TestWindow(unittest.TestCase):
     def test_a_page_can_be_left_while_it_is_painted(self):
         self.assertEqual(self.drive("_ui_leave.py")["rounds"], 4)
 
+    def test_a_rice_stays_out_of_this_window(self):
+        """What it says about GTK programs made the chosen words black on dark, and "Undo" a dark box."""
+        out = self.drive("_ui_wall.py")
+        self.assertGreater(out["symbols"][0], 60)
+        self.assertEqual(out["symbols"][1], [], "GTK doesn't colour these")
+        self.assertTrue(out["folder"], "an icon theme that is not installed: Adwaita's")
+        self.assertEqual(len(out["sheets"]), 6)
+        self.assertTrue(all(n > 1500 for n in out["sheets"].values()), out["sheets"])
+        self.assertLessEqual({"tooltip", "toast", "modelbutton", "separator", "entry", "switch"}, set(out["kinds"]), "they were all there to be looked at")
+        self.assertEqual(out["looks different"][:12], [], f"{len(out['looks different'])} in all")
+        for size, heights in out["rows"].items():
+            self.assertEqual(len(set(heights)), 1, f"every colour has a row of the same height, with {size} points too: {heights}")
+        for size, height, most in out["notice"]:
+            self.assertLessEqual(height, max(most, 60), f"two lines at most, with {size} points")
+        self.assertEqual(out["tall"], [])
+
     def test_every_control_is_in_its_place(self):
         out = self.drive("_ui_controls.py")
+        self.assertEqual(sorted(set(out["tall"])), [], "a button stays as high as it asks to be")
         for place, names in CONTROLS.items():
             with self.subTest(place):
                 self.assertEqual([n for n in names.split(" | ") if n not in out["places"].get(place, [])], [])

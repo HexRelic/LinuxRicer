@@ -398,10 +398,10 @@ class Fastfetch(Module):
     def plan(self, ctx: Context) -> Plan:
         c, o = ctx.c, ctx.o
         ic = o["icons"]
-        items = [("os", "", "OS"), ("kernel", "", "Kernel"), ("packages", "󰏖", "Packages"), ("shell", "", "Shell"),
-                 ("de", "", "DE"), ("wm", "", "WM"), ("theme", "󰉼", "Theme"), ("icons", "󰀻", "Icons"),
-                 ("font", "", "Font"), ("terminal", "", "Terminal"), ("cpu", "", "CPU"), ("gpu", "󰍛", "GPU"),
-                 ("memory", "", "Memory"), ("uptime", "󰅐", "Uptime")]
+        items = [("os", "\uf17c", "OS"), ("kernel", "\uf013", "Kernel"), ("packages", "\U000f03d6", "Packages"), ("shell", "\uf489", "Shell"),
+                 ("de", "\uf108", "DE"), ("wm", "\uf2d0", "WM"), ("theme", "\U000f027c", "Theme"), ("icons", "\U000f003b", "Icons"),
+                 ("font", "\uf031", "Font"), ("terminal", "\uf120", "Terminal"), ("cpu", "\uf2db", "CPU"), ("gpu", "\U000f08ae", "GPU"),
+                 ("memory", "\U000f035b", "Memory"), ("uptime", "\U000f0150", "Uptime")]
         if o["layout"] == "minimal":
             items = [i for i in items if i[0] in ("os", "kernel", "shell", "wm", "uptime", "memory")]
         cols = [c["accent"], c["accent2"], c["blue"], c["magenta"], c["cyan"], c["green"]]
@@ -415,12 +415,15 @@ class Fastfetch(Module):
             if o["layout"] == "boxed":
                 key = f"│ {key}"
             mods.append({"type": t, "key": key, "keyColor": _sgr(cols[i % len(cols)])})
+            if t in ("theme", "icons", "font"):  # Plasma has one for Qt and one for GTK: together they are too long for the box
+                mods[-1]["format"] = "{?1}{1}{?}{/1}{%d}{/}" % (5 if t == "font" else 2)  # a font has a field for each toolkit, the fifth is all of them
         if o["layout"] == "boxed":
             mods.append({"type": "custom", "format": f"└{'─' * 44}┘", "outputColor": _sgr(c["border"])})
         mods += ["break", "colors"]
         conf = {"logo": {"color": {"1": _sgr(c["accent"]), "2": _sgr(c["accent2"])}, "padding": {"top": 1, "right": 3}},
                 "display": {"separator": "  ", "color": {"keys": _sgr(c["accent"]), "title": _sgr(c["accent2"]),
                                                          "output": _sgr(c["fg"]), "separator": _sgr(c["border"])},
+                            "disableLinewrap": True,  # in a narrow window a line ends at the edge, and the box stays one
                             "key": {"width": 16}},
                 "modules": mods}
         text = "// LinuxRicer fastfetch config (" + ctx.p.name + ")\n" + json.dumps(conf, indent=2, ensure_ascii=False) + "\n"
@@ -716,6 +719,8 @@ class Yazi(Module):
 
         official = ctx.o["official"] and ports.text(ctx.p, "yazi")
         flavor = _firm_rows(official, r'(?m)(^\s*(?:hovered|selected) *=.*?bg *= *")(#\w{6})', ctx.c) if official else _yazi_flavor(ctx)
+        # what a rule for files looks at was called "name" and is called "url" now. Yazi 26.9 refuses a file without the new one and doesn't open
+        flavor = re.sub(r'(?m)^(\s*\{\s*)(?:name|url)( *= *"[^"]*")(?!.*\b(?:name|url|text) *=)', r"\1url\2, name\2", flavor)
         return Plan("Yazi").add(FileWrite(CONFIG / "yazi/flavors/linuxricer.yazi/flavor.toml", flavor),
                                 FileWrite(CONFIG / "yazi/theme.toml", theme_edit))
 

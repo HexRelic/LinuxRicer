@@ -219,8 +219,8 @@ def colours(win) -> Gtk.Widget:
     grid = Gtk.Grid(column_homogeneous=True, column_spacing=6, row_spacing=2, css_classes=["lr-slots"])
     first = None
     for i, (key, _l, _h) in enumerate(SLOTS):
-        dot = W.Art(lambda pen, w, h, k=key: (pen.fill(1, 1, w - 2, h - 2, m.get(k), 99), pen.line(0, 0, w, h, 1.5, ("#808080", 0.45), 99)), 30, 30)
-        b = Gtk.ToggleButton(child=W.hbox(dot, W.label(NAMES[key], wrap=True), gap=10), active=key == m.slot, group=first)
+        dot = W.Art(lambda pen, w, h, k=key: (pen.fill(1, 1, w - 2, h - 2, m.get(k), 99), pen.line(0, 0, w, h, 1.5, ("#808080", 0.45), 99)), 30, 30, valign=Gtk.Align.CENTER)
+        b = Gtk.ToggleButton(child=W.hbox(dot, W.Fit(W.label(NAMES[key])), gap=8), active=key == m.slot, group=first)
         W.named(b, NAMES[key])
         first = first or b
         b.connect("toggled", lambda w, k=key: w.get_active() and m.pick(k))
@@ -856,9 +856,9 @@ def _more_themes(win) -> Gtk.Widget:
     for r in packages.RECOMMENDED_THEMES:
         pk = r["pkgs"].get(env.family, [])
         cmd = packages.display_command(env, pk) if pk else None
-        if not pk:
-            continue
         here = r["id"] in have
+        if not (cmd or here and pk):
+            continue
         rows.append(W.hbox(W.vbox(W.label(r["name"]), W.label(str(r["kind"]).capitalize(), "lr-small"), hexpand=True),
                            W.label("Installed", "lr-small") if here else None, gap=10, css=["lr-row"]))
         if cmd and not here:

@@ -98,6 +98,12 @@ def run(argv: list[str], timeout: float = 30, env: dict[str, str] | None = None,
     return Result(cp.returncode == 0, cp.returncode, cp.stdout, cp.stderr)
 
 
+def staying(argv: list[str]) -> list[str]:
+    """The command that starts a program which goes on running. Without this, run()
+    would wait until its time is up: such a program never closes the output it was given."""
+    return ["setsid", "-f", "sh", "-c", 'exec "$@" </dev/null >/dev/null 2>&1', "sh", *argv]
+
+
 def spawn_detached(argv: list[str]) -> bool:
     """Start a GUI program without waiting for it (e.g. opening a folder)."""
     exe = which(argv[0])

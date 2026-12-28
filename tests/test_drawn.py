@@ -30,7 +30,7 @@ from linuxricer.core.scenes.ink import Tint, dice  # noqa: E402
 from linuxricer.core.schemes import by_name, find  # noqa: E402
 from linuxricer.core.state import _KEPT, DRAWN, Rice, shipped_rices  # noqa: E402
 from linuxricer.engine import daynight  # noqa: E402
-from linuxricer.modules import drawn, system  # noqa: E402
+from linuxricer.modules import drawn, gtk, system  # noqa: E402
 from linuxricer.modules.drawn import css, icons, keys, lines, look, plates, symbols  # noqa: E402
 
 H = Path(TMP_HOME)
@@ -231,6 +231,36 @@ class TestStyleSheets(unittest.TestCase):
             self.assertEqual(text.count("{"), text.count("}"))
             self.assertNotRegex(text, r"https?:|file:", "nothing is fetched")
 
+    def test_the_window_of_linuxricer_answers_for_itself(self):
+        """GTK reads a rice's file in this program too. What it says about a kind of widget that is found here is said in ui/style.py as
+        well, also for what is only there for a moment: a note under the pointer, a menu, a message."""
+        kinds = {"button", "entry", "row", "modelbutton", "contents", "tooltip", "toast", "selection", "check", "slider", "trough", "highlight", "progress", "image"}
+        elsewhere = re.compile(r"gridview|columnview|notebook|tabbar|calendar|infobar|actionbar|nautilus|combobox|splitbutton|-sidebar|sidebar|placessidebar|spinbutton|levelbar|radio|treeview")
+
+        def said(text: str) -> dict[str, set[str]]:
+            """{kind of widget: what is said about it}; a word like border-top counts as border."""
+            found: dict[str, set[str]] = {}
+            for where, what in re.findall(r"([^{};]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", text, flags=re.S)):
+                names = {re.sub(r"^(background|margin|padding|outline|border(?=-(?:color|width|style|top|bottom|left|right)))-.*", r"\1", d.split(":")[0].strip())
+                         for d in re.sub(r'"[^"]*"', "", what).split(";") if ":" in d}
+                for one in re.split(r",(?![^()]*\))", where):
+                    kind = re.match(r"[a-z]*", re.split(r"[\s>]+", re.sub(r":not\([^)]*\)", "", one).strip())[-1]).group()
+                    if kind in kinds and not elsewhere.search(one):
+                        found.setdefault(kind, set()).update(names)
+            return found
+        here = said(re.search(r'RULES = """(.*?)"""', (HERE.parent / "linuxricer/ui/style.py").read_text(), re.S).group(1))
+        c = by_name("Catppuccin Mocha").roles()
+        theirs = {f"{k}, {'night' if dark else 'day'}": css.gtk4(k, c, dark, "Inter") for k in DRAWN for dark in (True, False)}
+        theirs["theme"] = (gtk.TEMPLATES / "gtk-theme/gtk-4.0/gtk.css").read_text() + gtk.pasteup_css(gtk.pasteup_literals(c))
+        theirs["graffiti theme"] = (gtk.TEMPLATES / "wildstyle-theme/gtk-4.0/gtk.css").read_text() + gtk.pasteup_css(gtk.WILDSTYLE_VARS)
+        theirs["base"], theirs["colours"] = (gtk.TEMPLATES / "gtk4-base.css").read_text(), gtk.color_layer(c, True) + gtk.picked_css(c)
+        left = {}
+        for name, text in theirs.items():
+            for kind, names in said(text).items():
+                for n in names - here.get(kind, set()) - {"color", "text-shadow", "transition"}:  # those are said about everything
+                    left.setdefault(f"{kind}: {n}", name)
+        self.assertEqual(left, {}, "ui/style.py has no word about these")
+
 
 class TestPrompts(unittest.TestCase):
     EVIL = "x$(touch${IFS}HACKED)`touch${IFS}HACKED2`%K{red}"
@@ -427,7 +457,8 @@ class TestIcons(unittest.TestCase):
         with mock.patch.object(system.D, "current", lambda _env: {"icon_theme": now}), \
                 mock.patch.object(system.D, "appearance_actions", lambda _env, rc, parts: [("icons", rc.desktop["icon_theme"], tuple(parts))]):
             plan = M.get("drawn_icons").plan(M.base.Context(r, E.get(), M.get("drawn_icons")))
-        return [a for a in plan.actions if isinstance(a, actions.FileWrite)], [a for a in plan.actions if isinstance(a, tuple)]
+        kitty = H / ".config/kitty"  # the picture of its window, where kitty is installed: tested in test_desktop.py
+        return [a for a in plan.actions if isinstance(a, actions.FileWrite) and a.path.parent != kitty], [a for a in plan.actions if isinstance(a, tuple)]
 
     def test_your_own_icons_stay_under_them_and_come_back(self):
         files, sets = self.theme(rice("fumetti"), "Papirus")

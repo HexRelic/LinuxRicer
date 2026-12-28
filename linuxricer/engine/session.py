@@ -164,17 +164,22 @@ class Engine:
             self.record.reload()
             if automatic:
                 drifts = [d for d in drifts if not self.record.comes_back(d)]
-            plans = self.record.repair_plans(drifts, env, self.settings)
+            plans = self.record.repair_plans(drifts, env, self.settings, never_made=True)
             if not plans:
                 return None
             n = len(drifts)
             # undoing a repair means you want it as it was: then the record forgets these
             forget = {k: {d.key: None for d in drifts if d.kind == k} for k in drift.SECTIONS}
+            fresh = self.record.adopt(drifts, plans)
+            forget["files"].update(dict.fromkeys(fresh))
             res = Executor(self.settings.get("backups"), False).apply(
                 plans, f"Put back {n} change{'s' if n != 1 else ''}", record=forget)
             for path, now in res.files.items():
                 if path in self.record.d["files"]:
                     self.record.d["files"][path]["sha"] = now
+            for path in fresh:
+                if path not in res.files:
+                    del self.record.d["files"][path]
             self.record.count_repair(drifts)
             self.looks.note(res.txn_id, self.looks.now, self.looks.now)
         return Outcome(res, plans)
@@ -196,10 +201,10 @@ class Engine:
     def settle_undo(self, txn: history.Transaction) -> list[str]:
         """Restoring one setting can make another program change a second one
         (accent colour, then GTK theme): look again, and set it once more."""
-        if not txn.settings or actions.settings_isolated():
+        if all(s.get("kind") == "app" for s in txn.settings) or actions.settings_isolated():
             return []
         first = {}
-        for s in reversed(txn.settings):  # a key set twice goes back to its first old value
+        for s in reversed([s for s in txn.settings if s.get("kind") != "app"]):  # a key set twice goes back to its first old value
             first[drift.manifest_ident(s)] = s
 
         def off() -> list[dict]:
